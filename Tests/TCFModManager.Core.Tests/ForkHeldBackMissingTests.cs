@@ -65,7 +65,7 @@ public class ForkHeldBackMissingTests
         Assert.Empty(await new UpdateCheckService(client).MissingForAsync(Blocked(EcotMissing), "4.1.6"));
     }
 
-    // Fork (1.4.10.1): Shinni's 1.0 QuestsBackport 0.4.5 and 0.4.6 need the same (read on 2026-11-28).
+    // Fork (1.4.11): Shinni's 1.0 QuestsBackport 0.4.5 and 0.4.6 need the same (read on 2026-11-28).
     private const string ShinniChained = """
         {"current_version":{"id":17142,"mod_id":3340,"name":"Shinni's 1.0 QuestsBackport","version":"0.4.5"},
          "latest_version":{"id":17146,"version":"0.4.6","spt_versions":["4.1.6"]},

@@ -29,7 +29,7 @@ public enum VersionChangeKind
 // major release, and the pre-release suffix is what distinguishes 1.3.0-beta from 1.3.0.
 //
 //
-// Fork (1.4.10.1): a fourth number, for a small fix between releases (1.4.10.1). It was dropped
+// Fork (1.4.11): a fourth number, for a small fix between releases (1.4.10.1). It was dropped
 // when read, so 1.4.10.1 was "the same as" 1.4.10 and never offered.
 //
 public readonly record struct SemanticVersion(int Major, int Minor, int Patch, string? PreRelease, int Revision = 0)

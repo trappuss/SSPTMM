@@ -16,7 +16,7 @@ namespace TCFModManager.App.Services;
 //
 // A failed or offline check leaves the last answer in place; the app's own check still stands.
 //
-// Fork (1.4.10.1): only when Options > Experimental says so (Enabled). Off, nothing is held back
+// Fork (1.4.11): only when Options > Experimental says so (Enabled). Off, nothing is held back
 // and sp-mod.com is not asked the further questions; what does not run on this SPT is still said.
 //
 public sealed class HeldBackUpdates
@@ -76,7 +76,7 @@ public sealed class HeldBackUpdates
     private IReadOnlyDictionary<int, IReadOnlyList<string>> _missing = new Dictionary<int, IReadOnlyList<string>>();
     private IReadOnlyDictionary<int, IReadOnlyList<string>>? _missingAnswer;
 
-    // Fork (1.4.10.1): held-back updates that need what the installed version needs
+    // Fork (1.4.11): held-back updates that need what the installed version needs
     // (UpdateCheckService.SameNeedsAsync) - not held here.
     private IReadOnlySet<int>? _sameNeedsAnswer;
 

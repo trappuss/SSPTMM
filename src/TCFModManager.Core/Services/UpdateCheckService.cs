@@ -250,7 +250,7 @@ public sealed class UpdateCheckService(SpModApiClient api)
     }
 
     //
-    // Fork (1.4.10.1): held back for nothing the update changes. sp-mod.com answers
+    // Fork (1.4.11): held back for nothing the update changes. sp-mod.com answers
     // "chain_dependency_conflict", naming no mod, whenever what the mod needs is not what is
     // installed - also when the installed version needs exactly the same. Shinni's 1.0
     // QuestsBackport 0.4.5 and 0.4.6 both need WTT - Content Backport 2.0.5; with 2.0.7 installed

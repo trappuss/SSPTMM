@@ -1700,7 +1700,7 @@
                         </Border>
                     </StackPanel>
 
-                    <!-- ─── Experimental ─── Fork (1.4.10.1): off unless turned on. -->
+                    <!-- ─── Experimental ─── Fork (1.4.11): off unless turned on. -->
                     <StackPanel x:Name="SectionExperimental">
                         <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Str Options_SectionExperimental}" />
                         <Border Style="{StaticResource SectionPanel}">

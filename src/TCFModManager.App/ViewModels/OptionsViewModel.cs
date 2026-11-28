@@ -466,7 +466,7 @@ public partial class OptionsViewModel : LocalizedViewModel
         AppLog.Info("Options", value ? "changes while SPT runs asked" : "changes while SPT runs refused");
     }
 
-    // Fork (1.4.10.1): Experimental - see AppSettings.HoldBackUpdates.
+    // Fork (1.4.11): Experimental - see AppSettings.HoldBackUpdates.
     [ObservableProperty]
     private bool _holdBackUpdates;
 
