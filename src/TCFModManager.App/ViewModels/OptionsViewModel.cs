@@ -466,6 +466,26 @@ public partial class OptionsViewModel : LocalizedViewModel
         AppLog.Info("Options", value ? "changes while SPT runs asked" : "changes while SPT runs refused");
     }
 
+    // Fork (1.4.10.1): Experimental - see AppSettings.HoldBackUpdates.
+    [ObservableProperty]
+    private bool _holdBackUpdates;
+
+    partial void OnHoldBackUpdatesChanged(bool value)
+    {
+        Services.HeldBackUpdates.Enabled = value;
+        if (!_loaded) return;
+
+        var settings = _settings.Load();
+        settings.HoldBackUpdates = value;
+        _settings.Save(settings);
+
+        // What was held is let go at once; turned on, the next scan asks sp-mod.com.
+        AppServices.HeldBack.Forget();
+        InstalledViewModel.NotifyModsMoved();
+
+        AppLog.Info("Options", value ? "blocked updates held back" : "blocked updates not held back");
+    }
+
     // Whether downloaded archives are kept - see AppSettings.KeepDownloads.
     [ObservableProperty]
     private bool _keepDownloads;
@@ -645,6 +665,7 @@ public partial class OptionsViewModel : LocalizedViewModel
         _confirmCloseWithServer = settings.ConfirmCloseWithServer;
         _keepDownloads = settings.KeepDownloads;
         _allowChangesWhileRunning = settings.AllowChangesWhileRunning;
+        _holdBackUpdates = settings.HoldBackUpdates;
         _animations = settings.Animations;
         Behaviors.InterfaceScale.Changed += FollowInterfaceScale;
         _catalogSiteInput = settings.CatalogSite ?? string.Empty;

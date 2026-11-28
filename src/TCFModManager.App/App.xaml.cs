@@ -103,6 +103,7 @@ public partial class App : Application
 
         // Fork (1.4.3): changes while SPT runs, asked rather than refused when Options says so.
         Services.RunningInstallGate.Enabled = new Core.Services.SettingsService().Load().AllowChangesWhileRunning;
+        Services.HeldBackUpdates.Enabled = new Core.Services.SettingsService().Load().HoldBackUpdates;
         Services.RunningInstallGate.Register();
 
         // Fork (1.4.3): an archive of no known layout is shown, and the user says where it goes.

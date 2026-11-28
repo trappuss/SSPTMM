@@ -7413,6 +7413,21 @@ Install the file as it is anyway?</value>
   <data name="Options_SectionMultiplayer" xml:space="preserve">
     <value>Fika and servers</value>
   </data>
+  <data name="Options_SectionExperimental" xml:space="preserve">
+    <value>Experimental</value>
+    <comment>A section of Options: settings that are off unless turned on, because they do not always get it right.</comment>
+  </data>
+  <data name="Options_HoldBackHeader" xml:space="preserve">
+    <value>Hold back updates sp-mod.com blocks</value>
+    <comment>A switch in Options > Experimental. sp-mod.com reports some updates as blocked; on, those are held back.</comment>
+  </data>
+  <data name="Options_HoldBackSummary" xml:space="preserve">
+    <value>Off: every update is offered. On: an update that sp-mod.com reports would break another installed mod is held back and not installed with the others.</value>
+  </data>
+  <data name="Options_HoldBackDescription" xml:space="preserve">
+    <value>sp-mod.com checks each update against the mods you have installed. Its answer is not always right - it has held back updates that were safe - so this is off until you turn it on. When on, the reason is on the mod's card, two updates that only work together are installed together, and the mod's own update dialog can still install a held-back update.</value>
+    <comment>The longer explanation behind the (i) beside Options_HoldBackSummary.</comment>
+  </data>
   <data name="Options_SectionAdvanced" xml:space="preserve">
     <value>Advanced</value>
   </data>

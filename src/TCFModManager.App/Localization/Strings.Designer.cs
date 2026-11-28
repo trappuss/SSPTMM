@@ -1965,6 +1965,10 @@ internal static class Strings
     internal static string Options_SectionUpdates => LocalizationService.Get("Options_SectionUpdates");
     internal static string Options_SectionPages => LocalizationService.Get("Options_SectionPages");
     internal static string Options_SectionMultiplayer => LocalizationService.Get("Options_SectionMultiplayer");
+    internal static string Options_SectionExperimental => LocalizationService.Get("Options_SectionExperimental");
+    internal static string Options_HoldBackHeader => LocalizationService.Get("Options_HoldBackHeader");
+    internal static string Options_HoldBackSummary => LocalizationService.Get("Options_HoldBackSummary");
+    internal static string Options_HoldBackDescription => LocalizationService.Get("Options_HoldBackDescription");
     internal static string Options_SectionAdvanced => LocalizationService.Get("Options_SectionAdvanced");
     internal static string Options_InstallFolderHint => LocalizationService.Get("Options_InstallFolderHint");
     internal static string Options_LanguageHint => LocalizationService.Get("Options_LanguageHint");

@@ -4511,6 +4511,18 @@
   <data name="Options_SectionMultiplayer" xml:space="preserve">
     <value>Fika и серверы</value>
   </data>
+  <data name="Options_SectionExperimental" xml:space="preserve">
+    <value>Экспериментальное</value>
+  </data>
+  <data name="Options_HoldBackHeader" xml:space="preserve">
+    <value>Задерживать обновления, которые блокирует sp-mod.com</value>
+  </data>
+  <data name="Options_HoldBackSummary" xml:space="preserve">
+    <value>Выключено: предлагаются все обновления. Включено: обновление, которое по данным sp-mod.com сломает другой установленный мод, задерживается и не устанавливается вместе с остальными.</value>
+  </data>
+  <data name="Options_HoldBackDescription" xml:space="preserve">
+    <value>sp-mod.com сверяет каждое обновление с установленными модами. Его ответ не всегда верен - задерживались и безопасные обновления - поэтому настройка выключена, пока вы её не включите. Когда она включена, причина указана на карточке мода, два обновления, которые работают только вместе, устанавливаются вместе, а задержанное обновление всё же можно установить в окне обновления самого мода.</value>
+  </data>
   <data name="Options_SectionAdvanced" xml:space="preserve">
     <value>Дополнительно</value>
   </data>

@@ -221,6 +221,13 @@ public sealed class AppSettings
     public bool AllowChangesWhileRunning { get; set; }
 
     //
+    // Fork (1.4.10.1): Options > Experimental. Whether an update sp-mod.com reports as blocked is
+    // held back (HeldBackUpdates). Off by default: its answer held back updates that were safe -
+    // ECOT 2.0.2 and Shinni's 1.0 QuestsBackport 0.4.6 within a day of each other.
+    //
+    public bool HoldBackUpdates { get; set; }
+
+    //
     // Fork (1.4.3): where the mod catalogue is read from - a mirror of sp-mod.com that answers the
     // same /api/v0, for when sp-mod.com is down. Null is sp-mod.com. Checked before it is kept;
     // used from the next start.

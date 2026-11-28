@@ -28,7 +28,11 @@ public enum VersionChangeKind
 // away matter: which segment changed is what tells the user whether an update is a bug fix or a
 // major release, and the pre-release suffix is what distinguishes 1.3.0-beta from 1.3.0.
 //
-public readonly record struct SemanticVersion(int Major, int Minor, int Patch, string? PreRelease)
+//
+// Fork (1.4.10.1): a fourth number, for a small fix between releases (1.4.10.1). It was dropped
+// when read, so 1.4.10.1 was "the same as" 1.4.10 and never offered.
+//
+public readonly record struct SemanticVersion(int Major, int Minor, int Patch, string? PreRelease, int Revision = 0)
     : IComparable<SemanticVersion>
 {
     public static bool TryParse(string? raw, [NotNullWhen(true)] out SemanticVersion? version)
@@ -53,7 +57,7 @@ public readonly record struct SemanticVersion(int Major, int Minor, int Patch, s
         int Segment(int index) =>
             index < parts.Length && int.TryParse(parts[index], out var value) ? value : 0;
 
-        version = new SemanticVersion(major, Segment(1), Segment(2), preRelease);
+        version = new SemanticVersion(major, Segment(1), Segment(2), preRelease, Segment(3));
         return true;
     }
 
@@ -66,6 +70,9 @@ public readonly record struct SemanticVersion(int Major, int Minor, int Patch, s
         if (numeric != 0) return numeric;
 
         numeric = Patch.CompareTo(other.Patch);
+        if (numeric != 0) return numeric;
+
+        numeric = Revision.CompareTo(other.Revision);
         if (numeric != 0) return numeric;
 
         return ComparePreRelease(PreRelease, other.PreRelease);
@@ -113,8 +120,11 @@ public readonly record struct SemanticVersion(int Major, int Minor, int Patch, s
         return 0;
     }
 
-    public override string ToString() =>
-        PreRelease is null ? $"{Major}.{Minor}.{Patch}" : $"{Major}.{Minor}.{Patch}-{PreRelease}";
+    public override string ToString()
+    {
+        var numbers = Revision > 0 ? $"{Major}.{Minor}.{Patch}.{Revision}" : $"{Major}.{Minor}.{Patch}";
+        return PreRelease is null ? numbers : $"{numbers}-{PreRelease}";
+    }
 
     //
     // Classifies what <paramref name="candidate"/> would be as an update over

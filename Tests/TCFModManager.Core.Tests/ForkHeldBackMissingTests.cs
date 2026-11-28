@@ -65,6 +65,64 @@ public class ForkHeldBackMissingTests
         Assert.Empty(await new UpdateCheckService(client).MissingForAsync(Blocked(EcotMissing), "4.1.6"));
     }
 
+    // Fork (1.4.10.1): Shinni's 1.0 QuestsBackport 0.4.5 and 0.4.6 need the same (read on 2026-11-28).
+    private const string ShinniChained = """
+        {"current_version":{"id":17142,"mod_id":3340,"name":"Shinni's 1.0 QuestsBackport","version":"0.4.5"},
+         "latest_version":{"id":17146,"version":"0.4.6","spt_versions":["4.1.6"]},
+         "block_reason":"chain_dependency_conflict"}
+        """;
+
+    private static string ShinniTrees(string backportFor046) => $$$"""
+        {"success":true,"data":{
+          "3340:0.4.5":[{"id":2310,"name":"WTT - CommonLib","latest_compatible_version":{"id":1,"version":"3.0.7"},"dependencies":[]},
+                        {"id":2512,"name":"WTT - Content Backport","latest_compatible_version":{"id":2,"version":"2.0.5"},"dependencies":[]}],
+          "3340:0.4.6":[{"id":2512,"name":"WTT - Content Backport","latest_compatible_version":{"id":3,"version":"{{{backportFor046}}}"},"dependencies":[]},
+                        {"id":2310,"name":"WTT - CommonLib","latest_compatible_version":{"id":1,"version":"3.0.7"},"dependencies":[]}]}}
+        """;
+
+    [Fact]
+    public async Task An_update_that_needs_what_the_installed_version_needs_is_told_apart()
+    {
+        var handler = new RoutingHandler(_ => ShinniTrees("2.0.5"));
+        using var client = new SpModApiClient(new HttpClient(handler));
+
+        var same = await new UpdateCheckService(client).SameNeedsAsync(Blocked(ShinniChained), "4.1.6");
+
+        Assert.Equal([3340], same);
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task An_update_that_needs_something_else_is_not()
+    {
+        using var client = new SpModApiClient(new HttpClient(new RoutingHandler(_ => ShinniTrees("2.0.7"))));
+
+        Assert.Empty(await new UpdateCheckService(client).SameNeedsAsync(Blocked(ShinniChained), "4.1.6"));
+    }
+
+    [Fact]
+    public async Task Only_an_unnamed_chain_conflict_is_compared()
+    {
+        var handler = new RoutingHandler(_ => ShinniTrees("2.0.5"));
+        using var client = new SpModApiClient(new HttpClient(handler));
+
+        Assert.Empty(await new UpdateCheckService(client).SameNeedsAsync(Blocked(EcotMissing), "4.1.6"));
+        Assert.Empty(handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("1.4.10", "1.4.10.1", VersionChangeKind.Patch)]
+    [InlineData("1.4.10.1", "1.4.10", VersionChangeKind.None)]
+    [InlineData("1.4.10.1", "1.4.10.1", VersionChangeKind.None)]
+    [InlineData("1.4.10.1", "1.4.11", VersionChangeKind.Patch)]
+    [InlineData("1.4.10.2", "v1.4.10.10", VersionChangeKind.Patch)]
+    public void A_fourth_number_counts(string installed, string candidate, VersionChangeKind expected)
+    {
+        Assert.Equal(expected, SemanticVersion.Classify(installed, candidate));
+        Assert.True(SemanticVersion.TryParse("v1.4.10.1", out var parsed));
+        Assert.Equal("1.4.10.1", parsed.Value.ToString());
+    }
+
     [Fact]
     public void A_held_back_mod_has_its_listing_read_again()
     {

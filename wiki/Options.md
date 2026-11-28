@@ -81,3 +81,11 @@ The gear at the top right. Each setting has a one-line explanation and a **?** w
 | Catalogue address | Where mods are listed from: sp-mod.com, or a mirror that answers its API (`/api/v0`) with the same mods and ids, for when sp-mod.com is down. Checked before it is kept; used from the next start. Comments, mod lists and links stay sp-mod.com's. |
 | Data files | View or hand-edit the JSON files under `Data\`, including `installed-mods.json`. |
 | SPT profile backups | Copies of your profiles, with Put back. See [Safety and backups](Safety-and-Backups). |
+
+## Experimental
+
+Off unless you turn them on: they do not always get it right.
+
+| Setting | What it does |
+|---|---|
+| Hold back updates sp-mod.com blocks (from 1.4.10.1) | sp-mod.com checks each update against your installed mods and reports some as blocked. On, those are held back with the reason on the mod's card, left out of Update all, and two updates that only work together are installed together. Off, every update is offered. It was on for everyone up to 1.4.10 and held back updates that were safe. |

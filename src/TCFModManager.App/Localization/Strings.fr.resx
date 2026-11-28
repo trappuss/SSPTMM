@@ -4274,6 +4274,18 @@ Cela arrive légitimement si le serveur a été reconstruit ou si vous l'atteign
   <data name="Options_SectionMultiplayer" xml:space="preserve">
     <value>Fika et serveurs</value>
   </data>
+  <data name="Options_SectionExperimental" xml:space="preserve">
+    <value>Expérimental</value>
+  </data>
+  <data name="Options_HoldBackHeader" xml:space="preserve">
+    <value>Retenir les mises à jour que sp-mod.com bloque</value>
+  </data>
+  <data name="Options_HoldBackSummary" xml:space="preserve">
+    <value>Désactivé : chaque mise à jour est proposée. Activé : une mise à jour qui, selon sp-mod.com, casserait un autre mod installé est retenue et n'est pas installée avec les autres.</value>
+  </data>
+  <data name="Options_HoldBackDescription" xml:space="preserve">
+    <value>sp-mod.com vérifie chaque mise à jour par rapport aux mods que vous avez installés. Sa réponse n'est pas toujours juste - des mises à jour sans risque ont été retenues - donc ce réglage reste désactivé tant que vous ne l'activez pas. Une fois activé, la raison est indiquée sur la carte du mod, deux mises à jour qui ne fonctionnent qu'ensemble sont installées ensemble, et la fenêtre de mise à jour du mod permet quand même d'installer une mise à jour retenue.</value>
+  </data>
   <data name="Options_SectionAdvanced" xml:space="preserve">
     <value>Avancé</value>
   </data>

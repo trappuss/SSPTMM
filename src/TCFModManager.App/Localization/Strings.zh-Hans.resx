@@ -5691,6 +5691,18 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Options_SectionMultiplayer" xml:space="preserve">
     <value>Fika 与服务端</value>
   </data>
+  <data name="Options_SectionExperimental" xml:space="preserve">
+    <value>实验性</value>
+  </data>
+  <data name="Options_HoldBackHeader" xml:space="preserve">
+    <value>暂缓 sp-mod.com 阻止的更新</value>
+  </data>
+  <data name="Options_HoldBackSummary" xml:space="preserve">
+    <value>关闭：提供所有更新。开启：sp-mod.com 称会使另一个已安装模组失效的更新将被暂缓，不随其他更新一起安装。</value>
+  </data>
+  <data name="Options_HoldBackDescription" xml:space="preserve">
+    <value>sp-mod.com 会将每个更新与已安装的模组进行比对。它的结论并不总是正确 - 曾暂缓过安全的更新 - 因此该选项在你开启前保持关闭。开启后，模组卡片上会说明原因，只能一起使用的两个更新会一起安装，被暂缓的更新仍可在该模组自己的更新对话框中安装。</value>
+  </data>
   <data name="Options_SectionAdvanced" xml:space="preserve">
     <value>高级</value>
   </data>

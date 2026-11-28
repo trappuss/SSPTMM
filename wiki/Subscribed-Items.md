@@ -50,9 +50,10 @@ the same details; click a card or row to open it.
 
 - The **switch** enables or disables it. Disabling moves its files aside (nothing is deleted) and
   first checks what else needs it.
-- A blue **Update** when an update for your SPT is out, and **Update all** at the top. An update
-  that would break another installed mod is held back and says so: Update all leaves it out, and
-  update notifications don't announce it. Update all goes in dependency order - a library before
+- A blue **Update** when an update for your SPT is out, and **Update all** at the top. With
+  **Hold back updates sp-mod.com blocks** on in [Options](Options#experimental) (off by default
+  from 1.4.10.1), an update that would break another installed mod is held back and says so:
+  Update all leaves it out, and update notifications don't announce it. Update all goes in dependency order - a library before
   the mods that use it. A disabled mod is updated too and stays disabled.
 - **To update some mods and not others**, click the arrow beside Update all, or right-click Update
   all. Each waiting update is listed with its versions, and **hand-installed** or **switched off**

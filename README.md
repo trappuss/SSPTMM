@@ -237,8 +237,8 @@ with a **Diagnose logs** button.
 ### Safer installs
 
 - **Profile backups:** a copy of your SPT profiles before anything changes your install.
-- **Held-back updates:** an update that would break another installed mod is held back - left out
-  of Update all and never announced.
+- **Held-back updates** (Options > Experimental, off by default): an update that would break
+  another installed mod is held back - left out of Update all and never announced.
 - **Interrupted installs:** an install cut off part-way is put on record at the next start, so
   it can be finished or cleanly removed.
 - **Re-upload detection:** spots a mod re-uploaded under the same version number.

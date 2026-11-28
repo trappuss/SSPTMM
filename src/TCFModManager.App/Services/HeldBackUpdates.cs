@@ -16,8 +16,25 @@ namespace TCFModManager.App.Services;
 //
 // A failed or offline check leaves the last answer in place; the app's own check still stands.
 //
+// Fork (1.4.10.1): only when Options > Experimental says so (Enabled). Off, nothing is held back
+// and sp-mod.com is not asked the further questions; what does not run on this SPT is still said.
+//
 public sealed class HeldBackUpdates
 {
+    /// <summary>Whether blocked updates are held back at all - AppSettings.HoldBackUpdates.</summary>
+    public static bool Enabled { get; set; }
+
+    /// <summary>Lets go of everything held, when the setting is changed.</summary>
+    public void Forget()
+    {
+        _request++;
+        _blocked = [];
+        _together = new Dictionary<int, IReadOnlyList<int>>();
+        _missing = new Dictionary<int, IReadOnlyList<string>>();
+        _togetherAsked = null;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     private Dictionary<int, ModBlockedUpdateEntry> _blocked = [];
 
     // Installed versions that do not run on this install's SPT, with no newer version that does.
@@ -58,6 +75,10 @@ public sealed class HeldBackUpdates
     // (UpdateCheckService.MissingForAsync), asked with the same question as the above.
     private IReadOnlyDictionary<int, IReadOnlyList<string>> _missing = new Dictionary<int, IReadOnlyList<string>>();
     private IReadOnlyDictionary<int, IReadOnlyList<string>>? _missingAnswer;
+
+    // Fork (1.4.10.1): held-back updates that need what the installed version needs
+    // (UpdateCheckService.SameNeedsAsync) - not held here.
+    private IReadOnlySet<int>? _sameNeedsAnswer;
 
     /// <summary>The mods this one's held-back update is installed together with; none for most.</summary>
     //
@@ -147,13 +168,22 @@ public sealed class HeldBackUpdates
     /// <summary>Takes an answer sp-mod.com already gave - the background update check's (Fork, 1.3.0).
     /// Dropped when a newer question was asked since <paramref name="ticket"/> was taken.</summary>
     public bool Apply(int ticket, IEnumerable<ModBlockedUpdateEntry> blockedUpdates, IEnumerable<ModIncompatibleEntry> incompatibleWithSpt, string sptVersion,
-        IReadOnlyDictionary<int, IReadOnlyList<int>>? together = null, IReadOnlyDictionary<int, IReadOnlyList<string>>? missing = null)
+        IReadOnlyDictionary<int, IReadOnlyList<int>>? together = null, IReadOnlyDictionary<int, IReadOnlyList<string>>? missing = null,
+        IReadOnlySet<int>? sameNeeds = null)
     {
         if (ticket != _request) return false;
+
+        if (!Enabled)
+        {
+            blockedUpdates = [];
+            together = null;
+            missing = null;
+        }
 
         // Both worked out before either is replaced, so a surprise in one leaves both as they were.
         var blocked = blockedUpdates
             .Where(b => b.CurrentVersion is not null)
+            .Where(b => sameNeeds?.Contains(b.CurrentVersion!.ModId) != true || together?.ContainsKey(b.CurrentVersion!.ModId) == true)
             .GroupBy(b => b.CurrentVersion!.ModId)
             .ToDictionary(g => g.Key, g => g.First());
 
@@ -176,6 +206,7 @@ public sealed class HeldBackUpdates
         CancellationToken ct = default)
     {
         if (ticket != _request) return false;
+        if (!Enabled) return Apply(ticket, [], incompatibleWithSpt, sptVersion);
 
         // Asked once per answer: every scan asks sp-mod.com what is held back, and with the same
         // mods held at the same versions, which of them go together has not changed.
@@ -187,10 +218,11 @@ public sealed class HeldBackUpdates
         {
             _togetherAnswer = await _checker.HeldBackTogetherAsync(installed, blockedUpdates, sptVersion, ct);
             _missingAnswer = await _checker.MissingForAsync(blockedUpdates, sptVersion, ct);
+            _sameNeedsAnswer = await _checker.SameNeedsAsync(blockedUpdates, sptVersion, ct);
             _togetherAsked = asked;
         }
 
-        return Apply(ticket, blockedUpdates, incompatibleWithSpt, sptVersion, _togetherAnswer, _missingAnswer);
+        return Apply(ticket, blockedUpdates, incompatibleWithSpt, sptVersion, _togetherAnswer, _missingAnswer, _sameNeedsAnswer);
     }
 
     /// <summary>Asks sp-mod.com about the mods of a scan of the install (addons left out).</summary>

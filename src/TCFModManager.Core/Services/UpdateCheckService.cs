@@ -249,6 +249,60 @@ public sealed class UpdateCheckService(SpModApiClient api)
         return missing;
     }
 
+    //
+    // Fork (1.4.10.1): held back for nothing the update changes. sp-mod.com answers
+    // "chain_dependency_conflict", naming no mod, whenever what the mod needs is not what is
+    // installed - also when the installed version needs exactly the same. Shinni's 1.0
+    // QuestsBackport 0.4.5 and 0.4.6 both need WTT - Content Backport 2.0.5; with 2.0.7 installed
+    // 0.4.6 was held back, though installing it changes nothing about that (read on 2026-11-28).
+    //
+    // Answers the ids of such mods whose held release needs what the installed one needs: the same
+    // dependency tree, mod for mod and version for version. Any failure answers with none.
+    //
+    public async Task<IReadOnlySet<int>> SameNeedsAsync(
+        IEnumerable<ModBlockedUpdateEntry> blocked, string sptVersion, CancellationToken ct = default)
+    {
+        var same = new HashSet<int>();
+
+        var asked = blocked
+            .Where(b => b.BlockReason == "chain_dependency_conflict" && b.BlockingMods.Count == 0
+                && !string.IsNullOrWhiteSpace(b.CurrentVersion?.Version) && !string.IsNullOrWhiteSpace(b.LatestVersion?.Version))
+            .Select(b => (b.CurrentVersion!.ModId, From: b.CurrentVersion.Version!.Trim(), To: b.LatestVersion!.Version!.Trim()))
+            .DistinctBy(b => b.ModId)
+            .ToList();
+
+        if (asked.Count == 0) return same;
+
+        try
+        {
+            foreach (var chunk in ModsQueryChunks(asked.SelectMany(a => new[] { (a.ModId, a.From), (a.ModId, a.To) })))
+            {
+                var trees = await api.GetModDependenciesAsync(chunk, sptVersion, ct).ConfigureAwait(false);
+
+                foreach (var (modId, from, to) in asked)
+                {
+                    var id = modId.ToString(CultureInfo.InvariantCulture);
+                    if (trees.TryGetValue($"{id}:{from}", out var before) && trees.TryGetValue($"{id}:{to}", out var after)
+                        && Needs(before) == Needs(after))
+                    {
+                        same.Add(modId);
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            AppLog.Warn("Updates", $"couldn't compare what the held-back updates need: {ex.Message}");
+        }
+
+        return same;
+    }
+
+    // A dependency tree as text: each mod with the version picked for it, and what that needs.
+    private static string Needs(IEnumerable<DependencyNode> nodes) => string.Join(',', nodes
+        .OrderBy(n => n.Id)
+        .Select(n => $"{n.Id.ToString(CultureInfo.InvariantCulture)}@{n.LatestCompatibleVersion?.Version}[{Needs(n.Dependencies)}]"));
+
     private static List<HashSet<int>> Components(IReadOnlyList<int> ids, IReadOnlyDictionary<int, HashSet<int>> links)
     {
         var seen = new HashSet<int>();

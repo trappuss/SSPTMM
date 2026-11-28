@@ -1,3 +1,20 @@
+# SSPTMM 1.4.10.1
+
+A small fix between releases, on GitHub only.
+
+## Updating
+
+From 1.4.10: SSPTMM does not offer this one by itself, as 1.4.10 reads "1.4.10.1" as its own version. Close SSPTMM, download `SSPTMM-1.4.10.1-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are. From 1.3.0 to 1.4.9: Help > About > **Install update**.
+
+## Changed
+
+- **Updates are no longer held back unless you ask for it.** Since 1.3.0 an update that sp-mod.com reports as blocked was held back: not offered, and left out of Update all. That answer has been wrong too often - twice in the day after 1.4.9 - so it is now a switch, **Hold back updates sp-mod.com blocks**, in a new **Experimental** section of Options, and it is off. Off, every update for your SPT is offered as before 1.3.0. On, it works as in 1.4.10, with the fix below.
+
+## Fixed
+
+- **"It needs another update that is held back" for an update that needed nothing new.** Shinni's 1.0 QuestsBackport 0.4.5 and 0.4.6 both need WTT - Content Backport 2.0.5. With Content Backport 2.0.7 installed, sp-mod.com blocked the update to 0.4.6, though installing it changes nothing about that. With the switch on, an update blocked this way is now held back only when it needs something the installed version does not.
+- **A version with four numbers was read as three.** 1.4.10.1 was "the same as" 1.4.10. From this version on such a fix is offered like any other update.
+
 # SSPTMM 1.4.10
 
 ## Updating

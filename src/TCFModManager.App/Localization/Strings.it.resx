@@ -4274,6 +4274,18 @@ Succede legittimamente se il server è stato ricostruito o se lo raggiungi attra
   <data name="Options_SectionMultiplayer" xml:space="preserve">
     <value>Fika e server</value>
   </data>
+  <data name="Options_SectionExperimental" xml:space="preserve">
+    <value>Sperimentale</value>
+  </data>
+  <data name="Options_HoldBackHeader" xml:space="preserve">
+    <value>Trattieni gli aggiornamenti che sp-mod.com blocca</value>
+  </data>
+  <data name="Options_HoldBackSummary" xml:space="preserve">
+    <value>Disattivato: ogni aggiornamento viene proposto. Attivato: un aggiornamento che secondo sp-mod.com comprometterebbe un'altra mod installata viene trattenuto e non installato insieme agli altri.</value>
+  </data>
+  <data name="Options_HoldBackDescription" xml:space="preserve">
+    <value>sp-mod.com controlla ogni aggiornamento rispetto alle mod installate. La sua risposta non è sempre corretta - ha trattenuto anche aggiornamenti sicuri - quindi l'opzione resta disattivata finché non la attivi. Quando è attiva, il motivo è indicato sulla scheda della mod, due aggiornamenti che funzionano solo insieme vengono installati insieme, e la finestra di aggiornamento della mod permette comunque di installare un aggiornamento trattenuto.</value>
+  </data>
   <data name="Options_SectionAdvanced" xml:space="preserve">
     <value>Avanzate</value>
   </data>

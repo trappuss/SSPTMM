@@ -4274,6 +4274,18 @@ Das passiert ganz harmlos, wenn der Server neu aufgesetzt wurde oder du ihn übe
   <data name="Options_SectionMultiplayer" xml:space="preserve">
     <value>Fika und Server</value>
   </data>
+  <data name="Options_SectionExperimental" xml:space="preserve">
+    <value>Experimentell</value>
+  </data>
+  <data name="Options_HoldBackHeader" xml:space="preserve">
+    <value>Updates zurückhalten, die sp-mod.com blockiert</value>
+  </data>
+  <data name="Options_HoldBackSummary" xml:space="preserve">
+    <value>Aus: Jedes Update wird angeboten. An: Ein Update, das laut sp-mod.com eine andere installierte Mod unbrauchbar machen würde, wird zurückgehalten und nicht mit den anderen installiert.</value>
+  </data>
+  <data name="Options_HoldBackDescription" xml:space="preserve">
+    <value>sp-mod.com prüft jedes Update gegen deine installierten Mods. Die Antwort stimmt nicht immer - es wurden auch unbedenkliche Updates zurückgehalten - deshalb ist das aus, bis du es einschaltest. Eingeschaltet steht der Grund auf der Karte der Mod, zwei Updates, die nur zusammen funktionieren, werden zusammen installiert, und über den Update-Dialog der Mod lässt sich ein zurückgehaltenes Update trotzdem installieren.</value>
+  </data>
   <data name="Options_SectionAdvanced" xml:space="preserve">
     <value>Erweitert</value>
   </data>

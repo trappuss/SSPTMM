@@ -250,6 +250,17 @@
                         <TextBlock Text="{loc:Str Options_SectionAdvanced}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </RadioButton>
+                <RadioButton
+                    Style="{StaticResource OptionsNavItem}"
+                    GroupName="OptionsSections"
+                    Tag="SectionExperimental"
+                    Checked="SectionNav_Checked"
+                    Click="SectionNav_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Beaker24" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Str Options_SectionExperimental}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </RadioButton>
             </StackPanel>
             </ScrollViewer>
         </Border>
@@ -1684,6 +1695,25 @@
                                     <ui:Button
                                         Content="{loc:Str Options_DataFiles}"
                                         Click="DataFiles_Click" />
+                                </ui:CardControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ─── Experimental ─── Fork (1.4.10.1): off unless turned on. -->
+                    <StackPanel x:Name="SectionExperimental">
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="{loc:Str Options_SectionExperimental}" />
+                        <Border Style="{StaticResource SectionPanel}">
+                            <StackPanel>
+                                <ui:CardControl
+                                    Style="{StaticResource SettingRow}">
+                                    <ui:CardControl.Header>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource SettingTitle}" Text="{loc:Str Options_HoldBackHeader}" />
+                                            <TextBlock Style="{StaticResource SettingHint}"><Run Text="{loc:Str Options_HoldBackSummary}" /><InlineUIContainer BaselineAlignment="Center"><views:InfoTip Text="{loc:Str Options_HoldBackDescription}" /></InlineUIContainer></TextBlock>
+                                        </StackPanel>
+                                    </ui:CardControl.Header>
+                                    <ui:ToggleSwitch Style="{StaticResource RowSwitch}" IsChecked="{Binding HoldBackUpdates}" />
                                 </ui:CardControl>
                             </StackPanel>
                         </Border>
