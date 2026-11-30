@@ -110,6 +110,54 @@ public class ForkHeldBackMissingTests
         Assert.Empty(handler.Requests);
     }
 
+    // Fork (1.4.11): DynamicMaps Extended, switched off, blocks Dynamic Maps 1.3.1 (read on 2026-11-30).
+    private const string DynamicMapsBlocked = """
+        {"current_version":{"id":1,"mod_id":1431,"name":"Dynamic Maps","version":"1.3.0"},
+         "latest_version":{"id":2,"version":"1.3.1","spt_versions":["4.1.6"]},
+         "block_reason":"dependency_constraint_violation",
+         "blocking_mods":[{"mod_id":3097,"mod_name":"DynamicMaps Extended","constraint":"1.2.1"}]}
+        """;
+
+    [Fact]
+    public async Task A_mod_that_is_off_blocks_nothing()
+    {
+        var handler = new RoutingHandler(uri => """
+            {"success":true,"data":{"spt_version":"4.1.6","updates":[],"blocked_updates":[BLOCKED],"up_to_date":[],"incompatible_with_spt":[]}}
+            """.Replace("BLOCKED", RoutingHandler.Mods(uri).ContainsKey(3097) ? DynamicMapsBlocked : "", StringComparison.Ordinal));
+        using var client = new SpModApiClient(new HttpClient(handler));
+        var checker = new UpdateCheckService(client);
+        var blocked = Blocked(DynamicMapsBlocked);
+
+        Assert.Empty(await checker.BlockedByEnabledAsync([(1431, "1.3.0")], 2, blocked, "4.1.6"));
+        Assert.Single(handler.Requests);
+
+        // Both on: what was blocked stands, and nothing more is asked.
+        Assert.Same(blocked, await checker.BlockedByEnabledAsync([(1431, "1.3.0"), (3097, "2.5.2")], 2, blocked, "4.1.6"));
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task Leaving_a_mod_out_blocks_nothing_new()
+    {
+        using var client = new SpModApiClient(new HttpClient(new RoutingHandler(_ => """
+            {"success":true,"data":{"spt_version":"4.1.6","updates":[],"blocked_updates":[ECOT,SHINNI],"up_to_date":[],"incompatible_with_spt":[]}}
+            """.Replace("ECOT", EcotMissing, StringComparison.Ordinal).Replace("SHINNI", ShinniChained, StringComparison.Ordinal))));
+
+        var left = await new UpdateCheckService(client).BlockedByEnabledAsync(
+            [(Ecot, "2.0.1"), (3340, "0.4.5")], 3, Blocked(ShinniChained), "4.1.6");
+
+        Assert.Equal(3340, Assert.Single(left).CurrentVersion?.ModId);
+    }
+
+    [Fact]
+    public async Task What_was_blocked_stands_when_asking_again_fails()
+    {
+        using var client = new SpModApiClient(new HttpClient(new RoutingHandler(_ => throw new HttpRequestException("offline"))));
+        var blocked = Blocked(DynamicMapsBlocked);
+
+        Assert.Same(blocked, await new UpdateCheckService(client).BlockedByEnabledAsync([(1431, "1.3.0")], 2, blocked, "4.1.6"));
+    }
+
     [Theory]
     [InlineData("1.4.10", "1.4.10.1", VersionChangeKind.Patch)]
     [InlineData("1.4.10.1", "1.4.10", VersionChangeKind.None)]

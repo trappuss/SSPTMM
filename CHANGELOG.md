@@ -13,6 +13,7 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 ## Fixed
 
 - **"It needs another update that is held back" for an update that needed nothing new.** Shinni's 1.0 QuestsBackport 0.4.5 and 0.4.6 both need WTT - Content Backport 2.0.5. With Content Backport 2.0.7 installed, sp-mod.com blocked the update to 0.4.6, though installing it changes nothing about that. With the switch on, an update blocked this way is now held back only when it needs something the installed version does not.
+- **A mod that was switched off could hold back another's update.** DynamicMaps Extended, switched off, held Dynamic Maps 1.3.1 back. With the switch on, only mods that are on now hold anything back.
 - **A version of SSPTMM with four numbers was read as three.** A fix numbered 1.4.11.1 would have been "the same as" 1.4.11 and never offered. Such a number is now read in full.
 
 # SSPTMM 1.4.10

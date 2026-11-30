@@ -200,23 +200,35 @@ public sealed class HeldBackUpdates
         return true;
     }
 
-    /// <summary>The same, after asking sp-mod.com which of the held-back updates go together (1.4.9).</summary>
-    public async Task<bool> ApplyAsync(int ticket, IReadOnlyList<(int ModId, string Version)> installed,
+    /// <summary>The mods with every copy switched off: they block nothing (Fork, 1.4.11).</summary>
+    public static IReadOnlySet<int> DisabledIn(IEnumerable<InstalledModCardViewModel> cards) => cards
+        .Where(c => c is { IsAddon: false, ModId: not null })
+        .GroupBy(c => c.ModId!.Value)
+        .Where(g => g.All(c => c.IsDisabled))
+        .Select(g => g.Key)
+        .ToHashSet();
+
+    /// <summary>The same, after asking sp-mod.com which of the held-back updates go together (1.4.9),
+    /// and what is held back without the mods that are switched off (1.4.11).</summary>
+    public async Task<bool> ApplyAsync(int ticket, IReadOnlyList<(int ModId, string Version)> installed, IReadOnlySet<int> disabled,
         IReadOnlyList<ModBlockedUpdateEntry> blockedUpdates, IEnumerable<ModIncompatibleEntry> incompatibleWithSpt, string sptVersion,
         CancellationToken ct = default)
     {
         if (ticket != _request) return false;
         if (!Enabled) return Apply(ticket, [], incompatibleWithSpt, sptVersion);
 
+        var enabled = installed.Where(m => !disabled.Contains(m.ModId)).ToList();
+        blockedUpdates = await _checker.BlockedByEnabledAsync(enabled, installed.Count, blockedUpdates, sptVersion, ct);
+
         // Asked once per answer: every scan asks sp-mod.com what is held back, and with the same
-        // mods held at the same versions, which of them go together has not changed.
-        var asked = sptVersion + "|" + string.Join(',', blockedUpdates
+        // mods held at the same versions and the same mods off, which of them go together has not changed.
+        var asked = sptVersion + "|" + string.Join(',', disabled.Order()) + "|" + string.Join(',', blockedUpdates
             .Select(b => string.Join(':', b.CurrentVersion?.ModId, b.CurrentVersion?.Version, b.LatestVersion?.Version))
             .Order(StringComparer.Ordinal));
 
         if (asked != _togetherAsked)
         {
-            _togetherAnswer = await _checker.HeldBackTogetherAsync(installed, blockedUpdates, sptVersion, ct);
+            _togetherAnswer = await _checker.HeldBackTogetherAsync(enabled, blockedUpdates, sptVersion, ct);
             _missingAnswer = await _checker.MissingForAsync(blockedUpdates, sptVersion, ct);
             _sameNeedsAnswer = await _checker.SameNeedsAsync(blockedUpdates, sptVersion, ct);
             _togetherAsked = asked;
@@ -226,15 +238,15 @@ public sealed class HeldBackUpdates
     }
 
     /// <summary>Asks sp-mod.com about the mods of a scan of the install (addons left out).</summary>
-    public Task RefreshAsync(IEnumerable<InstalledModCardViewModel> cards, string? sptVersion) =>
+    public Task RefreshAsync(IReadOnlyList<InstalledModCardViewModel> cards, string? sptVersion) =>
         RefreshAsync(cards
             .Where(c => c is { IsAddon: false, ModId: > 0 } && !string.IsNullOrWhiteSpace(c.InstalledVersion))
             .Select(c => (c.ModId!.Value, c.InstalledVersion!))
             .DistinctBy(c => c.Item1)
-            .ToList(), sptVersion);
+            .ToList(), DisabledIn(cards), sptVersion);
 
     /// <summary>Asks sp-mod.com about these installed mods (id and installed version).</summary>
-    public async Task RefreshAsync(IReadOnlyList<(int ModId, string Version)> installed, string? sptVersion)
+    private async Task RefreshAsync(IReadOnlyList<(int ModId, string Version)> installed, IReadOnlySet<int> disabled, string? sptVersion)
     {
         if (installed.Count == 0 || string.IsNullOrWhiteSpace(sptVersion)) return;
 
@@ -243,7 +255,7 @@ public sealed class HeldBackUpdates
         {
             var mods = string.Join(",", installed.Select(m => $"{m.ModId}:{m.Version}"));
             var result = await AppServices.SpModApi.GetModUpdatesAsync(mods, sptVersion);
-            if (!await ApplyAsync(request, installed, result.BlockedUpdates ?? [], result.IncompatibleWithSpt ?? [], sptVersion)) return;
+            if (!await ApplyAsync(request, installed, disabled, result.BlockedUpdates ?? [], result.IncompatibleWithSpt ?? [], sptVersion)) return;
             AppLog.Info("Updates", $"sp-mod.com update check: {result.Updates?.Count ?? 0} updates, {_blocked.Count} held back, {_incompatible.Count} not for SPT {sptVersion}");
         }
         catch (Exception ex)

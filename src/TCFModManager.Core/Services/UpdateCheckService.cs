@@ -73,6 +73,34 @@ public sealed class UpdateCheckService(SpModApiClient api)
         };
     }
 
+    //
+    // Fork (1.4.11): what is blocked once the mods switched off are left out. The whole install is
+    // asked about, and sp-mod.com cannot know that some of it is off: DynamicMaps Extended, switched
+    // off, held Dynamic Maps 1.3.1 back (read on 2026-11-30). Asked again only when something is
+    // blocked and something is off, and only ever takes blocks away: one that appears because a mod
+    // is left out is not taken. Any failure answers with what was blocked to begin with.
+    //
+    public async Task<IReadOnlyList<ModBlockedUpdateEntry>> BlockedByEnabledAsync(
+        IReadOnlyList<(int ModId, string Version)> enabled, int installedCount,
+        IReadOnlyList<ModBlockedUpdateEntry> blocked, string sptVersion, CancellationToken ct = default)
+    {
+        if (blocked.Count == 0 || enabled.Count == installedCount) return blocked;
+        if (enabled.Count == 0) return [];
+
+        try
+        {
+            var mods = string.Join(',', enabled.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.ModId}:{m.Version}")));
+            var answer = await api.GetModUpdatesAsync(mods, sptVersion, ct).ConfigureAwait(false);
+            var before = blocked.Select(b => b.CurrentVersion?.ModId).ToHashSet();
+            return [.. (answer.BlockedUpdates ?? []).Where(b => before.Contains(b.CurrentVersion?.ModId))];
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            AppLog.Warn("Updates", $"couldn't ask what is held back without the disabled mods: {ex.Message}");
+            return blocked;
+        }
+    }
+
     // Above this many held-back updates, none are grouped.
     internal const int MaxGroupCandidates = 12;
 

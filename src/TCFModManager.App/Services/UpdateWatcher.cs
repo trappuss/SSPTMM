@@ -245,7 +245,7 @@ internal sealed class UpdateWatcher
         // installed mod. Taken in first, so none of those is announced below. Only an answer about the
         // whole install in one request: split into several, a blocker in one part can't hold back an
         // update in another, and Subscribed items' own (single) check stands instead.
-        if (answer is { Requests: 1 }) await AppServices.HeldBack.ApplyAsync(heldBackTicket, mods, answer.Blocked, answer.Incompatible, sptVersion, ct);
+        if (answer is { Requests: 1 }) await AppServices.HeldBack.ApplyAsync(heldBackTicket, mods, HeldBackUpdates.DisabledIn(cards), answer.Blocked, answer.Incompatible, sptVersion, ct);
 
         var patched = false;
         if (refetch.Count > 0) patched |= AppServices.ModCache.Patch(await _checker.FetchModsAsync(refetch, ct));
