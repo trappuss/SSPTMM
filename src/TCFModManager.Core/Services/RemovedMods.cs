@@ -99,6 +99,10 @@ public sealed class RemovalLog
     // (a file the user added, say), install-relative. The Installed page marks those folders' cards.
     public List<string> FoldersLeft { get; set; } = [];
 
+    // Fork (1.4.12): the mod's folders that were switched off and switched on only for the removal,
+    // install-relative as they are when on. Undo switches them off again.
+    public List<string> WasOff { get; set; } = [];
+
     // True once Undo has put this removal back.
     public bool Undone { get; set; }
 }

@@ -944,6 +944,7 @@ public sealed class ModInstallService(
         InstalledModRecord record,
         ConfigAction configs = ConfigAction.Keep,
         bool takeLeftovers = false,
+        IReadOnlyList<string>? wasOff = null,
         CancellationToken ct = default)
     {
         EnsureInstallNotInUse(ModInstallAction.Remove, installPath);
@@ -952,7 +953,7 @@ public sealed class ModInstallService(
         // Fork: the SPT profiles as they were before the removal - see ProfileBackups.
         profileBackups?.BackupIfChanged(installPath, ProfileBackups.BeforeRemove);
 
-        var result = RemoveRecordedFiles(installPath, record, configs, null, null, RemovalKind.AppInstalled, ct, takeLeftovers);
+        var result = RemoveRecordedFiles(installPath, record, configs, null, null, RemovalKind.AppInstalled, ct, takeLeftovers, wasOff);
 
         // A mod that is gone has no shipped copies worth keeping. An update does not come through
         // here, which is why this is safe to do unconditionally - see InstallAsync.
@@ -995,7 +996,8 @@ public sealed class ModInstallService(
         IReadOnlySet<string>? incoming,
         RemovalKind kind,
         CancellationToken ct,
-        bool takeLeftovers = false)
+        bool takeLeftovers = false,
+        IReadOnlyList<string>? wasOff = null)
     {
         var failed = new List<string>();
         var refused = new List<string>();
@@ -1074,6 +1076,7 @@ public sealed class ModInstallService(
 
         var session = RemovedMods.Begin(installPath, record.Name, kind, record);
         session.Log.ConfigsKeptFolder = kept.Folder;
+        session.Log.WasOff = [.. wasOff ?? []];
 
         foreach (var relative in record.Files)
         {
@@ -1545,6 +1548,23 @@ public sealed class ModInstallService(
             manifest.Mods.RemoveAll(m => m.ModId == record.ModId && m.IsAddon == record.IsAddon);
             manifest.Mods.Add(record);
             manifestService.Save(manifest);
+        }
+
+        // 6. Fork (1.4.12): a mod that was off, switched on only to be removed, goes back off. Put back
+        // on, it loaded in the next game though it had been switched off.
+        if (log.WasOff.Count > 0)
+        {
+            var off = ModDisableService.Revert(
+                [
+                    .. log.WasOff
+                        .Select(r => Path.Combine(installPath, r.Replace('/', Path.DirectorySeparatorChar)))
+                        .Select(on => (On: on, Off: DisabledModPaths.Counterpart(on)))
+                        .Where(p => p.Off is not null)
+                        .Select(p => new ModMove(p.Off!, p.On)),
+                ],
+                installPath);
+
+            foreach (var failure in off.Failed) AppLog.Warn("Undo", $"{log.ModName}: {failure.ModName} stays on: {failure.Reason}");
         }
 
         log.Undone = true;

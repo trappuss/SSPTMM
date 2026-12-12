@@ -1759,7 +1759,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     }
 
     private static async Task<(bool Removed, string Message, bool Notable)> RemoveWithAddonsAsync(
-        InstalledModCardViewModel mod, string installPath, ConfigAction configAction)
+        InstalledModCardViewModel mod, string installPath, ConfigAction configAction, IReadOnlyList<string>? wasOff = null)
     {
         //
         // Fork (1.4.12): its addons first - an addon without its mod installs files nothing loads.
@@ -1773,7 +1773,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
             addons.Add(addon.Name);
         }
 
-        var outcome = await RemoveOnAsync(mod, installPath, configAction);
+        var outcome = await RemoveOnAsync(mod, installPath, configAction, wasOff);
         return addons.Count == 0
             ? outcome
             : (outcome.Removed, Sentences(outcome.Message, Text(Strings.Installed_RemovedAddonsTooFormat, TextLists.Join(addons))), outcome.Notable);
@@ -1799,8 +1799,9 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         var gone = false;
         try
         {
-            // On first, so an addon in its folder is where its record says.
-            var outcome = await RemoveWithAddonsAsync(mod, installPath, configAction);
+            // On first, so an addon in its folder is where its record says. Undo puts it back off.
+            List<string> wasOff = [.. on.Moved.Select(m => Path.GetRelativePath(installPath, m.To).Replace('\\', '/'))];
+            var outcome = await RemoveWithAddonsAsync(mod, installPath, configAction, wasOff);
             gone = outcome.Removed;
             return outcome;
         }
@@ -1820,7 +1821,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     private static bool CannotRemoveOff(InstalledModCardViewModel card) => HasDisabledPart(card) && card.SharedFolderParts is not null;
 
     private static async Task<(bool Removed, string Message, bool Notable)> RemoveOnAsync(
-        InstalledModCardViewModel mod, string installPath, ConfigAction configAction)
+        InstalledModCardViewModel mod, string installPath, ConfigAction configAction, IReadOnlyList<string>? wasOff = null)
     {
         if (mod.IsAppManaged && mod.ModId is { } modId)
         {
@@ -1829,7 +1830,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
 
             // Off the UI thread: deleting a large mod's files and copying the SPT profiles first.
             // Fork (1.4.12): with what it left in its own folders (ModInstallService.TakeLeftovers).
-            var result = await ModInstallService.AloneAsync(() => Task.Run(() => AppServices.ModInstall.UninstallAsync(installPath, record, configAction, takeLeftovers: true)));
+            var result = await ModInstallService.AloneAsync(() => Task.Run(() => AppServices.ModInstall.UninstallAsync(installPath, record, configAction, takeLeftovers: true, wasOff: wasOff)));
 
             // Fork (1.4.8): an addon in its mod's folder is named as itself, not as that folder, and
             // the folder staying is no leftover: it is the mod's.

@@ -152,6 +152,22 @@ public class ForkUnsubscribeTests : IDisposable
         Assert.Equal("written by the mod", File.ReadAllText(Full("SPT/user/mods/Cola/logs/run.log")));
     }
 
+    [Fact]
+    public async Task Undo_puts_a_mod_that_was_off_back_off()
+    {
+        var target = NewTarget();
+        await Install(target, ("user/mods/Cola/cola.dll", "the mod"));
+
+        // As the Installed page removes one that was off: switched on first, and the removal told so.
+        var result = await Service().UninstallAsync(_install, RecordOf(target), ConfigAction.Delete, takeLeftovers: true,
+            wasOff: ["SPT/user/mods/Cola"]);
+        var undo = Service().UndoRemoval(_install, result.HoldingFolder!);
+
+        Assert.True(undo.Ran);
+        Assert.False(Directory.Exists(Full("SPT/user/mods/Cola")));
+        Assert.Equal("the mod", File.ReadAllText(Full("SPT/user/mods.disabled/Cola/cola.dll")));
+    }
+
     // --- Updated while off ---------------------------------------------------------------------
 
     private static InstalledModRecord Record(params string[] files) => new()

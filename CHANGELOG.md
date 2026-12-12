@@ -12,7 +12,7 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 
 ## Changed
 
-- **Unsubscribe works on a mod that is switched off.** It used to say "enable it before removing it". The mod is now switched on for its removal and switched back off if the removal doesn't go ahead. A mod switched off in a folder it shares with another mod still has to be switched on first.
+- **Unsubscribe works on a mod that is switched off.** It used to say "enable it before removing it". The mod is now switched on for its removal and switched back off if the removal doesn't go ahead. **Undo** puts it back switched off. A mod switched off in a folder it shares with another mod still has to be switched on first.
 - **One Unsubscribe is enough.** When a mod had written files of its own into its folder (a log, a cache, settings), Unsubscribe took only the files it was installed with. The folder stayed and showed up as a mod installed by hand, to be unsubscribed from again. The rest of the folder now goes in the same removal, and **Undo** brings it back with the mod. Its config files are kept or deleted as you choose for the mod's own. A folder another mod has files in is still left.
 - **A mod's addons go when it goes.** An addon without its mod installs files nothing loads, and an addon in its mod's folder kept that folder on the page after the mod was gone. The unsubscribe question names the addons that go with it.
 
