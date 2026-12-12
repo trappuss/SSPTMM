@@ -2453,7 +2453,7 @@ That happens legitimately if the server was rebuilt or you're reaching it throug
     <comment>{0} is a mod name.</comment>
   </data>
   <data name="Installed_RemoveAppManagedBody" xml:space="preserve">
-    <value>This removes exactly the files this app installed for it and puts back any file it replaced. Files that changed since it was installed, or that another mod also uses, are left where they are.</value>
+    <value>This removes the files this app installed for it, with whatever else is in its own folders, and puts back any file it replaced. A file another mod also uses, or one outside its folders that changed since it was installed, is left where it is.</value>
     <comment>First paragraph of the Remove prompt for a mod this app installed.</comment>
   </data>
   <data name="Installed_RemoveNoFolderFormat" xml:space="preserve">
@@ -12699,5 +12699,21 @@ No keeps this group under its old name.</value>
   </data>
   <data name="Options_FikaNeedsDirectLaunch" xml:space="preserve">
     <value>Needs Play &gt; Start the game from SSPTMM, which is off.</value>
+  </data>
+  <data name="Installed_RemoveCouldNotSwitchOnFormat" xml:space="preserve">
+    <value>{0} is disabled and couldn't be switched on to be removed, so nothing changed: {1}</value>
+    <comment>{0} is the mod, {1} why it could not be moved.</comment>
+  </data>
+  <data name="Installed_RemoveAddonsTooFormat" xml:space="preserve">
+    <value>Its addons go with it: {0}.</value>
+    <comment>In the unsubscribe question. {0} names the addons.</comment>
+  </data>
+  <data name="Installed_RemovedAddonsTooFormat" xml:space="preserve">
+    <value>Its addons went with it: {0}.</value>
+    <comment>After an unsubscribe. {0} names the addons.</comment>
+  </data>
+  <data name="Collection_AddAddonsFormat" xml:space="preserve">
+    <value>Add these addons for '{0}' with it (the ones installed here are ticked):</value>
+    <comment>Add to Collection, over the tick boxes for the addons of the mod {0}.</comment>
   </data>
 </root>

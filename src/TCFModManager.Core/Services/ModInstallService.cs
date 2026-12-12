@@ -943,6 +943,7 @@ public sealed class ModInstallService(
         string installPath,
         InstalledModRecord record,
         ConfigAction configs = ConfigAction.Keep,
+        bool takeLeftovers = false,
         CancellationToken ct = default)
     {
         EnsureInstallNotInUse(ModInstallAction.Remove, installPath);
@@ -951,7 +952,7 @@ public sealed class ModInstallService(
         // Fork: the SPT profiles as they were before the removal - see ProfileBackups.
         profileBackups?.BackupIfChanged(installPath, ProfileBackups.BeforeRemove);
 
-        var result = RemoveRecordedFiles(installPath, record, configs, null, null, RemovalKind.AppInstalled, ct);
+        var result = RemoveRecordedFiles(installPath, record, configs, null, null, RemovalKind.AppInstalled, ct, takeLeftovers);
 
         // A mod that is gone has no shipped copies worth keeping. An update does not come through
         // here, which is why this is safe to do unconditionally - see InstallAsync.
@@ -993,7 +994,8 @@ public sealed class ModInstallService(
         IReadOnlySet<string>? keep,
         IReadOnlySet<string>? incoming,
         RemovalKind kind,
-        CancellationToken ct)
+        CancellationToken ct,
+        bool takeLeftovers = false)
     {
         var failed = new List<string>();
         var refused = new List<string>();
@@ -1021,6 +1023,23 @@ public sealed class ModInstallService(
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         //
+        // Fork (1.4.12): an unsubscribe takes the mod's own folders whole - what it wrote there itself
+        // (a log, a cache, its settings) with what it was installed with. Only the recorded files went,
+        // so the folder stayed for the rest and was shown as a mod installed by hand, to be
+        // unsubscribed from a second time. Not a folder another record has files in, nor an addon's
+        // (its folder is its mod's). Its config files are kept or not as the mod's own are, and the
+        // rest is held with the removal, so Undo brings it back.
+        //
+        var takeable = takeLeftovers && kind == RemovalKind.AppInstalled && !record.IsAddon
+            ? record.Files.Select(InstallPathGuard.ModFolderOf).OfType<string>()
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(f => !owned.Any(o => o.StartsWith(f + "/", StringComparison.OrdinalIgnoreCase)))
+                .Select(f => (Relative: f, Full: Path.Combine(installPath, f.Replace('/', Path.DirectorySeparatorChar))))
+                .Where(f => Directory.Exists(f.Full) && InstallPathGuard.CheckModFolder(installPath, f.Full) is null)
+                .ToList()
+            : [];
+
+        //
         // Fork (1.4.9): never another record's files, and for an addon never what is on disk beyond
         // its own record. An addon installed into its mod's folder resolved to that folder, so
         // removing an SVM preset addon moved every one of SVM's presets out with it, and a config
@@ -1031,8 +1050,10 @@ public sealed class ModInstallService(
             [
                 .. ModConfigFiles.InRecord(record, options),
                 .. record.IsAddon ? [] : ModConfigFiles.UserDataOnDisk(installPath, record, options),
+                .. FindLegacyConfigs(installPath, takeable.Select(f => f.Full)),
             ]
             : [];
+        configFiles = [.. configFiles.Distinct(StringComparer.OrdinalIgnoreCase)];
         configFiles.RemoveAll(owned.Contains);
 
         // Fork (1.4.9): "delete its configs" is about the ones that were edited more than any. Those
@@ -1162,8 +1183,12 @@ public sealed class ModInstallService(
             }
         }
 
+        foreach (var (relativeFolder, full) in takeable)
+            moved += TakeLeftovers(installPath, relativeFolder, full, session, keptChanged);
+
         // On a real removal, the mod's folders that had to stay because they hold files it didn't
-        // install - said in the result and marked on the leftover's card, never taken.
+        // install - said in the result and marked on the leftover's card, never taken (unless asked,
+        // above).
         var foldersLeft = kind == RemovalKind.ReplacedByUpdate ? [] : FoldersLeftBehind(installPath, record);
         session.Log.FoldersLeft = [.. foldersLeft.Select(f => f.Folder)];
 
@@ -1756,6 +1781,50 @@ public sealed class ModInstallService(
             }
         }
 
+        return moved;
+    }
+
+    //
+    // Fork (1.4.12): what is left in one of a removed mod's own folders, into the removal's holding
+    // folder file by file (so Undo puts each back), then the folder itself once it is empty. A file
+    // that will not move stays, and the folder with it. Returns how many moved.
+    //
+    private static int TakeLeftovers(string installPath, string relativeFolder, string full, RemovalSession session, List<string> keptChanged)
+    {
+        if (!Directory.Exists(full) || InstallPathGuard.IsLink(full)) return 0;
+
+        var walk = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        var moved = 0;
+
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(full, "*", walk).ToList())
+            {
+                var relative = Path.GetRelativePath(installPath, file).Replace('\\', '/');
+                try
+                {
+                    session.MoveFileIn(file, relative);
+                    session.Note(relative, RemovalOutcome.Moved);
+                    keptChanged.RemoveAll(k => string.Equals(k, relative, StringComparison.OrdinalIgnoreCase));
+                    moved++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    AppLog.Warn("Remove", $"couldn't take {relative} out of {relativeFolder}: {ex.Message}");
+                }
+            }
+
+            foreach (var dir in Directory.EnumerateDirectories(full, "*", walk).OrderByDescending(d => d.Length).Append(full))
+            {
+                if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Warn("Remove", $"{relativeFolder} was left: {ex.Message}");
+        }
+
+        if (moved > 0) AppLog.Info("Remove", $"took {moved} file(s) the mod didn't install out of {relativeFolder}");
         return moved;
     }
 

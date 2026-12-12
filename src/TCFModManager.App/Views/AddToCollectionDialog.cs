@@ -64,6 +64,48 @@ public static class AddToCollectionDialog
             });
         }
 
+        //
+        // Fork (1.4.12): the mod's addons, to go on with it - ticked where this install has them.
+        // Many mods need one for Fika, and a collection that left it out left it out for everyone.
+        //
+        var addonBoxes = new List<(CheckBox Box, Addon Addon)>();
+        var addons = AppServices.Addons.ForMod(mod.Id);
+        if (addons.Count > 0)
+        {
+            var installPath = AppServices.SptEnvironment.InstallPath;
+            var have = string.IsNullOrWhiteSpace(installPath)
+                ? []
+                : AppServices.InstallManifest.Load().ModsFor(installPath).Where(r => r.IsAddon).Select(r => r.ModId).ToHashSet();
+
+            body.Children.Add(new TextBlock
+            {
+                Text = LocalizationService.Text(Strings.Collection_AddAddonsFormat, name),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 14, 0, 8),
+            });
+
+            var addonRows = new StackPanel();
+            foreach (var addon in addons.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                var box = new CheckBox
+                {
+                    Content = new TextBlock { Text = addon.Name ?? addon.Id.ToString(), Foreground = Brushes.White, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis },
+                    IsChecked = have.Contains(addon.Id),
+                    Margin = new Thickness(0, 0, 0, 6),
+                };
+                addonBoxes.Add((box, addon));
+                addonRows.Children.Add(box);
+            }
+
+            body.Children.Add(new ScrollViewer
+            {
+                Content = addonRows,
+                MaxHeight = 170,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            });
+        }
+
         // "Create New Collection": a name typed here makes one, with the item in it.
         var newName = new TextBox
         {
@@ -83,7 +125,8 @@ public static class AddToCollectionDialog
         if (answer != 0) return null;
 
         var chosen = boxes.Where(b => b.Box.IsChecked == true).Select(b => b.List.Id).ToHashSet();
-        var (added, removed) = ModListService.SetCollections(mod, installed, chosen, newName.Text);
+        var withIt = addonBoxes.Where(b => b.Box.IsChecked == true).Select(b => b.Addon).ToList();
+        var (added, removed) = ModListService.SetCollections(mod, installed, chosen, newName.Text, withIt);
 
         if (added == 0 && removed == 0) return null;
 

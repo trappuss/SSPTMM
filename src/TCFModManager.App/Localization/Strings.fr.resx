@@ -1938,7 +1938,7 @@ La copie que vous ne gardez pas est déplacée dans un dossier caché .tcfmm-dup
     <value>Se désabonner</value>
   </data>
   <data name="Installed_RemoveAppManagedBody" xml:space="preserve">
-    <value>Cela supprime exactement les fichiers que cette application a installés pour lui et remet tout fichier qu'il a remplacé. Les fichiers modifiés depuis l'installation, ou qu'un autre mod utilise aussi, restent où ils sont.</value>
+    <value>Cela supprime les fichiers que cette application a installés pour lui, avec tout ce qui se trouve dans ses propres dossiers, et remet tout fichier qu'il a remplacé. Un fichier qu'un autre mod utilise aussi, ou un fichier hors de ses dossiers modifié depuis l'installation, reste où il est.</value>
   </data>
   <data name="Installed_RemovedConfigsKept_one" xml:space="preserve">
     <value>{0} fichier de configuration conservé dans {1}.</value>
@@ -10204,5 +10204,17 @@ Non garde ce groupe sous son ancien nom.</value>
   </data>
   <data name="Options_FikaNeedsDirectLaunch" xml:space="preserve">
     <value>Nécessite Jouer &gt; Lancer le jeu depuis SSPTMM, qui est désactivé.</value>
+  </data>
+  <data name="Installed_RemoveCouldNotSwitchOnFormat" xml:space="preserve">
+    <value>{0} est désactivé et n'a pas pu être réactivé pour être supprimé, rien n'a donc changé : {1}</value>
+  </data>
+  <data name="Installed_RemoveAddonsTooFormat" xml:space="preserve">
+    <value>Ses addons sont supprimés avec lui : {0}.</value>
+  </data>
+  <data name="Installed_RemovedAddonsTooFormat" xml:space="preserve">
+    <value>Ses addons ont été supprimés avec lui : {0}.</value>
+  </data>
+  <data name="Collection_AddAddonsFormat" xml:space="preserve">
+    <value>Ajouter ces addons pour « {0} » avec lui (ceux installés ici sont cochés) :</value>
   </data>
 </root>

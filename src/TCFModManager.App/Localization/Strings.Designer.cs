@@ -3350,4 +3350,8 @@ internal static class Strings
     internal static string Play_FikaHostCopiedFormat => LocalizationService.Get("Play_FikaHostCopiedFormat");
     internal static string Play_FikaStrayServer => LocalizationService.Get("Play_FikaStrayServer");
     internal static string Options_FikaNeedsDirectLaunch => LocalizationService.Get("Options_FikaNeedsDirectLaunch");
+    internal static string Installed_RemoveCouldNotSwitchOnFormat => LocalizationService.Get("Installed_RemoveCouldNotSwitchOnFormat");
+    internal static string Installed_RemoveAddonsTooFormat => LocalizationService.Get("Installed_RemoveAddonsTooFormat");
+    internal static string Installed_RemovedAddonsTooFormat => LocalizationService.Get("Installed_RemovedAddonsTooFormat");
+    internal static string Collection_AddAddonsFormat => LocalizationService.Get("Collection_AddAddonsFormat");
 }

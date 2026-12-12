@@ -2049,7 +2049,7 @@
     <value>Отписаться</value>
   </data>
   <data name="Installed_RemoveAppManagedBody" xml:space="preserve">
-    <value>Это удаляет ровно те файлы, которые это приложение установило для него, и возвращает все файлы, которые он заменил. Файлы, изменённые после установки или используемые другим модом, остаются на месте.</value>
+    <value>Это удаляет файлы, которые это приложение установило для него, вместе со всем остальным в его собственных папках, и возвращает все файлы, которые он заменил. Файл, который использует и другой мод, или файл вне его папок, изменённый после установки, остаётся на месте.</value>
   </data>
   <data name="Installed_RemovedConfigsKept_few" xml:space="preserve">
     <value>{0} файла конфигурации оставлены в {1}.</value>
@@ -10639,5 +10639,17 @@
   </data>
   <data name="Options_FikaNeedsDirectLaunch" xml:space="preserve">
     <value>Нужен параметр «Игра» &gt; «Запускать игру из SSPTMM», а он выключен.</value>
+  </data>
+  <data name="Installed_RemoveCouldNotSwitchOnFormat" xml:space="preserve">
+    <value>{0} отключён, и его не удалось включить для удаления, поэтому ничего не изменено: {1}</value>
+  </data>
+  <data name="Installed_RemoveAddonsTooFormat" xml:space="preserve">
+    <value>Его дополнения удаляются вместе с ним: {0}.</value>
+  </data>
+  <data name="Installed_RemovedAddonsTooFormat" xml:space="preserve">
+    <value>Его дополнения удалены вместе с ним: {0}.</value>
+  </data>
+  <data name="Collection_AddAddonsFormat" xml:space="preserve">
+    <value>Добавить вместе с ним эти дополнения для «{0}» (установленные здесь отмечены):</value>
   </data>
 </root>

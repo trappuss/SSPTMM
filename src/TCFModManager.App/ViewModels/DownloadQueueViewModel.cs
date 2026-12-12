@@ -795,11 +795,14 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
             // names, and switched off again below whether the install worked or not.
             switchedOn = SwitchOnForUpdate(item);
 
+            // Fork (1.4.12): what it had before, to tell what the new version adds.
+            var before = switchedOn is { Count: > 0 } ? AppServices.InstallManifest.Load().Find(item.Target.Id, item.Target.IsAddon) : null;
+
             began = true;
             var result = await AppServices.ModInstall.InstallAsync(
                 item.Target, item.Version!, item.InstallPath, status, null, turn.Token, downloadedArchive: archive);
 
-            var stillOn = SwitchBackOff(item, switchedOn);
+            var stillOn = SwitchBackOff(item, switchedOn, before, result.Record);
             switchedOn = null;
 
             item.Status = DownloadQueueItemStatus.Completed;
@@ -898,7 +901,9 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
 
     // What to say when some of it is left switched on: a folder under a new name in the new version,
     // a file in use, or SPT started meanwhile. Nothing when it is all off again.
-    private static string? SwitchBackOff(DownloadQueueItemViewModel item, IReadOnlyList<ModMove>? switchedOn)
+    private static string? SwitchBackOff(
+        DownloadQueueItemViewModel item, IReadOnlyList<ModMove>? switchedOn,
+        InstalledModRecord? before = null, InstalledModRecord? placed = null)
     {
         if (switchedOn is not { Count: > 0 } || item.KeepDisabled is not { } entries) return null;
 
@@ -908,11 +913,15 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
             .Where(m => m.Entry is not null && (Directory.Exists(m.Move.To) || File.Exists(m.Move.To)))
             .Select(m => new InstalledMod { Name = m.Entry!.Name, Target = m.Entry.Target, FolderPath = m.Move.To })
             .ToList();
+        var allBack = back.Count == switchedOn.Count;
+
+        // Fork (1.4.12): and what the new version placed that the old one had not.
+        if (placed is not null) back.AddRange(NewlyPlaced(item, switchedOn, before, placed));
 
         try
         {
             var off = ModDisableService.Apply(back, disable: true, item.InstallPath);
-            if (off.Failed.Count == 0 && back.Count == switchedOn.Count) return null;
+            if (off.Failed.Count == 0 && allBack) return null;
         }
         catch (ModInstallException ex)
         {
@@ -920,6 +929,34 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
         }
 
         return Text(Strings.Downloads_LeftSwitchedOnFormat, item.ModName);
+    }
+
+    // Fork (1.4.12): the new version's folders that are to go off as well (ModDisableService.NewFoldersToSwitchOff).
+    private static List<InstalledMod> NewlyPlaced(
+        DownloadQueueItemViewModel item, IReadOnlyList<ModMove> switchedOn, InstalledModRecord? before, InstalledModRecord placed)
+    {
+        var root = item.InstallPath;
+        var others = AppServices.InstallManifest.Load().ModsFor(root)
+            .Where(r => !(r.ModId == placed.ModId && r.IsAddon == placed.IsAddon))
+            .SelectMany(r => r.Files);
+        var wasOff = switchedOn.Select(m => Path.GetRelativePath(root, m.To).Replace('\\', '/'));
+        var found = new List<InstalledMod>();
+
+        foreach (var folder in ModDisableService.NewFoldersToSwitchOff(before, placed, wasOff, others))
+        {
+            var path = Path.Combine(root, folder.Replace('/', Path.DirectorySeparatorChar));
+            if (!Directory.Exists(path) && !File.Exists(path)) continue;
+
+            AppLog.Info("Downloads", $"{item.ModName}: {folder} is new in this version and goes off with the rest");
+            found.Add(new InstalledMod
+            {
+                Name = item.ModName,
+                Target = folder.Contains("BepInEx/", StringComparison.OrdinalIgnoreCase) ? InstalledModTarget.Client : InstalledModTarget.Server,
+                FolderPath = path,
+            });
+        }
+
+        return found;
     }
 
     // Done with an archive: kept (within the budget) when downloads are kept and it installed,

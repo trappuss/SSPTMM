@@ -1539,15 +1539,16 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         mod = await OwnCardAsync(mod);
 
         // A disabled mod's install record still points at the folders it was installed into, which
-        // it no longer occupies - so removal would delete nothing and report success. Enabling it
-        // first puts those paths back where the record expects them.
-        //
-        // Fork (1.4.9): the same with only one half off. That half was noted as already gone, the
-        // record dropped, and the folder left in ".disabled" with nothing to say whose it was.
-        if (HasDisabledPart(mod)) return StatusMessage = Text(Strings.Installed_RemoveDisabledFirstFormat, mod.DisplayTitle);
+        // it no longer occupies - so removal would delete nothing and report success. Fork (1.4.12):
+        // RemoveConfirmedAsync switches it on for its removal; only one sharing its folder with
+        // another, whose switch moves files and not folders, is still to be switched on by hand.
+        if (CannotRemoveOff(mod)) return StatusMessage = Text(Strings.Installed_RemoveDisabledFirstFormat, mod.DisplayTitle);
 
         // Installed items that use this one, for the question (or, unasked, the check) to name.
         var needed = NeededBy([mod]);
+
+        // Fork (1.4.12): the addons that go with it, named in the question.
+        var addons = AddonRecordsOf(mod, installPath).Select(r => r.Name).ToList();
 
         ConfigAction configAction;
         if (mod.IsAppManaged && mod.ModId is { } modId)
@@ -1581,7 +1582,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
             var unstamped = record.InstallPath is null && !InstallStamp.AppIsInside(installPath);
 
             if (ConfirmRemoval(mod.DisplayTitle, body, configs.Count, needed, mustAsk: unstamped, changesProfile: ChangesProfile(mod),
-                    profileLosses: ProfileItemsWarning.ForCards([mod]))
+                    profileLosses: ProfileItemsWarning.ForCards([mod]), addons: addons)
                 is not { } answer)
             {
                 return null;
@@ -1611,7 +1612,8 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
                     configs.Count,
                     needed,
                     changesProfile: ChangesProfile(mod),
-                    profileLosses: ProfileItemsWarning.ForCards([mod])) is not { } answer)
+                    profileLosses: ProfileItemsWarning.ForCards([mod]),
+                    addons: addons) is not { } answer)
             {
                 return null;
             }
@@ -1751,14 +1753,83 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     {
         // Checked here, after every question: a download may have reached its install while one was open.
         if (InstallingNow() is { } busy) return (false, Text(Strings.Installed_WaitForInstallFormat, busy), true);
+        if (CannotRemoveOff(mod)) return (false, Text(Strings.Installed_RemoveDisabledFirstFormat, mod.DisplayTitle), true);
 
+        return await RemoveSwitchedOnAsync(mod, installPath, configAction);
+    }
+
+    private static async Task<(bool Removed, string Message, bool Notable)> RemoveWithAddonsAsync(
+        InstalledModCardViewModel mod, string installPath, ConfigAction configAction)
+    {
+        //
+        // Fork (1.4.12): its addons first - an addon without its mod installs files nothing loads.
+        // Left, the files of one in the mod's folder kept that folder, and the mod with it, on the
+        // page: Unsubscribe had to be pressed again, and then refused for the addon inside.
+        //
+        var addons = new List<string>();
+        foreach (var addon in AddonRecordsOf(mod, installPath))
+        {
+            await ModInstallService.AloneAsync(() => Task.Run(() => AppServices.ModInstall.UninstallAsync(installPath, addon, configAction)));
+            addons.Add(addon.Name);
+        }
+
+        var outcome = await RemoveOnAsync(mod, installPath, configAction);
+        return addons.Count == 0
+            ? outcome
+            : (outcome.Removed, Sentences(outcome.Message, Text(Strings.Installed_RemovedAddonsTooFormat, TextLists.Join(addons))), outcome.Notable);
+    }
+
+    //
+    // Fork (1.4.12): an app-installed mod that is switched off, or half of it, is switched on for its
+    // removal, whose record names the folders it has when on - and back off when it does not go.
+    // Before, it had to be switched on by hand first. One installed by hand goes from where it is.
+    //
+    private static async Task<(bool Removed, string Message, bool Notable)> RemoveSwitchedOnAsync(
+        InstalledModCardViewModel mod, string installPath, ConfigAction configAction)
+    {
+        if (!mod.IsAppManaged || !HasDisabledPart(mod)) return await RemoveWithAddonsAsync(mod, installPath, configAction);
+
+        var on = ModDisableService.Apply(mod.Entries.Where(e => e.IsDisabled), disable: false, installPath);
+        if (on.Failed.Count > 0)
+        {
+            ModDisableService.Revert(on.Moved, installPath);
+            return (false, Text(Strings.Installed_RemoveCouldNotSwitchOnFormat, mod.DisplayTitle, on.Failed[0].Reason), true);
+        }
+
+        var gone = false;
+        try
+        {
+            // On first, so an addon in its folder is where its record says.
+            var outcome = await RemoveWithAddonsAsync(mod, installPath, configAction);
+            gone = outcome.Removed;
+            return outcome;
+        }
+        finally
+        {
+            if (!gone) ModDisableService.Revert(on.Moved, installPath);
+        }
+    }
+
+    // Fork (1.4.12): the addons this app installed for a mod, which go when it goes.
+    private static List<InstalledModRecord> AddonRecordsOf(InstalledModCardViewModel mod, string installPath) =>
+        mod is { IsAddon: false, ModId: { } id }
+            ? [.. AppServices.InstallManifest.Load().ModsFor(installPath).Where(r => r.IsAddon && AppServices.Addons.ById(r.ModId)?.ModId == id)]
+            : [];
+
+    // Fork (1.4.12): switched off in a folder it shares with another mod - see RemoveSwitchedOnAsync.
+    private static bool CannotRemoveOff(InstalledModCardViewModel card) => HasDisabledPart(card) && card.SharedFolderParts is not null;
+
+    private static async Task<(bool Removed, string Message, bool Notable)> RemoveOnAsync(
+        InstalledModCardViewModel mod, string installPath, ConfigAction configAction)
+    {
         if (mod.IsAppManaged && mod.ModId is { } modId)
         {
             var record = AppServices.InstallManifest.Load().Find(modId, mod.IsAddon);
             if (record is null) return (false, Text(Strings.Installed_RemoveNoRecordFormat, mod.Name), true);
 
             // Off the UI thread: deleting a large mod's files and copying the SPT profiles first.
-            var result = await ModInstallService.AloneAsync(() => Task.Run(() => AppServices.ModInstall.UninstallAsync(installPath, record, configAction)));
+            // Fork (1.4.12): with what it left in its own folders (ModInstallService.TakeLeftovers).
+            var result = await ModInstallService.AloneAsync(() => Task.Run(() => AppServices.ModInstall.UninstallAsync(installPath, record, configAction, takeLeftovers: true)));
 
             // Fork (1.4.8): an addon in its mod's folder is named as itself, not as that folder, and
             // the folder staying is no leftover: it is the mod's.
@@ -1855,7 +1926,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
 
         // Set-aside ones are left alone (RemoveCardsAsync says so), so the question counts and names
         // only what goes - by name, since ticked items can be hidden by the filters since.
-        var removing = cards.Where(c => !HasDisabledPart(c)).ToList();
+        var removing = cards.Where(c => !CannotRemoveOff(c)).ToList();
 
         System.Windows.Controls.CheckBox? dontAsk = null;
         var settingsService = new SettingsService();
@@ -1922,7 +1993,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         if (ModInstallService.Blockers(ModInstallAction.Remove, installPath) is { Count: > 0 } blockers)
             return StatusMessage = ModInstallProblems.InstallInUse(blockers, ModInstallAction.Remove);
 
-        var disabled = cards.Where(HasDisabledPart).ToList();
+        var disabled = cards.Where(CannotRemoveOff).ToList();
 
         var targets = cards.Except(disabled).ToList();
 
@@ -2924,7 +2995,8 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     //
     private static ConfigAction? ConfirmRemoval(
         string modName, string message, int configCount, IReadOnlyList<(string Name, string Detail)> needed,
-        bool mustAsk = false, bool changesProfile = false, IReadOnlyList<ProfileLoss>? profileLosses = null)
+        bool mustAsk = false, bool changesProfile = false, IReadOnlyList<ProfileLoss>? profileLosses = null,
+        IReadOnlyList<string>? addons = null)
     {
         var settingsService = new SettingsService();
         var holdsItems = profileLosses is { Count: > 0 };
@@ -2939,6 +3011,9 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         if (holdsItems) body.Children.Add(ProfileWarning(ProfileItemsWarning.Text(profileLosses!)));
         else if (changesProfile) body.Children.Add(ProfileWarning(Text(Strings.Installed_RemoveProfileWarningFormat, modName)));
         body.Children.Add(Paragraph(message));
+
+        // Fork (1.4.12): the addons that go with it.
+        if (addons is { Count: > 0 }) body.Children.Add(Paragraph(Text(Strings.Installed_RemoveAddonsTooFormat, TextLists.Join(addons))));
 
         // What may stop working - what a removal of several checks for, named here too.
         if (needed.Count > 0)

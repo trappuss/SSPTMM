@@ -2101,7 +2101,7 @@
     <value>找不到 {0} 的安装记录——它可能已被移除。</value>
   </data>
   <data name="Installed_RemoveAppManagedBody" xml:space="preserve">
-    <value>这会准确移除本程序为它安装的文件，并恢复它替换过的文件。安装后发生过变化的文件，或其他模组也在使用的文件，会保留在原处。</value>
+    <value>这会移除本程序为它安装的文件，连同其自身文件夹中的其他所有内容，并恢复它替换过的文件。其他模组也在使用的文件，或其文件夹之外在安装后发生过变化的文件，会保留在原处。</value>
   </data>
   <data name="Installed_RemoveNoFolderFormat" xml:space="preserve">
     <value>找不到要移除的 {0} 的文件夹。</value>
@@ -9760,5 +9760,17 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   </data>
   <data name="Options_FikaNeedsDirectLaunch" xml:space="preserve">
     <value>需要“开始游戏”&gt;“从 SSPTMM 启动游戏”，而它已关闭。</value>
+  </data>
+  <data name="Installed_RemoveCouldNotSwitchOnFormat" xml:space="preserve">
+    <value>{0} 已禁用，且无法为移除而临时启用，因此未做任何更改：{1}</value>
+  </data>
+  <data name="Installed_RemoveAddonsTooFormat" xml:space="preserve">
+    <value>其附加组件将一并移除：{0}。</value>
+  </data>
+  <data name="Installed_RemovedAddonsTooFormat" xml:space="preserve">
+    <value>其附加组件已一并移除：{0}。</value>
+  </data>
+  <data name="Collection_AddAddonsFormat" xml:space="preserve">
+    <value>一并添加“{0}”的这些附加组件（已在此安装的已勾选）：</value>
   </data>
 </root>

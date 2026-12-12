@@ -195,6 +195,38 @@ public static class ModDisableService
     }
 
     //
+    // Fork (1.4.12): after the update of a mod that was switched off, the folders the new version
+    // placed that the old one had not - a folder under a new name, a plugin beside the server mod -
+    // which are to go off too. Only the old folders were switched off again, so the rest of the new
+    // version loaded: Tarkova Cola, updated while off, had its quest show up in game. Install-relative
+    // mod folders (container and name, as InstallPathGuard.ModFolderOf gives them) are returned.
+    //
+    // Left on: a folder in a container where the mod had a folder that stayed on through the update
+    // (that half of it was on), and a folder another record has files in.
+    //
+    public static List<string> NewFoldersToSwitchOff(
+        InstalledModRecord? before, InstalledModRecord placed, IEnumerable<string> switchedOn, IEnumerable<string> othersFiles)
+    {
+        static string Key(string relative) => DisabledModPaths.ToEnabledRelativePath(relative).TrimEnd('/');
+        static string Container(string folder) => folder[..Math.Max(folder.LastIndexOf('/'), 0)];
+
+        var wasOff = switchedOn.Select(Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var old = (before?.Files ?? []).Select(InstallPathGuard.ModFolderOf).OfType<string>().Select(Key)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var onContainers = old.Where(f => !wasOff.Contains(f)).Select(Container).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var others = othersFiles.Select(Key).ToList();
+
+        return
+        [
+            .. placed.Files.Select(InstallPathGuard.ModFolderOf).OfType<string>().Select(Key)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(f => !old.Contains(f) && !wasOff.Contains(f) && !onContainers.Contains(Container(f)))
+                .Where(f => !others.Any(o => string.Equals(o, f, StringComparison.OrdinalIgnoreCase)
+                    || o.StartsWith(f + "/", StringComparison.OrdinalIgnoreCase))),
+        ];
+    }
+
+    //
     // Settles a duplicate by keeping one copy and moving the other into a hidden
     // ".tcfmm-duplicates" folder in the install, stamped with the time and the container it came
     // from. Nothing is deleted, and the set-aside copy sits outside every mod container so SPT

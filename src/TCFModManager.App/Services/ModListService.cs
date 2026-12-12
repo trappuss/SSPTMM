@@ -981,21 +981,30 @@ public sealed class ModListService
         Mod mod,
         InstalledModCardViewModel? installed,
         IReadOnlySet<Guid> onLists,
-        string? newListName)
+        string? newListName,
+        IReadOnlyList<Addon>? addons = null)
     {
         var probe = Probe(mod);
         var added = 0;
         var removed = 0;
 
+        // Fork (1.4.12): the mod's addons that were ticked go on with it, and all of its addons come
+        // off with it - an addon on a list without its mod installs files nothing loads.
+        var withIt = (addons ?? []).Select(AddonEntryFor).ToList();
+        var itsAddons = AppServices.Addons.ForMod(mod.Id)
+            .Select(a => ModListEntries.ForCatalogMod(a.Id, a.Name ?? a.Id.ToString(), isAddon: true))
+            .ToList();
+
         foreach (var list in Collections().Where(l => l.IsEditable))
         {
             var has = ModListEntries.Contains(list.Entries, probe);
             var wants = onLists.Contains(list.Id);
-            if (has == wants) continue;
+            var missing = wants ? withIt.Where(a => !ModListEntries.Contains(list.Entries, a)).ToList() : [];
+            if (has == wants && missing.Count == 0) continue;
 
             var entries = wants
-                ? list.Entries.Append(EntryFor(mod, installed))
-                : list.Entries.Where(e => !ModListEntries.SameMod(e, probe));
+                ? list.Entries.Concat(has ? [] : [EntryFor(mod, installed)]).Concat(missing)
+                : list.Entries.Where(e => !ModListEntries.SameMod(e, probe) && !itsAddons.Any(a => ModListEntries.SameMod(e, a)));
 
             AppServices.ModLists.ReplaceEntries(list.Id, ModListEntries.Sorted(entries));
             if (wants) added++;
@@ -1022,11 +1031,32 @@ public sealed class ModListService
                 UpdatedAt = now,
             };
             list.Entries.Add(EntryFor(mod, installed));
+            list.Entries.AddRange(withIt);
             AppServices.ModLists.Add(list);
             added++;
         }
 
         return (added, removed);
+    }
+
+    //
+    // Fork (1.4.12): an addon's entry - pinned to the version installed here, as capturing the install
+    // writes it, or unpinned for one this install does not have.
+    //
+    public static ModListEntry AddonEntryFor(Addon addon)
+    {
+        var installPath = AppServices.SptEnvironment.InstallPath;
+        if (!string.IsNullOrWhiteSpace(installPath)
+            && AppServices.InstallManifest.Load().ModsFor(installPath).FirstOrDefault(r => r.IsAddon && r.ModId == addon.Id) is { } record
+            && ModListCapture.BuildEntries(
+                    [new ModListCandidate { Name = record.Name, ModId = record.ModId, IsAddon = true, Version = record.Version, CanBeDisabled = false }],
+                    CatalogVersions(), includeDisabled: true, CatalogAddonVersions())
+                .FirstOrDefault() is { } entry)
+        {
+            return entry;
+        }
+
+        return ModListEntries.ForCatalogMod(addon.Id, addon.Name ?? addon.Id.ToString(), isAddon: true);
     }
 
     // What a list's entry for this mod is compared on: its id (see ModListEntries.SameMod).

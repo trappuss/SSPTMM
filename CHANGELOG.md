@@ -1,3 +1,27 @@
+# SSPTMM 1.4.12
+
+## Updating
+
+From 1.3.0 or later: Help > About > **Install update**. From an older version: close SSPTMM, download `SSPTMM-1.4.12-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are.
+
+## New
+
+- **Addons go into collections with their mod.** **Add to Collection** now lists the mod's addons under your collections, with the ones you have installed already ticked, and the ticked ones go on with the mod. Many mods need an addon for Fika, and a collection without it left it out for everyone who used it. Taking a mod off a collection takes its addons off too. Collections made from what you have installed, shared as a code or a file, or copied from sp-mod.com already carried addons; this was the one way in that did not.
+
+  ![Add to Collection with the mod's addons](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.4.12/docs/images/27-add-to-collection-addons.png)
+
+## Changed
+
+- **Unsubscribe works on a mod that is switched off.** It used to say "enable it before removing it". The mod is now switched on for its removal and switched back off if the removal doesn't go ahead. A mod switched off in a folder it shares with another mod still has to be switched on first.
+- **One Unsubscribe is enough.** When a mod had written files of its own into its folder (a log, a cache, settings), Unsubscribe took only the files it was installed with. The folder stayed and showed up as a mod installed by hand, to be unsubscribed from again. The rest of the folder now goes in the same removal, and **Undo** brings it back with the mod. Its config files are kept or deleted as you choose for the mod's own. A folder another mod has files in is still left.
+- **A mod's addons go when it goes.** An addon without its mod installs files nothing loads, and an addon in its mod's folder kept that folder on the page after the mod was gone. The unsubscribe question names the addons that go with it.
+
+  ![The unsubscribe question naming the addons](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.4.12/docs/images/28-unsubscribe-addons.png)
+
+## Fixed
+
+- **A mod updated while switched off could load part of the new version.** Only the folders the old version had went back off after the update. A folder the new version added - under a new name, or a plugin beside the server mod - stayed on. That is the likely reason Tarkova Cola, updated while off, had its quest show up in game. What the new version adds now goes off with the rest, unless the mod had that half switched on.
+
 # SSPTMM 1.4.11
 
 A small fix, on GitHub only.
