@@ -69,6 +69,15 @@ public class ResilienceGuardTests : IDisposable
     [InlineData("bepinex/PLUGINS/Spt/spt-common.dll")]
     [InlineData("BepInEx/patchers/spt-prepatch.dll")]
     [InlineData("BepInEx/patchers/aki-prepatch.dll")]
+    // SPT 5.0
+    [InlineData("BepInEx/plugins/sptushonka/SPTushonka.Core.dll")]
+    [InlineData("BepInEx/plugins/sptushonka/ConfigurationManager/ConfigurationManager.dll")]
+    [InlineData("BepInEx/plugins/sptushonka")]
+    [InlineData("BepInEx/patchers/sptushonka-prepatch.dll")]
+    [InlineData("BepInEx/interop/Assembly-CSharp.dll")]
+    [InlineData("BepInEx/unity-libs/6000.5.7.zip")]
+    [InlineData("dotnet/coreclr.dll")]
+    [InlineData("EscapeFromTarkov_Data/il2cpp_data/Metadata/global-metadata.dat")]
     [InlineData("BepInEx/core/BepInEx.dll")]
     [InlineData("BepInEx/config/BepInEx.cfg")]
     // Server data and the player's own files (R5)
@@ -97,6 +106,8 @@ public class ResilienceGuardTests : IDisposable
 
     [Theory]
     [InlineData("BepInEx/plugins/SAIN/SAIN.dll")]
+    [InlineData("BepInEx/plugins/sptushonka-helper/x.dll")]
+    [InlineData("BepInEx/plugins/SomeMod/sptushonka/x.dll")]
     [InlineData("BepInEx/plugins/SomeMod.dll")]
     [InlineData("BepInEx/plugins/sptarkov-helper/x.dll")]
     [InlineData("BepInEx/plugins/SomeMod/spt/x.dll")]

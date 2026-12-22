@@ -54,6 +54,14 @@ public static class ModDisableService
         {
             var destination = DisabledModPaths.Counterpart(mod.FolderPath);
 
+            // Fork (1.5.0): SPT's own files are never switched off, whatever listed them as a mod.
+            if (disable && !string.IsNullOrWhiteSpace(installPath)
+                && ProtectedInstallPaths.IsProtected(Path.GetRelativePath(installPath, mod.FolderPath)))
+            {
+                failed.Add(new ModDisableFailure(mod.Name, "it is part of SPT"));
+                continue;
+            }
+
             if (destination is null)
             {
                 failed.Add(new ModDisableFailure(mod.Name, "couldn't work out where to move it to"));

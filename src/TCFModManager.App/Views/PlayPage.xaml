@@ -17,6 +17,17 @@
     </Page.Resources>
     <StackPanel Margin="24,16,24,16">
 
+        <!-- Fork (1.5.0): SPT 5.0. -->
+        <ui:InfoBar
+            Margin="0,0,0,16"
+            IsOpen="True"
+            IsClosable="False"
+            Severity="Warning"
+            Title="{loc:Str Play_ExperimentalSptTitle}"
+            Message="{loc:Str Play_ExperimentalSptBody}"
+            DataContext="{x:Static app:AppServices.SptEnvironment}"
+            Visibility="{Binding IsExperimentalSpt, Converter={StaticResource BoolToVisibility}}" />
+
         <!-- Conflicts in this install (OPEN-11 R4): shown only when there are any, and never a gate. -->
         <ui:Card
             Padding="16"
@@ -33,6 +44,18 @@
                     Content="{Binding ConflictWarning}"
                     Command="{Binding ShowConflictsCommand}"
                     Visibility="{Binding ConflictWarning, Converter={StaticResource NullToCollapsed}}" />
+                <!-- Fork (1.5.0): enabled server mods made for another SPT version. -->
+                <ui:Button
+                    Padding="0"
+                    HorizontalContentAlignment="Left"
+                    Appearance="Transparent"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+                    Icon="{ui:SymbolIcon ErrorCircle20}"
+                    Command="{Binding ShowSubscribedItemsCommand}"
+                    Visibility="{Binding OtherSptWarning, Converter={StaticResource NullToCollapsed}}">
+                    <TextBlock Text="{Binding OtherSptWarning}" TextWrapping="Wrap" />
+                </ui:Button>
                 <!-- Fork (1.3.0): enabled mods that need something missing or disabled. -->
                 <ui:Button
                     Padding="0"

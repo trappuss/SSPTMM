@@ -26,7 +26,7 @@ public static class ModConflicts
     //
     public static async Task<(List<InstalledModCardViewModel> Cards, List<ModConflict> Conflicts)> ScanAsync(string installPath)
     {
-        var (cards, conflicts, _) = await ScanWithNeedsAsync(installPath).ConfigureAwait(true);
+        var (cards, conflicts, _, _) = await ScanWithNeedsAsync(installPath).ConfigureAwait(true);
         return (cards, conflicts);
     }
 
@@ -34,7 +34,7 @@ public static class ModConflicts
     // Fork (1.3.0): the same scan, plus the enabled mods that need something the install lacks or has
     // disabled - what Subscribed items flags on each card - for the Play page's check before launch.
     //
-    public static Task<(List<InstalledModCardViewModel> Cards, List<ModConflict> Conflicts, List<InstalledModCardViewModel> NeedSomething)> ScanWithNeedsAsync(string installPath)
+    public static Task<(List<InstalledModCardViewModel> Cards, List<ModConflict> Conflicts, List<InstalledModCardViewModel> NeedSomething, List<string> ForAnotherSpt)> ScanWithNeedsAsync(string installPath)
     {
         var catalog = AppServices.ModCache.AllMods;
         var addons = AppServices.Addons.AllAddons;
@@ -48,7 +48,13 @@ public static class ModConflicts
             var graph = ModDependencyGraph.Build(scanned);
             var loaded = InstalledModScanner.LoadedPluginGuids(installPath);
             var needs = cards.Where(c => InstalledViewModel.MissingDependencies(c, graph, loaded).Count > 0).ToList();
-            return (cards, Find(cards), needs);
+
+            // Fork (1.5.0): by what the player knows it as, where it is on a card.
+            var otherSpt = InstalledModScanner.ForAnotherSpt(scanned, installPath, sptVersion)
+                .Select(m => cards.FirstOrDefault(c => c.Entries.Any(e => e.FolderPath == m.FolderPath))?.DisplayTitle ?? m.Name)
+                .Distinct()
+                .ToList();
+            return (cards, Find(cards), needs, otherSpt);
         });
     }
 

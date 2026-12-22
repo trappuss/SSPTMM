@@ -5,6 +5,10 @@ namespace TCFModManager.Core.Services;
 // placed over, never recorded, never removed. One rule set, read by the installer, by Monitor mode's
 // archive plan and by every removal path (CLOSED-10-TCFResilience-DESIGN.md §3, D1/D2).
 //
+// Fork (1.5.0): SPT 5.0's too. Its client files moved to BepInEx\plugins\sptushonka, and BepInEx 6
+// brings its own .NET (dotnet), the assemblies it generates from the game (BepInEx\interop) and
+// Unity's (BepInEx\unity-libs); SPT patches EscapeFromTarkov_Data\il2cpp_data.
+//
 // It works on the install-relative path alone and needs no server root: both server layouts (SPT\
 // on 4.0, SPT_Runtime\ on 4.1) and a standalone server at the install root are all recognised by
 // shape, so a detection that failed or picked the wrong folder can never leave SPT unprotected.
@@ -26,7 +30,7 @@ public static class ProtectedInstallPaths
     // could not read the new skill at raid end, and every raid's results were lost.
     private static readonly string[] UserModFolders = ["mods", "mods" + DisabledModPaths.DisabledSuffix, "patchers"];
 
-    private static readonly string[] SptPatchers = ["spt-prepatch.dll", "aki-prepatch.dll"];
+    private static readonly string[] SptPatchers = ["spt-prepatch.dll", "aki-prepatch.dll", "sptushonka-prepatch.dll"];
 
     public static bool IsProtected(string? installRelative)
     {
@@ -36,8 +40,8 @@ public static class ProtectedInstallPaths
         // on a standalone server the server's own files (R3).
         if (s.Length == 1) return true;
 
-        if (Is(s[0], "MonoBleedingEdge") || Is(s[0], "NLog")) return true;
-        if (Is(s[0], "EscapeFromTarkov_Data") && Is(s[1], "Managed")) return true;
+        if (Is(s[0], "MonoBleedingEdge") || Is(s[0], "NLog") || Is(s[0], "dotnet")) return true;
+        if (Is(s[0], "EscapeFromTarkov_Data") && (Is(s[1], "Managed") || Is(s[1], "il2cpp_data"))) return true;
 
         if (Is(s[0], "BepInEx")) return IsProtectedInBepInEx(s);
 
@@ -92,9 +96,9 @@ public static class ProtectedInstallPaths
 
     private static bool IsProtectedInBepInEx(string[] s)
     {
-        if (Is(s[1], "core")) return true;
+        if (Is(s[1], "core") || Is(s[1], "interop") || Is(s[1], "unity-libs")) return true;
 
-        if (s.Length >= 3 && Is(s[1], "plugins") && Is(s[2], "spt")) return true;
+        if (s.Length >= 3 && Is(s[1], "plugins") && (Is(s[2], "spt") || Is(s[2], "sptushonka"))) return true;
 
         if (s.Length == 3 && Is(s[1], "patchers") && SptPatchers.Any(p => Is(s[2], p))) return true;
 

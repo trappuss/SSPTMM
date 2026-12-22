@@ -12720,6 +12720,41 @@ No keeps this group under its old name.</value>
     <value>The file installed for {0} {1} is the one for another SPT version. sp-mod.com has one for yours. Get it again to install that one.</value>
     <comment>{0} mod name, {1} version.</comment>
   </data>
+  <data name="Play_ModsForAnotherSptFormat" xml:space="preserve">
+    <value>SPT {0} will load no server mods at all while these are on, because they are made for another SPT version: {1}. Update or disable them. See Subscribed items.</value>
+    <comment>Play page, above PLAY. {0} is the installed SPT version, {1} the names of the mods.</comment>
+  </data>
+  <data name="Play_ExperimentalSptTitle" xml:space="preserve">
+    <value>SPT 5.0 support is experimental</value>
+  </data>
+  <data name="Play_ExperimentalSptBody" xml:space="preserve">
+    <value>Use only mods made for SPT 5.0 - nothing made for 4.1 or older works on it - and start the game from the SPT launcher. Help &gt; Getting started has more.</value>
+    <comment>Play page, shown on SPT 5.0 and later.</comment>
+  </data>
+  <data name="Help_Start_Spt5_Title" xml:space="preserve">
+    <value>Use SSPTMM with SPT 5.0 (experimental)</value>
+    <comment>Help page.</comment>
+  </data>
+  <data name="Help_Start_Spt5_Step1" xml:space="preserve">
+    <value>Install SPT 5.0 in a folder of its own, not over SPT 4.1.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step2" xml:space="preserve">
+    <value>Unzip a fresh copy of SSPTMM into that folder, and leave the Data folder of your other copy where it is. Each copy then keeps its own list of installed mods.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step3" xml:space="preserve">
+    <value>Subscribe to mods made for SPT 5.0 only. Mods made for 4.1 or older don't work on it, and one server mod made for another version stops SPT loading any of them.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step4" xml:space="preserve">
+    <value>On {0}, use {1} to start the game. SSPTMM can't start SPT 5.0 by itself yet. The first start takes longer than usual.</value>
+    <comment>{0} is the Play page's name, {1} its Open launcher button.</comment>
+  </data>
+  <data name="Help_Start_Spt5_Note" xml:space="preserve">
+    <value>A 4.1 profile can be copied over, but back it up first. SPT says its story stays locked until you wipe or prestige it.</value>
+  </data>
+  <data name="Help_Start_Spt5_Keywords" xml:space="preserve">
+    <value>5.0, SPT 5, new version, upgrade, move, experimental, IL2CPP, BepInEx 6</value>
+    <comment>Search words, not shown.</comment>
+  </data>
   <data name="Installed_OtherBuildTag" xml:space="preserve">
     <value>WRONG SPT VERSION</value>
   </data>

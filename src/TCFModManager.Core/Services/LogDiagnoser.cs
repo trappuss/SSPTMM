@@ -444,7 +444,8 @@ public static partial class LogDiagnoser
     {
         foreach (var entry in entries)
         {
-            if (entry.Source == "BepInEx")
+            // Fork (1.5.0): "BepInXDX" is SPT 5.0's.
+            if (entry.Source is "BepInEx" or "BepInXDX")
             {
                 if (CheckChainloader(entry.Message, entry, mods, found)) explained.Add(entry);
                 continue;

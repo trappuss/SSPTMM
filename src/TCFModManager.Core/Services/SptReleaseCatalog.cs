@@ -11,7 +11,7 @@ namespace TCFModManager.Core.Services;
 // 
 public sealed class SptReleaseCatalog(SpModApiClient api)
 {
-    private const int SchemaVersion = 1;
+    private const int SchemaVersion = 2;
     private const int PageSize = 50;
 
     // Refetched when the cached copy is older than this; the list changes only when SPT ships.
@@ -72,8 +72,10 @@ public sealed class SptReleaseCatalog(SpModApiClient api)
         {
             ct.ThrowIfCancellationRequested();
 
+            // Fork (1.5.0): sorted - left to itself the API's order changes between pages, and 4.1.4 and
+            // 4.1.5 were on neither.
             var result = await api
-                .GetSptVersionsAsync(new SptVersionsQuery { Page = page, PerPage = PageSize }, ct)
+                .GetSptVersionsAsync(new SptVersionsQuery { Page = page, PerPage = PageSize, Sort = "-version" }, ct)
                 .ConfigureAwait(false);
 
             all.AddRange(result.Data);
@@ -85,7 +87,7 @@ public sealed class SptReleaseCatalog(SpModApiClient api)
             page++;
         }
 
-        return SptReleases.FromApi(all);
+        return SptReleases.FromApi(all.DistinctBy(v => v.Version));
     }
 
     private void Apply(List<string> labels)

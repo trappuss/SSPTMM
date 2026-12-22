@@ -2936,7 +2936,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     // when it is there (LoadedPluginGuids); by name as well, so an install laid out differently, or
     // a folder that could not be read, does not make every mod on it look broken.
     //
-    private static readonly string[] SptOwnPrefixes = ["com.spt.", "com.sp-tarkov.", "com.aki."];
+    private static readonly string[] SptOwnPrefixes = ["com.spt.", "com.sptushonka.", "com.sp-tarkov.", "com.aki."];
 
     private static bool IsSptItself(string identifier) =>
         SptOwnPrefixes.Any(p => identifier.StartsWith(p, StringComparison.OrdinalIgnoreCase));

@@ -10220,6 +10220,36 @@ No mantiene questo gruppo con il suo vecchio nome.</value>
   <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
     <value>Il file installato per {0} {1} è quello per un'altra versione di SPT. Su sp-mod.com ce n'è uno per la tua. Scaricalo di nuovo per installarlo.</value>
   </data>
+  <data name="Play_ModsForAnotherSptFormat" xml:space="preserve">
+    <value>SPT {0} non caricherà alcun mod server finché questi sono attivi, perché sono fatti per un'altra versione di SPT: {1}. Aggiornali o disattivali. Vedi Oggetti sottoscritti.</value>
+  </data>
+  <data name="Play_ExperimentalSptTitle" xml:space="preserve">
+    <value>Il supporto per SPT 5.0 è sperimentale</value>
+  </data>
+  <data name="Play_ExperimentalSptBody" xml:space="preserve">
+    <value>Usa solo mod fatti per SPT 5.0 - niente di ciò che è fatto per la 4.1 o precedenti funziona - e avvia il gioco dal launcher di SPT. Nella Guida, tra i primi passi, c'è di più.</value>
+  </data>
+  <data name="Help_Start_Spt5_Title" xml:space="preserve">
+    <value>Usare SSPTMM con SPT 5.0 (sperimentale)</value>
+  </data>
+  <data name="Help_Start_Spt5_Step1" xml:space="preserve">
+    <value>Installa SPT 5.0 in una cartella tutta sua, non sopra SPT 4.1.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step2" xml:space="preserve">
+    <value>Estrai una nuova copia di SSPTMM in quella cartella e lascia dov'è la cartella Data dell'altra copia. Così ogni copia tiene il proprio elenco di mod installati.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step3" xml:space="preserve">
+    <value>Iscriviti solo a mod fatti per SPT 5.0. Quelli per la 4.1 o precedenti non funzionano, e un solo mod server fatto per un'altra versione impedisce a SPT di caricarne qualsiasi.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step4" xml:space="preserve">
+    <value>In {0}, usa {1} per avviare il gioco. SSPTMM non può ancora avviare SPT 5.0 da solo. Il primo avvio richiede più tempo del solito.</value>
+  </data>
+  <data name="Help_Start_Spt5_Note" xml:space="preserve">
+    <value>Un profilo 4.1 si può copiare, ma prima fanne un backup. Secondo SPT la storia resta bloccata finché non lo azzeri o fai prestigio.</value>
+  </data>
+  <data name="Help_Start_Spt5_Keywords" xml:space="preserve">
+    <value>5.0, SPT 5, nuova versione, aggiornamento, passare, sperimentale, IL2CPP, BepInEx 6</value>
+  </data>
   <data name="Installed_OtherBuildTag" xml:space="preserve">
     <value>VERSIONE DI SPT ERRATA</value>
   </data>

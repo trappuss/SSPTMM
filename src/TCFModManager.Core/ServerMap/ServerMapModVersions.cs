@@ -14,6 +14,9 @@ public enum ServerMapSptLine
 {
     Spt40,
     Spt41,
+
+    // Fork (1.5.0): SPT 5.0 and later, which no published Server Map mod is for.
+    None,
 }
 
 //
@@ -32,10 +35,20 @@ public static class ServerMapAddon
     public const string Spt41PageUrl = "https://sp-mod.com/addon/142/tcf-server-mapper-41";
 
     public static string AddonId(ServerMapSptLine line) =>
-        line == ServerMapSptLine.Spt40 ? Spt40AddonId : Spt41AddonId;
+        line switch
+        {
+            ServerMapSptLine.Spt40 => Spt40AddonId,
+            ServerMapSptLine.Spt41 => Spt41AddonId,
+            _ => string.Empty,
+        };
 
     public static string PageUrl(ServerMapSptLine line) =>
-        line == ServerMapSptLine.Spt40 ? Spt40PageUrl : Spt41PageUrl;
+        line switch
+        {
+            ServerMapSptLine.Spt40 => Spt40PageUrl,
+            ServerMapSptLine.Spt41 => Spt41PageUrl,
+            _ => string.Empty,
+        };
 
     public const string PayloadFileName = "TCFMM.ServerMap.Payload.dll";
 
@@ -97,9 +110,13 @@ public static class ServerMapModVersions
     // join. With neither, the current line.
     public static ServerMapSptLine LineFor(InstalledServerMapMod? installed, string? sptInstallPath)
     {
+        var version = SptInstallationService.GetInstalledVersion(sptInstallPath).Version;
+
+        // Fork (1.5.0): before the stub, whose folder is the same on 5.0 as on 4.1.
+        if (SptInstallationService.IsExperimental(version)) return ServerMapSptLine.None;
+
         if (installed?.StubLine is { } stubLine) return stubLine;
 
-        var version = SptInstallationService.GetInstalledVersion(sptInstallPath).Version;
         if (version is not null)
         {
             var parts = version.Split('.');
@@ -259,6 +276,7 @@ public sealed class ServerMapModUpdateService(SpModApiClient spModApi)
     public async Task<ServerMapModRelease?> LatestAsync(ServerMapSptLine line, CancellationToken ct = default)
     {
         var addonId = ServerMapAddon.AddonId(line);
+        if (addonId.Length == 0) return null;
 
         var versions = await spModApi
             .GetAddonVersionsAsync(

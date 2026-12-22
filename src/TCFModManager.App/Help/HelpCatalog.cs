@@ -56,6 +56,15 @@ internal static class HelpCatalog
                 .WithKeywords(() => Strings.Help_Start_Version_Keywords)
                 .WithPage(typeof(OptionsPage)),
 
+            // Fork (1.5.0)
+            Topic("start.spt5", () => Strings.Help_Start_Spt5_Title,
+                Step(() => Strings.Help_Start_Spt5_Step1),
+                Step(() => Strings.Help_Start_Spt5_Step2),
+                Step(() => Strings.Help_Start_Spt5_Step3),
+                Step(() => Strings.Help_Start_Spt5_Step4, () => Strings.Nav_Play, () => Strings.Play_OpenLauncher))
+                .WithNote(() => Strings.Help_Start_Spt5_Note)
+                .WithKeywords(() => Strings.Help_Start_Spt5_Keywords),
+
             // Fork (1.4.3): every key the window answers to, in one place.
             Topic("start.keys", () => Strings.Help_Start_Keys_Title,
                 Step(() => Strings.Help_Start_Keys_Step1),

@@ -132,6 +132,14 @@ public sealed partial class ServerMapGateViewModel : LocalizedViewModel
 
         RefreshLocalKey(settings.SptInstallPath);
 
+        // Fork (1.5.0): there is no Server Map mod for SPT 5.0, so the button follows the install.
+        AppServices.SptEnvironment.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(SptEnvironmentViewModel.InstalledVersion)) return;
+            OnPropertyChanged(nameof(HasAddonPage));
+            OpenAddonPageCommand.NotifyCanExecuteChanged();
+        };
+
         //
         // Filled in from this machine's own server, when there is one. Someone running the app on
         // their own server should not have to go and find a file to paste back into the window in

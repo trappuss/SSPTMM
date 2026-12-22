@@ -84,7 +84,10 @@ public partial class AppUpdateViewModel
     public string ServerMapConnectedBehindMessage =>
         Text(Strings.AppUpdate_ServerMapConnectedBehindFormat, ConnectedServerMapVersion, ServerMapLatestVersion);
 
-    [RelayCommand]
+    // Fork (1.5.0): there is none for SPT 5.0.
+    public bool HasServerMapModPage => ServerMapAddon.PageUrl(_serverMapLine).Length > 0;
+
+    [RelayCommand(CanExecute = nameof(HasServerMapModPage))]
     private void OpenServerMapModPage() =>
         Process.Start(new ProcessStartInfo(ServerMapAddon.PageUrl(_serverMapLine)) { UseShellExecute = true });
 
@@ -99,8 +102,11 @@ public partial class AppUpdateViewModel
     //
     public void RefreshServerMapInstall()
     {
+        var before = _serverMapLine;
         if (!ReadServerMapInstall()) return;
-        if (ServerMapRelease is null && !ServerMapCheckFailed) return;
+
+        // Fork (1.5.0): a check on SPT 5.0 finds no release, so null then is not "no check yet".
+        if (ServerMapRelease is null && !ServerMapCheckFailed && before != ServerMapSptLine.None) return;
 
         // Fork (1.2.0): as the check itself - sp-mod.com is asked only while the Server Map is in
         // use on this PC (the mod installed, or its page on).
@@ -124,6 +130,12 @@ public partial class AppUpdateViewModel
         var changed = line != _serverMapLine;
         _serverMapLine = line;
         ServerMapInstalled = installed;
+
+        if (changed)
+        {
+            OnPropertyChanged(nameof(HasServerMapModPage));
+            OpenServerMapModPageCommand.NotifyCanExecuteChanged();
+        }
 
         return changed;
     }

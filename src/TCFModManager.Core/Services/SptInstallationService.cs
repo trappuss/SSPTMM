@@ -113,6 +113,10 @@ public static class SptInstallationService
         static string Part(string[] p, int i) => i < p.Length && int.TryParse(p[i], out var n) ? n.ToString() : "0";
     }
 
+    /// <summary>Fork (1.5.0): SPT 5.0 and later, which this app supports as an experiment.</summary>
+    public static bool IsExperimental(string? version) =>
+        SptVersionMatcher.ParseVersion(version ?? string.Empty) is { Major: >= 5 };
+
     // Returns the folder (relative to <paramref name="installPath"/>, "" for the install
     // root itself) that holds the server exe for this install. Server-side content shipping
     // alongside the exe (e.g. user/mods) lives under this same folder.

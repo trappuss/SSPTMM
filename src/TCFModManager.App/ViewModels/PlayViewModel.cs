@@ -127,21 +127,26 @@ public partial class PlayViewModel : LocalizedViewModel
         {
             ConflictWarning = null;
             NeedsWarning = null;
+            OtherSptWarning = null;
             return;
         }
 
         try
         {
-            var (_, conflicts, needs) = await ModConflicts.ScanWithNeedsAsync(installPath);
+            var (_, conflicts, needs, otherSpt) = await ModConflicts.ScanWithNeedsAsync(installPath);
             ConflictWarning = conflicts.Count == 0 ? null : Strings.Installed_ConflictCount(conflicts.Count, conflicts.Count);
             NeedsWarning = needs.Count == 0
                 ? null
                 : Strings.Play_ModsNeedSomething(needs.Count, needs.Count, TextLists.Join(needs.Take(3).Select(c => c.DisplayTitle).ToList()));
+            OtherSptWarning = otherSpt.Count == 0
+                ? null
+                : Text(Strings.Play_ModsForAnotherSptFormat, AppServices.SptEnvironment.InstalledVersion, TextLists.Join(otherSpt));
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
             ConflictWarning = null;
             NeedsWarning = null;
+            OtherSptWarning = null;
         }
         catch (Exception ex)
         {
@@ -150,6 +155,7 @@ public partial class PlayViewModel : LocalizedViewModel
             AppLog.Warn("Play", $"checking mods for conflicts failed: {ex}");
             ConflictWarning = null;
             NeedsWarning = null;
+            OtherSptWarning = null;
         }
     }
 
@@ -161,7 +167,12 @@ public partial class PlayViewModel : LocalizedViewModel
     [NotifyPropertyChangedFor(nameof(ShowLaunchWarnings))]
     private string? _needsWarning;
 
-    public bool ShowLaunchWarnings => ConflictWarning is not null || NeedsWarning is not null;
+    // Fork (1.5.0): enabled server mods made for another SPT version, which stop SPT loading any.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLaunchWarnings))]
+    private string? _otherSptWarning;
+
+    public bool ShowLaunchWarnings => ConflictWarning is not null || NeedsWarning is not null || OtherSptWarning is not null;
 
     partial void OnConflictWarningChanged(string? value) => OnPropertyChanged(nameof(ShowLaunchWarnings));
 

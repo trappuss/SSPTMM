@@ -15,6 +15,7 @@ public static class InstalledModScanner
     private static readonly HashSet<string> CoreSptEntries = new(StringComparer.OrdinalIgnoreCase)
     {
         "spt",
+        "sptushonka", // SPT 5.0
     };
 
     //
@@ -34,6 +35,7 @@ public static class InstalledModScanner
     {
         "spt-prepatch",
         "aki-prepatch",
+        "sptushonka-prepatch",
         "FixPluginTypesSerialization",
     };
 
@@ -50,6 +52,20 @@ public static class InstalledModScanner
     public static bool IsNeverReported(string? name) =>
         !string.IsNullOrWhiteSpace(name)
         && (CoreSptEntries.Contains(name) || NonModPatcherEntries.Contains(name));
+
+    //
+    // Fork (1.5.0): the enabled server mods made for another SPT version, by the range each declares.
+    // SPT then loads no server mod at all, not only not that one. Read as written, as the server reads
+    // it, not as SptVersionMatcher does: "5.0.0" does not include 5.0.1. Only those in the installed
+    // server's own user\mods: it never reads what an older SPT left in another layout's.
+    //
+    public static List<InstalledMod> ForAnotherSpt(IEnumerable<InstalledMod> mods, string installPath, string? sptVersion) =>
+        !SptInstallationService.TryGetServerRoot(installPath, out var serverRoot)
+            ? []
+            : [.. mods.Where(m => m is { Target: InstalledModTarget.Server, IsDisabled: false }
+            && string.Equals(Path.GetDirectoryName(Path.GetFullPath(m.FolderPath)),
+                Path.GetFullPath(Path.Combine(installPath, serverRoot, "user", "mods")), StringComparison.OrdinalIgnoreCase)
+            && ModVersionMatcher.IsSatisfiedBy(m.SptVersion, sptVersion) == false)];
 
     //
     // Fork: every [BepInPlugin] GUID that BepInEx would load from this install - every DLL under

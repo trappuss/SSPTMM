@@ -17,8 +17,11 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
     private string? _installPath;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(WindowTitle))]
+    [NotifyPropertyChangedFor(nameof(WindowTitle), nameof(IsExperimentalSpt))]
     private string? _installedVersion;
+
+    // Fork (1.5.0): SPT 5.0 and later.
+    public bool IsExperimentalSpt => SptInstallationService.IsExperimental(InstalledVersion);
 
     [ObservableProperty]
     private string? _statusMessage;

@@ -321,6 +321,16 @@
                                                 Style="{StaticResource SettingHint}"
                                                 Margin="0,6,0,0"
                                                 Text="{Binding SptEnvironment.StatusMessage}" />
+                                            <!-- Fork (1.5.0): SPT 5.0. -->
+                                            <Border
+                                                Margin="0,6,0,0"
+                                                Padding="6,1"
+                                                HorizontalAlignment="Left"
+                                                Style="{StaticResource SteamChip}"
+                                                ToolTip="{loc:Str Play_ExperimentalSptBody}"
+                                                Visibility="{Binding SptEnvironment.IsExperimentalSpt, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{loc:Str Play_ExperimentalSptTitle}" />
+                                            </Border>
                                         </StackPanel>
                                     </ui:CardControl.Header>
                                 </ui:CardControl>

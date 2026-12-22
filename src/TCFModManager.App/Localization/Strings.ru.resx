@@ -10655,6 +10655,36 @@
   <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
     <value>Для {0} {1} установлен файл для другой версии SPT. На sp-mod.com есть файл для вашей. Скачайте его заново, чтобы установить нужный.</value>
   </data>
+  <data name="Play_ModsForAnotherSptFormat" xml:space="preserve">
+    <value>SPT {0} не загрузит ни одного серверного мода, пока включены эти: они сделаны для другой версии SPT: {1}. Обновите или отключите их. Смотрите «Ваши подписки».</value>
+  </data>
+  <data name="Play_ExperimentalSptTitle" xml:space="preserve">
+    <value>Поддержка SPT 5.0 экспериментальная</value>
+  </data>
+  <data name="Play_ExperimentalSptBody" xml:space="preserve">
+    <value>Используйте только моды для SPT 5.0 - моды для 4.1 и старше на ней не работают - и запускайте игру из лаунчера SPT. Подробнее в справке, в разделе о начале работы.</value>
+  </data>
+  <data name="Help_Start_Spt5_Title" xml:space="preserve">
+    <value>SSPTMM и SPT 5.0 (экспериментально)</value>
+  </data>
+  <data name="Help_Start_Spt5_Step1" xml:space="preserve">
+    <value>Установите SPT 5.0 в отдельную папку, а не поверх SPT 4.1.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step2" xml:space="preserve">
+    <value>Распакуйте в эту папку новую копию SSPTMM, а папку Data другой копии оставьте на месте. Тогда у каждой копии будет свой список установленных модов.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step3" xml:space="preserve">
+    <value>Подписывайтесь только на моды для SPT 5.0. Моды для 4.1 и старше на ней не работают, а один серверный мод для другой версии не даёт SPT загрузить ни одного.</value>
+  </data>
+  <data name="Help_Start_Spt5_Step4" xml:space="preserve">
+    <value>На странице «{0}» запускайте игру кнопкой «{1}». Сам SSPTMM пока не умеет запускать SPT 5.0. Первый запуск длится дольше обычного.</value>
+  </data>
+  <data name="Help_Start_Spt5_Note" xml:space="preserve">
+    <value>Профиль 4.1 можно перенести, но сначала сделайте его копию. По словам SPT, сюжет в нём остаётся закрыт до вайпа или престижа.</value>
+  </data>
+  <data name="Help_Start_Spt5_Keywords" xml:space="preserve">
+    <value>5.0, SPT 5, новая версия, обновление, переход, экспериментально, IL2CPP, BepInEx 6</value>
+  </data>
   <data name="Installed_OtherBuildTag" xml:space="preserve">
     <value>НЕ ТА ВЕРСИЯ SPT</value>
   </data>

@@ -9776,6 +9776,36 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
     <value>{0} {1} 已安装的是适用于其他 SPT 版本的文件。sp-mod.com 上有适用于你的版本的文件。重新获取即可安装。</value>
   </data>
+  <data name="Play_ModsForAnotherSptFormat" xml:space="preserve">
+    <value>这些模组启用时，SPT {0} 不会加载任何服务端模组，因为它们是为其他 SPT 版本制作的：{1}。请更新或禁用它们。请查看已订阅的物品。</value>
+  </data>
+  <data name="Play_ExperimentalSptTitle" xml:space="preserve">
+    <value>SPT 5.0 支持仍为实验性</value>
+  </data>
+  <data name="Play_ExperimentalSptBody" xml:space="preserve">
+    <value>请只使用为 SPT 5.0 制作的模组（为 4.1 或更早版本制作的都无法使用），并从 SPT 启动器启动游戏。更多说明见帮助中的入门部分。</value>
+  </data>
+  <data name="Help_Start_Spt5_Title" xml:space="preserve">
+    <value>在 SPT 5.0 上使用 SSPTMM（实验性）</value>
+  </data>
+  <data name="Help_Start_Spt5_Step1" xml:space="preserve">
+    <value>将 SPT 5.0 安装到单独的文件夹，不要覆盖 SPT 4.1。</value>
+  </data>
+  <data name="Help_Start_Spt5_Step2" xml:space="preserve">
+    <value>将一份全新的 SSPTMM 解压到该文件夹，另一份的 Data 文件夹保持原样。这样每份都有自己的已安装模组列表。</value>
+  </data>
+  <data name="Help_Start_Spt5_Step3" xml:space="preserve">
+    <value>只订阅为 SPT 5.0 制作的模组。为 4.1 或更早版本制作的模组无法使用，而且只要有一个为其他版本制作的服务端模组，SPT 就不会加载任何服务端模组。</value>
+  </data>
+  <data name="Help_Start_Spt5_Step4" xml:space="preserve">
+    <value>在“{0}”页面使用“{1}”启动游戏。SSPTMM 目前还不能自行启动 SPT 5.0。首次启动会比平时久。</value>
+  </data>
+  <data name="Help_Start_Spt5_Note" xml:space="preserve">
+    <value>可以复制 4.1 的存档，但请先备份。SPT 表示，在清档或转生之前，其剧情会保持锁定。</value>
+  </data>
+  <data name="Help_Start_Spt5_Keywords" xml:space="preserve">
+    <value>5.0, SPT 5, 新版本, 升级, 迁移, 实验性, IL2CPP, BepInEx 6</value>
+  </data>
   <data name="Installed_OtherBuildTag" xml:space="preserve">
     <value>SPT 版本不符</value>
   </data>
