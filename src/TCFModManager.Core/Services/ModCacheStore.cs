@@ -17,7 +17,9 @@ public sealed class ModCacheStore
     //    endorsements and the "Most endorsed" sort would look broken rather than empty.
     // 3: ModVersionSummary.FikaCompatibility added (1.4.5) - without it every mod not flagged
     //    compatible would read as unknown, and the "Fika incompatible" filter would show nothing.
-    private const int SchemaVersion = 3;
+    // 4: ModVersionSummary.Builds added (1.4.13) - without it a dependency would be installed from the
+    //    version's first file, whichever SPT that is for.
+    private const int SchemaVersion = 4;
 
     private readonly string _filePath;
 

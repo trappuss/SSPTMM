@@ -1,3 +1,22 @@
+# SSPTMM 1.4.13
+
+One fix that matters to everyone on SPT 4.1 now that SPT 5.0 is out.
+
+## Updating
+
+From 1.3.0 or later: Help > About > **Install update**. From an older version: close SSPTMM, download `SSPTMM-1.4.13-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are.
+
+SPT 5.0 itself is not supported yet; that is being worked on.
+
+## Fixed
+
+- **Some mods installed their SPT 5.0 file on SPT 4.1.** A version on sp-mod.com can now have a separate file for each SPT version. SSPTMM always took the one uploaded first, without a word: Volcano's Subtitle 2.4.3 and the SPT AUTH mods gave a 4.1 install their 5.0 file. The file for your SPT is now the one that is downloaded, whether you subscribe, update, install from a collection or get the mod as something another mod needs.
+- **A mod that has the wrong file now says so.** It is marked **WRONG SPT VERSION** on Subscribed items, and **Get it again** installs the right one. This also finds mods that 1.4.12 or earlier installed wrongly, where it can tell from the file's size. If a mod stopped working after an update since SPT 5.0 came out, look here first.
+
+  ![A mod marked WRONG SPT VERSION, with Get it again](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.4.13/docs/images/29-wrong-spt-version.png)
+
+- **Mods for more than one SPT version are read correctly.** SSPTMM could not read a version made for "5.0 or 4.1", so it could not tell whether it runs on your SPT. Browse, the filters and the SPT upgrade check now can. The upgrade check also says when a mod has to be got again after moving, because it has another file for the new SPT.
+
 # SSPTMM 1.4.12
 
 ## Updating

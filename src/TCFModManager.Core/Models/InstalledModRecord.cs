@@ -81,6 +81,9 @@ public sealed class InstalledModRecord
 
     public long? ListedBytes { get; init; }
 
+    // Fork (1.4.13): which of the version's builds was installed, when it had several (ModBuilds).
+    public int? BuildId { get; init; }
+
     public FileFingerprint? FingerprintFor(string path) =>
         Fingerprints.FirstOrDefault(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase));
 }

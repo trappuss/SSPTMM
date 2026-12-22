@@ -816,6 +816,9 @@ public sealed class ModListService
 
         if (!same || !File.Exists(saved.ArchivePath)) return false;
 
+        // Fork (1.4.13): and the same file of it, where it has one for each SPT line.
+        if (!target.IsAddon && ModBuilds.ForSpt(version, AppServices.SptEnvironment.InstalledVersion).BuildId != saved.BuildId) return false;
+
         AppLog.Info("ModLists", $"{target.Name} {saved.Version} already saved at {saved.ArchivePath}; not fetched again");
         return true;
     }

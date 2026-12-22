@@ -12716,4 +12716,14 @@ No keeps this group under its old name.</value>
     <value>Add these addons for '{0}' with it (the ones installed here are ticked):</value>
     <comment>Add to Collection, over the tick boxes for the addons of the mod {0}.</comment>
   </data>
+  <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
+    <value>The file installed for {0} {1} is the one for another SPT version. sp-mod.com has one for yours. Get it again to install that one.</value>
+    <comment>{0} mod name, {1} version.</comment>
+  </data>
+  <data name="Installed_OtherBuildTag" xml:space="preserve">
+    <value>WRONG SPT VERSION</value>
+  </data>
+  <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
+    <value>{0} (installed) has another file for SPT {1} - get it again after moving.</value>
+  </data>
 </root>

@@ -40,8 +40,8 @@ public static class OlderSptVersions
 
         if (versions.Any(v => SptVersionMatcher.IsSatisfiedBy(v.SptVersionConstraint, sptVersion) == true)) return false;
 
-        return versions.Any(v => SptVersionRange.TryParse(v.SptVersionConstraint, out var bounds)
-            && (bounds.Exact ?? bounds.Min) is { } from && from > installed);
+        return versions.Any(v => SptVersionRange.Windows(v.SptVersionConstraint)
+            .Any(w => (w.Exact ?? w.Min) is { } from && from > installed));
     }
 
     /// <summary>Adds each known answer to its mod's versions, marked as added here. Returns how many were added.</summary>
@@ -66,6 +66,7 @@ public static class OlderSptVersions
                 CreatedAt = found.CreatedAt,
                 ContentLength = found.ContentLength,
                 FikaCompatibility = found.FikaCompatibility,
+                Builds = found.Builds,
                 AddedForSpt = true,
             }];
             added++;

@@ -2730,6 +2730,8 @@ internal static class Strings
     internal static string Installed_ReuploadedTag => LocalizationService.Get("Installed_ReuploadedTag");
     internal static string Installed_ReuploadNewEntryFormat => LocalizationService.Get("Installed_ReuploadNewEntryFormat");
     internal static string Installed_ReuploadListingChangedFormat => LocalizationService.Get("Installed_ReuploadListingChangedFormat");
+    internal static string Installed_OtherBuildTag => LocalizationService.Get("Installed_OtherBuildTag");
+    internal static string Upgrade_OtherBuildFormat => LocalizationService.Get("Upgrade_OtherBuildFormat");
     internal static string Installed_GetAgain => LocalizationService.Get("Installed_GetAgain");
     internal static string Installed_GetAgainToolTip => LocalizationService.Get("Installed_GetAgainToolTip");
     internal static string Installed_GetAgainQueuedFormat => LocalizationService.Get("Installed_GetAgainQueuedFormat");
@@ -3354,4 +3356,5 @@ internal static class Strings
     internal static string Installed_RemoveAddonsTooFormat => LocalizationService.Get("Installed_RemoveAddonsTooFormat");
     internal static string Installed_RemovedAddonsTooFormat => LocalizationService.Get("Installed_RemovedAddonsTooFormat");
     internal static string Collection_AddAddonsFormat => LocalizationService.Get("Collection_AddAddonsFormat");
+    internal static string Installed_ReuploadOtherBuildFormat => LocalizationService.Get("Installed_ReuploadOtherBuildFormat");
 }

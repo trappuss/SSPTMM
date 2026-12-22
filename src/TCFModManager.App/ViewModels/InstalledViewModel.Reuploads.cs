@@ -30,7 +30,7 @@ public partial class InstalledViewModel
                 && card.ModId is { } id
                 && records.FirstOrDefault(r => r.ModId == id && !r.IsAddon) is { } record
                 && catalog.TryGetValue(id, out var mod)
-                    ? ReuploadCheck.Find(record, mod.Versions)
+                    ? ReuploadCheck.Find(record, mod.Versions, AppServices.SptEnvironment.InstalledVersion)
                     : null;
         }
 
@@ -74,7 +74,7 @@ public partial class InstalledViewModel
                     new ModVersionsQuery { FilterId = versionId.ToString(CultureInfo.InvariantCulture), PerPage = 5 });
                 return versions.Data.FirstOrDefault(v => v.Id == versionId);
             },
-            totalBytes: found.Now);
+            totalBytes: found.Now > 0 ? found.Now : null);
 
         AppLog.Info("Reuploads", $"getting {card.Name} {version} again (entry {versionId})");
         StatusMessage = Text(Strings.Installed_GetAgainQueuedFormat, card.DisplayTitle, version);

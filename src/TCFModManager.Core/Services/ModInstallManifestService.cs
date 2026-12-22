@@ -78,6 +78,7 @@ public sealed class ModInstallManifestService
             // Fork: the archive sizes describe the version that was installed - kept while it still is.
             ArchiveBytes = SameVersion(existing, version, versionId) ? existing!.ArchiveBytes : null,
             ListedBytes = SameVersion(existing, version, versionId) ? existing!.ListedBytes : null,
+            BuildId = SameVersion(existing, version, versionId) ? existing!.BuildId : null,
         };
 
         manifest.Mods.RemoveAll(m => m.ModId == modId && m.IsAddon == isAddon);
@@ -144,6 +145,7 @@ public sealed class ModInstallManifestService
             Name = existing.Name,
             VersionId = download.VersionId,
             Version = download.Version,
+            BuildId = download.BuildId,
             InstalledAt = DateTimeOffset.UtcNow,
             Files = files,
             Folders = download.ExpectedFolders.Count > 0

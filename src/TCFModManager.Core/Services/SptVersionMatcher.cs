@@ -19,7 +19,7 @@ public static class SptVersionMatcher
         var version = ParseVersion(sptVersion);
         if (version is null) return null;
 
-        return SptVersionRange.TryParse(constraint, out var bounds) ? bounds.Contains(version) : null;
+        return SptVersionRange.AnyWindow(constraint, w => w.Contains(version));
     }
 
     // Shared with ModVersionMatcher, which reads the same constraint syntax against a mod's version.

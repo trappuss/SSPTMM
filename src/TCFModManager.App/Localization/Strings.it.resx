@@ -10217,4 +10217,13 @@ No mantiene questo gruppo con il suo vecchio nome.</value>
   <data name="Collection_AddAddonsFormat" xml:space="preserve">
     <value>Aggiungi insieme questi addon per '{0}' (quelli installati qui sono spuntati):</value>
   </data>
+  <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
+    <value>Il file installato per {0} {1} è quello per un'altra versione di SPT. Su sp-mod.com ce n'è uno per la tua. Scaricalo di nuovo per installarlo.</value>
+  </data>
+  <data name="Installed_OtherBuildTag" xml:space="preserve">
+    <value>VERSIONE DI SPT ERRATA</value>
+  </data>
+  <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
+    <value>{0} (installata) ha un altro file per SPT {1} - scaricala di nuovo dopo il passaggio.</value>
+  </data>
 </root>

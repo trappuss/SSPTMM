@@ -61,7 +61,7 @@ public static class SptVersionRange
     // Bounded, so strings from somewhere other than the catalog (a hand-edited list file) cannot
     // grow it without end: past the cap a string is simply parsed each time, as before.
     //
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (bool Parsed, SptVersionBounds Bounds)> Known =
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (SptVersionBounds[] Windows, bool Unread)> Known =
         new(StringComparer.Ordinal);
 
     private const int KnownLimit = 4096;
@@ -69,25 +69,54 @@ public static class SptVersionRange
     // How many are held, counted here: asking the dictionary takes every one of its locks.
     private static int _knownCount;
 
-    // Parses every clause and intersects them. False when the constraint is missing or has
-    // a clause this doesn't understand.
+    // Parses every clause and intersects them. False when the constraint is missing, has a clause
+    // this doesn't understand, or allows more than one window ("a || b") - Windows reads those.
     public static bool TryParse(string? constraint, out SptVersionBounds bounds)
     {
-        bounds = default;
-        if (string.IsNullOrWhiteSpace(constraint)) return false;
+        var windows = Windows(constraint, out var unread);
+        bounds = !unread && windows.Count == 1 ? windows[0] : default;
+        return !unread && windows.Count == 1;
+    }
 
-        if (Known.TryGetValue(constraint, out var known))
+    //
+    // Fork (1.4.13): every window a constraint allows, one per side of "||", in the order written.
+    // Kept apart, never merged into one: "~4.0.13 || ~5.0.0" does not allow 4.1. sp-mod.com writes
+    // them so for a version with a file for each SPT line. unread is true when a side could not be
+    // read, so a version outside the windows is then unknown rather than ruled out.
+    //
+    public static IReadOnlyList<SptVersionBounds> Windows(string? constraint, out bool unread)
+    {
+        unread = true;
+        if (string.IsNullOrWhiteSpace(constraint)) return [];
+
+        if (!Known.TryGetValue(constraint, out var known))
         {
-            bounds = known.Bounds;
-            return known.Parsed;
+            var windows = new List<SptVersionBounds>();
+            var missed = false;
+
+            foreach (var side in constraint.Split("||"))
+            {
+                if (Parse(side, out var bounds)) windows.Add(bounds);
+                else missed = true;
+            }
+
+            known = ([.. windows], missed);
+
+            if (Volatile.Read(ref _knownCount) < KnownLimit && Known.TryAdd(constraint, known))
+                Interlocked.Increment(ref _knownCount);
         }
 
-        var parsed = Parse(constraint, out bounds);
+        unread = known.Unread;
+        return known.Windows;
+    }
 
-        if (Volatile.Read(ref _knownCount) < KnownLimit && Known.TryAdd(constraint, (parsed, bounds)))
-            Interlocked.Increment(ref _knownCount);
+    public static IReadOnlyList<SptVersionBounds> Windows(string? constraint) => Windows(constraint, out _);
 
-        return parsed;
+    // Whether any window passes. Null when none does and part of the constraint could not be read.
+    internal static bool? AnyWindow(string? constraint, Func<SptVersionBounds, bool> passes)
+    {
+        var windows = Windows(constraint, out var unread);
+        return windows.Any(passes) ? true : unread ? null : false;
     }
 
     private static bool Parse(string constraint, out SptVersionBounds bounds)
@@ -186,7 +215,7 @@ public static class SptVersionRange
     // A constraint this can't parse returns false; callers decide what an unreadable mod means.
     // 
     public static bool IntersectsReleaseLine(string? constraint, int major, int minor) =>
-        TryParse(constraint, out var bounds) && Intersects(bounds, major, minor);
+        Windows(constraint).Any(w => Intersects(w, major, minor));
 
     // 
     // The combined window of every constraint that touches the given release line, clamped to that
@@ -201,9 +230,9 @@ public static class SptVersionRange
         Version? maxExclusive = null;
         var found = false;
 
-        foreach (var constraint in constraints)
+        foreach (var bounds in constraints.SelectMany(c => Windows(c)))
         {
-            if (!TryParse(constraint, out var bounds) || !Intersects(bounds, major, minor)) continue;
+            if (!Intersects(bounds, major, minor)) continue;
 
             found = true;
 

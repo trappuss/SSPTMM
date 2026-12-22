@@ -1322,7 +1322,7 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
 
         var readable = versions
             .Select(v => v.SptVersionConstraint)
-            .Where(c => SptVersionRange.TryParse(c, out _))
+            .Where(c => SptVersionRange.Windows(c).Count > 0)
             .ToList();
 
         // Only when nothing about this mod is readable do we give it the benefit of the doubt.
@@ -1705,6 +1705,14 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
         {
             var versionId = knownVersionId > 0 ? knownVersionId : (await ResolveVersionLinkAsync(mod, version))?.Id ?? 0;
             if (versionId == 0) return true;
+
+            // Fork (1.4.13): the list is of the version's first build, which is not always the one installed.
+            if (mod.Versions?.FirstOrDefault(v => v.Id == versionId)?.Builds is { Count: > 1 } builds
+                && ModBuilds.Pick(builds, AppServices.SptEnvironment.InstalledVersion) is { } build
+                && build.Id != builds.Min(b => b.Id))
+            {
+                return true;
+            }
 
             FileTree tree;
             try

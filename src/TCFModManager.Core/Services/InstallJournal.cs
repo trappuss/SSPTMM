@@ -43,6 +43,8 @@ public static class InstallJournal
 
         public long? ListedBytes { get; set; }
 
+        public int? BuildId { get; set; }
+
         public long? ArchiveBytes { get; set; }
 
         public required string InstallPath { get; set; }
@@ -292,6 +294,7 @@ public static class InstallJournal
             Fingerprints = [.. (previous?.Fingerprints ?? []).Where(f => leftOverSet.Contains(f.Path) || untouchedOld.Contains(f.Path))],
             ArchiveBytes = entry.ArchiveBytes,
             ListedBytes = entry.ListedBytes,
+            BuildId = entry.BuildId,
         };
 
         manifest.Mods.RemoveAll(m => m.ModId == entry.ModId && m.IsAddon == entry.IsAddon);

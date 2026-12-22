@@ -9773,4 +9773,13 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Collection_AddAddonsFormat" xml:space="preserve">
     <value>一并添加“{0}”的这些附加组件（已在此安装的已勾选）：</value>
   </data>
+  <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
+    <value>{0} {1} 已安装的是适用于其他 SPT 版本的文件。sp-mod.com 上有适用于你的版本的文件。重新获取即可安装。</value>
+  </data>
+  <data name="Installed_OtherBuildTag" xml:space="preserve">
+    <value>SPT 版本不符</value>
+  </data>
+  <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
+    <value>{0}（已安装）有适用于 SPT {1} 的另一个文件，升级后请重新获取。</value>
+  </data>
 </root>

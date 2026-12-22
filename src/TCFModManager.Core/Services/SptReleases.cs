@@ -51,9 +51,7 @@ public static class SptReleases
         int minor)
     {
         var parsed = constraints
-            .Select(c => SptVersionRange.TryParse(c, out var bounds) ? bounds : (SptVersionBounds?)null)
-            .Where(b => b is not null)
-            .Select(b => b!.Value)
+            .SelectMany(c => SptVersionRange.Windows(c))
             .ToList();
         if (parsed.Count == 0) return null;
 
@@ -75,9 +73,7 @@ public static class SptReleases
         IReadOnlyList<SptRelease> releases)
     {
         var parsed = constraints
-            .Select(c => SptVersionRange.TryParse(c, out var bounds) ? bounds : (SptVersionBounds?)null)
-            .Where(b => b is not null)
-            .Select(b => b!.Value)
+            .SelectMany(c => SptVersionRange.Windows(c))
             .ToList();
         if (parsed.Count == 0) return [];
 
@@ -98,10 +94,10 @@ public static class SptReleases
 
         foreach (var constraint in constraints)
         {
-            if (!SptVersionRange.TryParse(constraint, out var bounds)) continue;
+            var windows = SptVersionRange.Windows(constraint, out var unread);
+            if (windows.Any(w => w.MaxExclusive is null || w.MaxExclusive > Floor)) return true;
 
-            readable = true;
-            if (bounds.MaxExclusive is null || bounds.MaxExclusive > Floor) return true;
+            if (!unread) readable = true;
         }
 
         return !readable;

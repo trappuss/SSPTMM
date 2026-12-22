@@ -16,17 +16,24 @@ public sealed partial class InstalledModCardViewModel
     // Fork: the installed version uploaded again under the same number - set after each scan by
     // InstalledViewModel (ApplyReuploads).
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasReupload), nameof(ReuploadNote))]
+    [NotifyPropertyChangedFor(nameof(HasReupload), nameof(ReuploadNote), nameof(ReuploadTag))]
     private TCFModManager.Core.Services.Reupload? _reupload;
 
     public bool HasReupload => Reupload is not null;
 
+    public string ReuploadTag => Reupload?.Kind == TCFModManager.Core.Services.ReuploadKind.OtherBuild
+        ? Localization.Strings.Installed_OtherBuildTag
+        : Localization.Strings.Installed_ReuploadedTag;
+
     public string? ReuploadNote => Reupload is not { } found
         ? null
         : Text(
-            found.Kind == TCFModManager.Core.Services.ReuploadKind.NewEntry
-                ? Localization.Strings.Installed_ReuploadNewEntryFormat
-                : Localization.Strings.Installed_ReuploadListingChangedFormat,
+            found.Kind switch
+            {
+                TCFModManager.Core.Services.ReuploadKind.NewEntry => Localization.Strings.Installed_ReuploadNewEntryFormat,
+                TCFModManager.Core.Services.ReuploadKind.OtherBuild => Localization.Strings.Installed_ReuploadOtherBuildFormat,
+                _ => Localization.Strings.Installed_ReuploadListingChangedFormat,
+            },
             DisplayTitle,
             found.Version.Version,
             found.Now.ToString("N0", System.Globalization.CultureInfo.CurrentCulture),

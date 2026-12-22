@@ -580,6 +580,10 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
                 return;
             }
 
+            version = ForInstalledSpt(item, version);
+
+            // Fork (1.4.13): what the queue was given is the version's first file's size.
+            if (version.BuildId is not null) item.TotalBytes = version.ContentLength;
             item.TotalBytes ??= version.ContentLength;
 
             token.ThrowIfCancellationRequested();
@@ -623,6 +627,31 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
             // An attempt a retry has replaced says nothing: the card is the new attempt's now.
             if (token == item.Token) Settle(item, ex);
         }
+    }
+
+    //
+    // Fork (1.4.13): the version's file for the SPT it is going into (ModBuilds). A dependency comes with
+    // a link and no builds; the catalog has them. None for this SPT leaves the version's own link, which
+    // is what installing a version that does not support this SPT has always fetched.
+    //
+    private static ModVersion ForInstalledSpt(DownloadQueueItemViewModel item, ModVersion version)
+    {
+        if (item.Target.IsAddon) return version;
+
+        version.Builds ??= AppServices.ModCache.AllMods.FirstOrDefault(m => m.Id == item.Target.Id)?
+            .Versions?.FirstOrDefault(v => v.Id == version.Id)?.Builds;
+
+        var spt = SptInstallationService.GetInstalledVersion(item.InstallPath).Version;
+        var picked = ModBuilds.ForSpt(version, spt);
+
+        if (version.Builds is { Count: > 1 } builds)
+        {
+            AppLog.Info("Downloads", picked.BuildId is { } id
+                ? $"{item.ModName} {version.Version}: build {id} ({picked.SptVersionConstraint}) of {builds.Count}, for SPT {spt}"
+                : $"{item.ModName} {version.Version}: none of its {builds.Count} builds is for SPT {spt ?? "(unknown)"} - using its own link");
+        }
+
+        return picked;
     }
 
     // Stage 2: the archive for this item, from the ones kept or downloaded now, as a file path.
@@ -1463,7 +1492,7 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
     {
         foreach (var (dep, depMod) in missing)
         {
-            // LatestCompatibleVersion already has the Link/ContentLength needed; no further lookup required.
+            // LatestCompatibleVersion has a link, but not which of the version's builds it is for.
             var depVersion = new ModVersion
             {
                 Id = dep.LatestCompatibleVersion!.Id,
@@ -1477,10 +1506,28 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
                 InstallTarget.For(depMod),
                 depVersion.Version ?? Strings.Common_Unknown,
                 item.InstallPath,
-                () => Task.FromResult<ModVersion?>(depVersion),
+                () => WithBuildsAsync(depMod.Id, depVersion),
                 checkDependencies: false,
                 dependencyOf: item,
                 totalBytes: depVersion.ContentLength);
+        }
+    }
+
+    // Fork (1.4.13): the version as sp-mod.com lists it now, builds and all; as it came when that fails,
+    // and ForInstalledSpt then goes by the catalog.
+    private static async Task<ModVersion?> WithBuildsAsync(int modId, ModVersion version)
+    {
+        try
+        {
+            var found = await AppServices.SpModApi.GetModVersionsAsync(
+                modId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                new ModVersionsQuery { FilterId = version.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), PerPage = 5 });
+            return found.Data.FirstOrDefault(v => v.Id == version.Id && v.Link is not null) ?? version;
+        }
+        catch (Exception ex) when (ex is SpModApiException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            AppLog.Info("Downloads", $"couldn't look up version {version.Id} of mod {modId}: {ex.Message}");
+            return version;
         }
     }
 

@@ -91,6 +91,7 @@ public sealed class ModArchiveService(ModDownloadService downloadService, Downlo
             Name = target.Name,
             VersionId = version.Id,
             Version = version.Version ?? "unknown",
+            BuildId = version.BuildId,
             DownloadedAt = DateTimeOffset.UtcNow,
             ArchivePath = archivePath,
             ExpectedFolders = [.. plan.Folders],

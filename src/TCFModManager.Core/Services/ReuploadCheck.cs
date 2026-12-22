@@ -10,6 +10,9 @@ public enum ReuploadKind
 
     /// <summary>The installed entry's listed size is not what it was when it was installed.</summary>
     ListingChanged,
+
+    /// <summary>Fork (1.4.13): the version has a file for each SPT line, and the one installed is for another.</summary>
+    OtherBuild,
 }
 
 /// <summary>A mod whose installed version was uploaded again. <paramref name="Version"/> is the entry to
@@ -48,7 +51,7 @@ public sealed record Reupload(ReuploadKind Kind, ModVersionSummary Version, long
 //
 public static class ReuploadCheck
 {
-    public static Reupload? Find(InstalledModRecord record, IReadOnlyList<ModVersionSummary>? versions)
+    public static Reupload? Find(InstalledModRecord record, IReadOnlyList<ModVersionSummary>? versions, string? sptVersion = null)
     {
         if (record.IsAddon || !record.IsAppManaged || record.Incomplete) return null;
         if (record.VersionId is not { } installedId || versions is not { Count: > 0 }) return null;
@@ -56,8 +59,11 @@ public static class ReuploadCheck
         var same = versions.Where(v => string.Equals(v.Version, record.Version, StringComparison.Ordinal)).ToList();
         var installed = same.FirstOrDefault(v => v.Id == installedId);
 
+        if (installed is not null && InstalledOtherBuild(record, installed, sptVersion) is { } other) return other;
+
         // What sp-mod.com listed for the installed file: as recorded at install, or as it lists it now.
-        var listed = record.ListedBytes is > 0 ? record.ListedBytes : installed?.ContentLength;
+        var nowListed = installed is null ? null : ListedNow(installed, record, sptVersion);
+        var listed = record.ListedBytes is > 0 ? record.ListedBytes : nowListed;
 
         var newer = same
             .Where(v => v.Id != installedId && IsLater(v, installed, installedId))
@@ -65,10 +71,15 @@ public static class ReuploadCheck
             .ThenByDescending(v => v.Id)
             .FirstOrDefault();
 
-        if (newer is { ContentLength: > 0 and var newerBytes } && listed is > 0 && newerBytes != listed)
+        if (newer is not null && listed is > 0
+            && (ModBuilds.Pick(newer.Builds, sptVersion)?.ContentLength ?? newer.ContentLength) is > 0 and var newerBytes
+            && newerBytes != listed
+            && newer.Builds?.Any(b => b.ContentLength == listed) != true)
+        {
             return new Reupload(ReuploadKind.NewEntry, newer, listed, newerBytes);
+        }
 
-        if (installed is { ContentLength: > 0 and var nowBytes }
+        if (installed is not null && nowListed is > 0 and var nowBytes
             && record.ListedBytes is > 0 and var thenBytes
             && nowBytes != thenBytes)
         {
@@ -76,6 +87,40 @@ public static class ReuploadCheck
         }
 
         return null;
+    }
+
+    //
+    // Fork (1.4.13): the size listed now for the build that was installed. Null when the version has
+    // several and which one it was cannot be told - the version's own size is only its first build's.
+    // A build that is no longer listed was replaced: then it is the size of the one there now for this SPT.
+    //
+    private static long? ListedNow(ModVersionSummary installed, InstalledModRecord record, string? sptVersion)
+    {
+        if (record.BuildId is { } id)
+            return (installed.Builds?.FirstOrDefault(b => b.Id == id) ?? ModBuilds.Pick(installed.Builds, sptVersion))?.ContentLength;
+
+        if (installed.Builds is not { Count: > 1 } builds) return installed.ContentLength;
+
+        return builds.Any(b => b.ContentLength is > 0 && b.ContentLength == record.ListedBytes) ? record.ListedBytes : null;
+    }
+
+    //
+    // Fork (1.4.13): the installed file is a build for another SPT, and there is one for this SPT. The
+    // build is the recorded one; for an install from before builds were recorded, the only one listed
+    // at the size recorded then. Neither: nothing is said.
+    //
+    private static Reupload? InstalledOtherBuild(InstalledModRecord record, ModVersionSummary installed, string? sptVersion)
+    {
+        if (installed.Builds is not { Count: > 1 } builds || ModBuilds.Pick(builds, sptVersion) is not { } fits) return null;
+
+        var mine = record.BuildId is { } id
+            ? builds.FirstOrDefault(b => b.Id == id)
+            : record.ListedBytes is > 0 && builds.Where(b => b.ContentLength == record.ListedBytes).ToList() is [var only] ? only : null;
+
+        return mine is not null && mine.Id != fits.Id
+            && SptVersionMatcher.IsSatisfiedBy(mine.SptVersionConstraint, sptVersion) == false
+                ? new Reupload(ReuploadKind.OtherBuild, installed, mine.ContentLength, fits.ContentLength ?? 0)
+                : null;
     }
 
     // By creation time when both are known; by id only when neither entry says when it was made.

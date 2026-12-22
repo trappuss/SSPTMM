@@ -12,8 +12,11 @@ public static class SptVersionRangeFormatter
     // Formats <paramref name="constraint"/> as a plain version range. Null when the constraint is
     // missing or has no clause this understands.
     // 
-    public static string? Format(string? constraint) =>
-        SptVersionRange.TryParse(constraint, out var bounds) ? Format(bounds) : null;
+    public static string? Format(string? constraint)
+    {
+        var windows = SptVersionRange.Windows(constraint, out var unread);
+        return unread ? null : string.Join(" or ", windows.Select(Format).Distinct());
+    }
 
     // Formats an already-parsed window, for callers that combined several constraints.
     public static string Format(SptVersionBounds bounds)

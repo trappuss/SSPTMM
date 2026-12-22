@@ -22,7 +22,9 @@ public enum SptUpgradeStanding
 /// <summary>One installed mod in an upgrade report.</summary>
 /// <param name="Version">The version for the target release: the installed one when Ready, the one
 /// to update to when UpdateNeeded, else null.</param>
-public sealed record SptUpgradeRow(string Name, int? ModId, string? Installed, SptUpgradeStanding Standing, string? Version);
+/// <param name="OtherBuild">Fork (1.4.13): UpdateNeeded, but to the installed version's own file for the
+/// target release - it has one for each SPT line.</param>
+public sealed record SptUpgradeRow(string Name, int? ModId, string? Installed, SptUpgradeStanding Standing, string? Version, bool OtherBuild = false);
 
 /// <summary>What the report is built from, for each installed mod.</summary>
 public sealed record SptUpgradeInput(string Name, int? ModId, string? Installed);
@@ -35,7 +37,7 @@ public sealed record SptUpgradeInput(string Name, int? ModId, string? Installed)
 //
 public static class SptUpgradeReport
 {
-    public static List<SptUpgradeRow> Build(IEnumerable<SptUpgradeInput> installed, IReadOnlyList<Mod> catalog, string targetSpt)
+    public static List<SptUpgradeRow> Build(IEnumerable<SptUpgradeInput> installed, IReadOnlyList<Mod> catalog, string targetSpt, string? currentSpt = null)
     {
         var byId = catalog.GroupBy(m => m.Id).ToDictionary(g => g.Key, g => g.First());
         var rows = new List<SptUpgradeRow>();
@@ -55,6 +57,13 @@ public static class SptUpgradeReport
             var mine = fits.FirstOrDefault(v => best is not null && v.Version == best);
             if (mine.Fits == true)
             {
+                var builds = versions.First(v => v.Version == mine.Version).Builds;
+                if (builds is { Count: > 1 } && ModBuilds.Pick(builds, targetSpt) is { } next && ModBuilds.Pick(builds, currentSpt)?.Id != next.Id)
+                {
+                    rows.Add(new SptUpgradeRow(mod.Name, id, mod.Installed, SptUpgradeStanding.UpdateNeeded, mine.Version, OtherBuild: true));
+                    continue;
+                }
+
                 rows.Add(new SptUpgradeRow(mod.Name, id, mod.Installed, SptUpgradeStanding.Ready, mine.Version));
                 continue;
             }

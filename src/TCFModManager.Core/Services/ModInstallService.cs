@@ -446,6 +446,7 @@ public sealed class ModInstallService(
                 VersionId = version.Id,
                 Version = version.Version ?? "unknown",
                 ListedBytes = version.ContentLength is > 0 ? version.ContentLength : null,
+                BuildId = version.BuildId,
                 ArchiveBytes = SafeLength(archivePath),
                 InstallPath = installPath,
                 StartedAt = timestamp,
@@ -750,6 +751,7 @@ public sealed class ModInstallService(
             Overwrote = overwrote,
             ArchiveBytes = archiveBytes,
             ListedBytes = version.ContentLength is > 0 ? version.ContentLength : null,
+            BuildId = version.BuildId,
         };
 
         var current = manifestService.Load();

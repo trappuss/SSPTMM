@@ -10652,4 +10652,13 @@
   <data name="Collection_AddAddonsFormat" xml:space="preserve">
     <value>Добавить вместе с ним эти дополнения для «{0}» (установленные здесь отмечены):</value>
   </data>
+  <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
+    <value>Для {0} {1} установлен файл для другой версии SPT. На sp-mod.com есть файл для вашей. Скачайте его заново, чтобы установить нужный.</value>
+  </data>
+  <data name="Installed_OtherBuildTag" xml:space="preserve">
+    <value>НЕ ТА ВЕРСИЯ SPT</value>
+  </data>
+  <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
+    <value>У {0} (установлена) для SPT {1} другой файл - скачайте её заново после перехода.</value>
+  </data>
 </root>

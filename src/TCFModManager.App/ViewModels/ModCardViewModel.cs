@@ -447,8 +447,10 @@ public sealed partial class ModCardViewModel : LocalizedViewModel
         var supported = releases is { Count: > 0 } ? SptReleases.Supported([shown.SptVersionConstraint], releases) : [];
         if (supported.Count > 0)
         {
-            lines.Add(supported.Count == 1
-                ? Text(Strings.Browse_TooltipRunsOnSingleFormat, shown.Version, supported[0].Label)
+            // Fork (1.4.13): a range in parts ("~4.0.13 || ~5.0.0") is not everything from first to last.
+            lines.Add(supported.Count == 1 || SptVersionRange.Windows(shown.SptVersionConstraint).Count > 1
+                ? Text(Strings.Browse_TooltipRunsOnSingleFormat, shown.Version,
+                    supported.Count == 1 ? supported[0].Label : SptVersionRangeFormatter.Format(shown.SptVersionConstraint) ?? shown.SptVersionConstraint)
                 : Text(
                     Strings.Browse_TooltipRunsOnRangeFormat,
                     shown.Version,

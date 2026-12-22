@@ -1013,7 +1013,7 @@
                                     Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
                                     ToolTip="{Binding ReuploadNote}"
                                     Visibility="{Binding HasReupload, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{loc:Str Installed_ReuploadedTag}" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                    <TextBlock Text="{Binding ReuploadTag}" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                                 </Border>
 
                                 <Border Style="{StaticResource GroupChip}" Margin="0,3,4,0" VerticalAlignment="Top">
@@ -1174,7 +1174,7 @@
                                 Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
                                 ToolTip="{Binding ReuploadNote}"
                                 Visibility="{Binding HasReupload, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{loc:Str Installed_ReuploadedTag}" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                <TextBlock Text="{Binding ReuploadTag}" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                             </Border>
                         </StackPanel>
 
@@ -1896,7 +1896,7 @@
                                                                 Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
                                                                 ToolTip="{Binding ReuploadNote}"
                                                                 Visibility="{Binding HasReupload, Converter={StaticResource BoolToVis}}">
-                                                                <TextBlock Text="{loc:Str Installed_ReuploadedTag}" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                                                <TextBlock Text="{Binding ReuploadTag}" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                                                             </Border>
                                                         </StackPanel>
 

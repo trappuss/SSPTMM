@@ -25,6 +25,32 @@ public sealed class ModVersion
     // The VirusTotal scans of this version's files - one per file, labelled "Client", "Server" and so
     // on, or with an empty label. Only populated when requested via include=virus_total_links.
     public List<SourceCodeLink>? VirusTotalLinks { get; set; }
+
+    // Fork (1.4.13): the version's files, one per SPT range it was uploaded for - see ModBuilds.
+    public List<ModVersionBuild>? Builds { get; set; }
+
+    // Fork (1.4.13): the build Link and ContentLength are of, once one was picked from several.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? BuildId { get; private set; }
+
+    internal ModVersion WithBuild(ModVersionBuild build)
+    {
+        var copy = (ModVersion)MemberwiseClone();
+        copy.BuildId = build.Id;
+        copy.Link = build.Link;
+        copy.ContentLength = build.ContentLength;
+        copy.SptVersionConstraint = build.SptVersionConstraint;
+        return copy;
+    }
+}
+
+// Fork (1.4.13): one of a version's files on sp-mod.com.
+public sealed class ModVersionBuild
+{
+    public int Id { get; set; }
+    public string? Link { get; set; }
+    public long? ContentLength { get; set; }
+    public string? SptVersionConstraint { get; set; }
 }
 
 // One immediate dependency of a mod version, as returned by GET /mod/{modId}/versions?include=dependencies.

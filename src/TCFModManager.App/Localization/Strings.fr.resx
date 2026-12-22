@@ -10217,4 +10217,13 @@ Non garde ce groupe sous son ancien nom.</value>
   <data name="Collection_AddAddonsFormat" xml:space="preserve">
     <value>Ajouter ces addons pour « {0} » avec lui (ceux installés ici sont cochés) :</value>
   </data>
+  <data name="Installed_ReuploadOtherBuildFormat" xml:space="preserve">
+    <value>Le fichier installé pour {0} {1} est celui d'une autre version de SPT. sp-mod.com en a un pour la vôtre. Récupérez-le à nouveau pour l'installer.</value>
+  </data>
+  <data name="Installed_OtherBuildTag" xml:space="preserve">
+    <value>MAUVAISE VERSION DE SPT</value>
+  </data>
+  <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
+    <value>{0} (installée) a un autre fichier pour SPT {1} - récupérez-la à nouveau après le passage.</value>
+  </data>
 </root>

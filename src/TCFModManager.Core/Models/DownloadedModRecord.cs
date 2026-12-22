@@ -24,6 +24,9 @@ public sealed class DownloadedModRecord
 
     public required string Version { get; init; }
 
+    // Fork (1.4.13): as InstalledModRecord.BuildId.
+    public int? BuildId { get; init; }
+
     public required DateTimeOffset DownloadedAt { get; init; }
 
     // The saved archive. Never deleted by the app - it is the user's file in the user's folder.

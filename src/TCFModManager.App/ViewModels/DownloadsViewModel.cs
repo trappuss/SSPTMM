@@ -71,11 +71,13 @@ public partial class DownloadsViewModel : LocalizedViewModel
                 return;
             }
 
+            match = ModBuilds.ForSpt(match, AppServices.SptEnvironment.InstalledVersion);
+
             var fileName = $"{ModId.Trim()}-{match.Version}.zip";
             var destination = Path.Combine(DestinationFolder, fileName);
             var progress = new Progress<double>(p => Progress = p);
 
-            await _downloadService.DownloadAsync(match.Link, destination, progress);
+            await _downloadService.DownloadAsync(match.Link!, destination, progress);
 
             StatusMessage = Text(Strings.Downloads_DownloadedToFormat, destination);
         }

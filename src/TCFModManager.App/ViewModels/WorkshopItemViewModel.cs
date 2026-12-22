@@ -805,7 +805,7 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
             foreach (var v in result.Data)
             {
                 Versions.Add(new WorkshopVersionRow(this, v, installedSpt, Installed?.InstalledVersion ?? InstalledVersion,
-                    DependencyNames(v), v.ContentLength is { } size ? DescribeSize(size) : null));
+                    DependencyNames(v), ModBuilds.ForSpt(v, installedSpt).ContentLength is { } size ? DescribeSize(size) : null));
             }
 
             if (IsVersionsShown) _ = CheckVersionsAsync();
@@ -829,7 +829,7 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
 
             if (shown is null) return;
 
-            FileSize = shown.ContentLength is { } bytes ? DescribeSize(bytes) : null;
+            FileSize = ModBuilds.ForSpt(shown, installedSpt).ContentLength is { } bytes ? DescribeSize(bytes) : null;
             VirusTotal = WorkshopLink.From(shown.VirusTotalLinks, Strings.Item_VirusTotalOpen);
 
             RequiredItems.Clear();

@@ -19,12 +19,14 @@ public partial class SptUpgradeWindow : SteamModalWindow
 {
     private readonly List<SptUpgradeInput> _installed;
     private readonly IReadOnlyList<Mod> _catalog;
+    private readonly string? _installedSpt;
 
-    private SptUpgradeWindow(List<SptUpgradeInput> installed, IReadOnlyList<Mod> catalog, IReadOnlyList<SptRelease> releases)
+    private SptUpgradeWindow(List<SptUpgradeInput> installed, IReadOnlyList<Mod> catalog, IReadOnlyList<SptRelease> releases, string? installedSpt)
     {
         InitializeComponent();
         _installed = installed;
         _catalog = catalog;
+        _installedSpt = installedSpt;
 
         Owner = Application.Current?.MainWindow;
         WindowStartupLocation = Owner is not null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
@@ -45,14 +47,14 @@ public partial class SptUpgradeWindow : SteamModalWindow
         var current = installedSpt is null ? null : SptVersionMatcherShim.Parse(installedSpt);
         var offered = releases.Where(r => current is null || r.Value >= current).ToList();
 
-        new SptUpgradeWindow([.. installed], catalog, offered).ShowDialog();
+        new SptUpgradeWindow([.. installed], catalog, offered, installedSpt).ShowDialog();
     }
 
     private void TargetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (TargetBox.SelectedItem is not SptRelease target) return;
 
-        var rows = SptUpgradeReport.Build(_installed, _catalog, target.Label);
+        var rows = SptUpgradeReport.Build(_installed, _catalog, target.Label, _installedSpt);
 
         RowsList.ItemsSource = rows.Select(r => new SptUpgradeRowView(r.Name, Detail(r, target.Label), Glyph(r.Standing), BrushFor(r.Standing))).ToList();
 
@@ -65,6 +67,7 @@ public partial class SptUpgradeWindow : SteamModalWindow
     private static string Detail(SptUpgradeRow row, string target) => row.Standing switch
     {
         SptUpgradeStanding.Ready => LocalizationService.Text(Strings.Upgrade_ReadyFormat, row.Installed, target),
+        SptUpgradeStanding.UpdateNeeded when row.OtherBuild => LocalizationService.Text(Strings.Upgrade_OtherBuildFormat, row.Installed, target),
         SptUpgradeStanding.UpdateNeeded => LocalizationService.Text(Strings.Upgrade_UpdateFormat, row.Installed, row.Version, target),
         SptUpgradeStanding.NotYet => LocalizationService.Text(Strings.Upgrade_NotYetFormat, target),
         _ => row.ModId is > 0 ? Strings.Upgrade_UnknownConstraint : Strings.Upgrade_UnknownNotListed,

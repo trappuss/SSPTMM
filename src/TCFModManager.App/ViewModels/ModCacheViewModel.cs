@@ -253,6 +253,7 @@ public partial class ModCacheViewModel : LocalizedViewModel
                     CreatedAt = version.CreatedAt,
                     ContentLength = version.ContentLength,
                     FikaCompatibility = version.FikaCompatibility,
+                    Builds = version.Builds,
                 }, DateTimeOffset.UtcNow);
 
                 asked++;

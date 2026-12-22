@@ -18,6 +18,8 @@ namespace TCFModManager.Core.Services;
 // thrown away and fetched again every time. With the note, a kept file stands while the listing is
 // what it was; a listing that has changed since means the version was uploaded again.
 //
+// Fork (1.4.13): and by the build, for a version with a file for each SPT line (ModBuilds).
+//
 // Kept to a budget: past it, the files used longest ago go first. Files being written are named
 // .part until they are complete, so a download cut short is never taken for a kept one.
 //
@@ -39,7 +41,7 @@ public sealed class ModArchiveCache(string directory, long budgetBytes)
     /// <summary>Where this version's archive is kept, or null when the version has no id to key it by.</summary>
     public string? PathFor(InstallTarget target, ModVersion version) =>
         version.Id > 0
-            ? Path.Combine(Directory, $"{(target.IsAddon ? "addon" : "mod")}-{target.Id}-{version.Id}{Extension}")
+            ? Path.Combine(Directory, $"{(target.IsAddon ? "addon" : "mod")}-{target.Id}-{version.Id}{(version.BuildId is { } build ? $"-{build}" : "")}{Extension}")
             : null;
 
     /// <summary>The kept archive for this version, if there is one that can be used. One in

@@ -21,6 +21,8 @@ Claude outputs/
 # Your own source art for the icon and mascot (the generated files are in build/branding and docs/images)
 /branding/
 *.lnk
+# Reference files kept on this PC only
+/ref/
 # The upload script's working files (the release zip)
 release/
 # The .NET SDK SSPTMM-build-and-run.bat installs locally when a PC has none
