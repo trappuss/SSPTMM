@@ -1235,7 +1235,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     private static List<PendingDownload> MatchDownloads(
         IReadOnlyList<InstalledMod> scanned, string installPath, IReadOnlyList<InstalledModRecord> records)
     {
-        var pending = AppServices.DownloadLedger.Pending();
+        var pending = AppServices.DownloadLedger.Pending(installPath);
         if (pending.Count == 0) return [];
 
         var folders = DownloadMatcher.FolderNames(scanned);
@@ -1248,7 +1248,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
                 && string.Equals(record.Version, download.Version, StringComparison.Ordinal))
             {
                 AppServices.DownloadLedger.SetState(
-                    download.ModId, download.IsAddon, download.Version, DownloadState.Confirmed);
+                    download.ModId, download.IsAddon, download.Version, DownloadState.Confirmed, installPath);
                 continue;
             }
 
@@ -1322,11 +1322,11 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
             if (answer.Contains(d))
             {
                 AppServices.InstallManifest.ConfirmDownload(d, AppServices.SptEnvironment.InstallPath);
-                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed);
+                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed, d.InstallPath);
             }
             else
             {
-                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Dismissed);
+                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Dismissed, d.InstallPath);
             }
         }
 
@@ -1348,7 +1348,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
 
         var d = pending.Download;
         AppServices.InstallManifest.ConfirmDownload(d, AppServices.SptEnvironment.InstallPath);
-        AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed);
+        AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed, d.InstallPath);
 
         AppLog.Info("Monitor", $"confirmed {d.Name} {d.Version} from its card");
 
@@ -1554,7 +1554,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         if (mod.IsAppManaged && mod.ModId is { } modId)
         {
             var manifest = AppServices.InstallManifest.Load();
-            var record = manifest.Find(modId, mod.IsAddon);
+            var record = manifest.FindFor(installPath, modId, mod.IsAddon);
             if (record is null) return StatusMessage = Text(Strings.Installed_RemoveNoRecordFormat, mod.Name);
 
             //
@@ -1825,7 +1825,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     {
         if (mod.IsAppManaged && mod.ModId is { } modId)
         {
-            var record = AppServices.InstallManifest.Load().Find(modId, mod.IsAddon);
+            var record = AppServices.InstallManifest.Load().FindFor(installPath, modId, mod.IsAddon);
             if (record is null) return (false, Text(Strings.Installed_RemoveNoRecordFormat, mod.Name), true);
 
             // Off the UI thread: deleting a large mod's files and copying the SPT profiles first.
@@ -1893,7 +1893,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         // A manually-confirmed version record would otherwise dangle, pointing at a mod that's no
         // longer on disk.
         if (mod.IsManualOverride && mod.ModId is { } overriddenModId)
-            AppServices.InstallManifest.ClearManualVersion(overriddenModId, mod.IsAddon);
+            AppServices.InstallManifest.ClearManualVersion(overriddenModId, mod.IsAddon, installPath);
 
         return (true, DescribeRemoval(mod.Name, failedFiles: 0, kept.Count, kept.Folder, held: held is not null), kept.Count > 0);
     }
@@ -2013,7 +2013,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         {
             var manifest = AppServices.InstallManifest.Load();
             var unstamped = targets
-                .Where(c => c is { IsAppManaged: true, ModId: { } id } && manifest.Find(id, c.IsAddon) is { InstallPath: null })
+                .Where(c => c is { IsAppManaged: true, ModId: { } id } && manifest.FindFor(installPath, id, c.IsAddon) is { InstallPath: null })
                 .Select(c => c.DisplayTitle)
                 .ToList();
 

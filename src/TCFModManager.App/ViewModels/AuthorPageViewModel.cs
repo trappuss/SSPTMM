@@ -242,11 +242,10 @@ public sealed partial class AuthorPageViewModel : LocalizedViewModel
             IsStaff = profile.IsStaff;
             MemberSince = profile.MemberSince;
 
-            var spt = AppServices.SptEnvironment.InstalledVersion;
             Collections.Clear();
             foreach (var list in page.Lists)
             {
-                Collections.Add(new CollectionCardViewModel(list, spt, PublicCollections.Stored(list.Id) is not null));
+                Collections.Add(new CollectionCardViewModel(list, PublicCollections.Stored(list.Id) is not null));
             }
 
             CollectionsLoaded = true;

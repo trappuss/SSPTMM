@@ -92,6 +92,7 @@ public sealed class ModArchiveService(ModDownloadService downloadService, Downlo
             VersionId = version.Id,
             Version = version.Version ?? "unknown",
             BuildId = version.BuildId,
+            InstallPath = string.IsNullOrWhiteSpace(installPath) ? null : InstallStamp.Of(installPath),
             DownloadedAt = DateTimeOffset.UtcNow,
             ArchivePath = archivePath,
             ExpectedFolders = [.. plan.Folders],

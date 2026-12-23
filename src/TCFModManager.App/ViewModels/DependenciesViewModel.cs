@@ -79,7 +79,7 @@ public partial class DependenciesViewModel : LocalizedViewModel
                 .Select(c => ConflictItemViewModel.From(c, cards, installPath))
                 .OrderBy(c => c.Title, StringComparer.CurrentCulture)
                 .ToList();
-            ConflictItemViewModel.PlanKeeps(items, AppServices.InstallManifest.Load());
+            ConflictItemViewModel.PlanKeeps(items, AppServices.InstallManifest.Load(), installPath);
 
             Conflicts.Clear();
             foreach (var item in items) Conflicts.Add(item);
@@ -133,7 +133,7 @@ public partial class DependenciesViewModel : LocalizedViewModel
             {
                 try
                 {
-                    if (card is { IsAppManaged: true, ModId: { } id } && manifest.Find(id, card.IsAddon) is { } record)
+                    if (card is { IsAppManaged: true, ModId: { } id } && manifest.FindFor(installPath, id, card.IsAddon) is { } record)
                     {
                         // Off the UI thread: it copies the SPT profiles first (fork: ProfileBackups).
                         await ModInstallService.AloneAsync(() => Task.Run(() => AppServices.ModInstall.UninstallAsync(installPath, record, ConfigAction.Keep)));
@@ -174,12 +174,27 @@ public partial class DependenciesViewModel : LocalizedViewModel
         if (row is not null && !ModConflicts.OpenFolder(row.FullPath)) StatusMessage = Strings.Common_FolderOpenFailed;
     }
 
+    // Fork (1.5.0): the install the trees are of. Another one's are not shown: Install on a row would
+    // put what that install's mod needs into this one.
+    private string? _loadedFor;
+
+    public bool IsForThisInstall =>
+        string.Equals(_loadedFor, AppServices.SptEnvironment.InstallPath, StringComparison.OrdinalIgnoreCase);
+
     // True when nothing installed declares a dependency - distinct from "not loaded yet".
     public bool IsEmpty => HasLoaded && Trees.Count == 0;
 
     [RelayCommand]
     private async Task RefreshAsync()
     {
+        if (!IsForThisInstall)
+        {
+            Trees.Clear();
+            HasLoaded = false;
+            OnPropertyChanged(nameof(IsEmpty));
+            _loadedFor = AppServices.SptEnvironment.InstallPath;
+        }
+
         var installPath = AppServices.SptEnvironment.InstallPath;
         if (string.IsNullOrWhiteSpace(installPath))
         {
@@ -318,6 +333,9 @@ public partial class DependenciesViewModel : LocalizedViewModel
         {
             IsBusy = false;
         }
+
+        // Fork (1.5.0): another SPT folder was chosen meanwhile.
+        if (!IsForThisInstall) await RefreshAsync();
     }
 
     // Queues a missing or outdated dependency, behind the same read-the-mod-page gate Browse uses.

@@ -825,7 +825,7 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
             switchedOn = SwitchOnForUpdate(item);
 
             // Fork (1.4.12): what it had before, to tell what the new version adds.
-            var before = switchedOn is { Count: > 0 } ? AppServices.InstallManifest.Load().Find(item.Target.Id, item.Target.IsAddon) : null;
+            var before = switchedOn is { Count: > 0 } ? AppServices.InstallManifest.Load().FindFor(item.InstallPath, item.Target.Id, item.Target.IsAddon) : null;
 
             began = true;
             var result = await AppServices.ModInstall.InstallAsync(

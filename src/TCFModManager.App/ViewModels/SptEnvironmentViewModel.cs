@@ -78,6 +78,20 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
         if (gameRoot != path) AppLog.Info("InstallPath", $"{path} is the server folder; using the game root {gameRoot}");
         path = gameRoot;
 
+        // Fork (1.5.0): before the switch, so the old install's unnamed records stay its own.
+        if (!string.Equals(InstallPath, path, StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                if (AppServices.InstallManifest.NameUnstamped(InstallPath, path) is > 0 and var named)
+                    AppLog.Info("InstallPath", $"{named} record(s) named for {InstallPath} or {path}");
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                AppLog.Warn("InstallPath", $"couldn't name the install on older records: {ex.Message}");
+            }
+        }
+
         InstallPath = path;
 
         // Load-mutate-save rather than saving a fresh AppSettings: settings.json holds more than

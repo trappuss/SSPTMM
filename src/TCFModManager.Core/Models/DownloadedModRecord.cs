@@ -27,6 +27,9 @@ public sealed class DownloadedModRecord
     // Fork (1.4.13): as InstalledModRecord.BuildId.
     public int? BuildId { get; init; }
 
+    // Fork (1.5.0): the install it was saved for (InstallStamp.Of). Null before 1.5.0: any.
+    public string? InstallPath { get; init; }
+
     public required DateTimeOffset DownloadedAt { get; init; }
 
     // The saved archive. Never deleted by the app - it is the user's file in the user's folder.

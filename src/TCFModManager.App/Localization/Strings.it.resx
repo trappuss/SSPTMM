@@ -9215,6 +9215,9 @@ Se qualcosa va storto prima che i file vengano sostituiti, non viene cambiato nu
   <data name="Diagnose_Body_ProfileTraderMissing" xml:space="preserve">
     <value>Un profilo ha avuto a che fare con un trader (id {0}) che nessun mod installato aggiunge, quindi SPT non lo carica - e fare il wipe non serve, perché SPT non salva le modifiche a un profilo che non carica. Rimetti il mod che aggiunge il trader, ripristina un backup del profilo o crea un nuovo profilo. Oppure tieni il profilo: imposta removeModItemsFromProfile e removeInvalidTradersFromProfile su true nel core.json di SPT (SPT_Data\configs nella cartella del server) e riavvia il server - SPT toglie allora da solo dal profilo ciò che manca. Attivali lo fa per te.</value>
   </data>
+  <data name="Profile_InvalidNoSwitches" xml:space="preserve">
+    <value>SPT ha segnato questo profilo come non valido e non lo carica - e fare il wipe non serve, perché SPT non salva le modifiche a un profilo che non carica. Il log del server dice cosa è andato storto. Ripristina un backup del profilo (Opzioni) o crea un nuovo profilo.</value>
+  </data>
   <data name="Play_DirectProfileInvalid" xml:space="preserve">
     <value>SPT non carica questo profilo: contiene oggetti, un trader o abiti di un mod che non è più installato. Fare il wipe non serve - SPT non salva mai il wipe di un profilo che non carica. Rimetti il mod, ripristina un backup del profilo (Opzioni) o crea un nuovo profilo. Oppure tieni il profilo: imposta removeModItemsFromProfile e removeInvalidTradersFromProfile su true nel core.json di SPT (SPT_Data\configs nella cartella del server; Attivali, quando compare qui sotto, lo fa per te) e riavvia il server - SPT toglie allora da solo dal profilo ciò che manca. Non è stato avviato nulla.</value>
   </data>
@@ -10236,7 +10239,7 @@ No mantiene questo gruppo con il suo vecchio nome.</value>
     <value>Installa SPT 5.0 in una cartella tutta sua, non sopra SPT 4.1.</value>
   </data>
   <data name="Help_Start_Spt5_Step2" xml:space="preserve">
-    <value>Estrai una nuova copia di SSPTMM in quella cartella e lascia dov'è la cartella Data dell'altra copia. Così ogni copia tiene il proprio elenco di mod installati.</value>
+    <value>In {0} scegli la nuova cartella come installazione di SPT. SSPTMM tiene un elenco di mod installati per ogni cartella, quindi puoi tornare a 4.1 allo stesso modo.</value>
   </data>
   <data name="Help_Start_Spt5_Step3" xml:space="preserve">
     <value>Iscriviti solo a mod fatti per SPT 5.0. Quelli per la 4.1 o precedenti non funzionano, e un solo mod server fatto per un'altra versione impedisce a SPT di caricarne qualsiasi.</value>

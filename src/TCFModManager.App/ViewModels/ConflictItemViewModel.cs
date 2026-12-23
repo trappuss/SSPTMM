@@ -93,7 +93,7 @@ public sealed class ConflictItemViewModel
     // only be removed whole, by its record; if it has a folder that duplicates nothing of the kept
     // mod, removing it would take that too, so it is refused and left to Remove on Installed.
     //
-    public static void PlanKeeps(IReadOnlyList<ConflictItemViewModel> items, ModInstallManifest manifest)
+    public static void PlanKeeps(IReadOnlyList<ConflictItemViewModel> items, ModInstallManifest manifest, string installPath)
     {
         var sameMod = items.SelectMany(i => i.Members).Where(m => m.IsKeepable).ToList();
 
@@ -112,7 +112,7 @@ public sealed class ConflictItemViewModel
                     .Distinct()
                     .ToList();
 
-                var recorded = other is { IsAppManaged: true, ModId: { } id } && manifest.Find(id, other.IsAddon) is not null;
+                var recorded = other is { IsAppManaged: true, ModId: { } id } && manifest.FindFor(installPath, id, other.IsAddon) is not null;
                 if (recorded && other.Entries.Any(e => !e.IsDisabled && !shared.Contains(e)))
                 {
                     blocked ??= LocalizationService.Text(Strings.Conflicts_KeepBlockedFormat, other.DisplayTitle);

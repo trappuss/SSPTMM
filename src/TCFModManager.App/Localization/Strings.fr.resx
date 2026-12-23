@@ -9215,6 +9215,9 @@ Si quelque chose échoue avant le remplacement des fichiers, rien n'est modifié
   <data name="Diagnose_Body_ProfileTraderMissing" xml:space="preserve">
     <value>Un profil a traité avec un marchand (id {0}) qu'aucun mod installé n'ajoute, SPT ne le charge donc pas - et le réinitialiser n'y changera rien, car SPT n'enregistre pas les modifications d'un profil qu'il ne charge pas. Remettez le mod qui ajoute le marchand, restaurez une sauvegarde de profil, ou créez un nouveau profil. Ou gardez le profil : mettez removeModItemsFromProfile et removeInvalidTradersFromProfile à true dans le core.json de SPT (SPT_Data\configs dans le dossier du serveur) et redémarrez le serveur - SPT retire alors lui-même du profil ce qui manque. « Les activer » le fait pour vous.</value>
   </data>
+  <data name="Profile_InvalidNoSwitches" xml:space="preserve">
+    <value>SPT a marqué ce profil comme invalide et ne le charge pas - et le réinitialiser n'y changera rien, car SPT n'enregistre pas les modifications d'un profil qu'il ne charge pas. Le journal du serveur indique ce qui n'a pas marché. Restaurez une sauvegarde de profil (Options), ou créez un nouveau profil.</value>
+  </data>
   <data name="Play_DirectProfileInvalid" xml:space="preserve">
     <value>SPT ne charge pas ce profil : il contient des objets, un marchand ou des vêtements d'un mod qui n'est plus installé. Le réinitialiser n'y change rien - SPT n'enregistre jamais la réinitialisation d'un profil qu'il ne charge pas. Remettez le mod, restaurez une sauvegarde de profil (Options), ou créez un nouveau profil. Ou gardez le profil : mettez removeModItemsFromProfile et removeInvalidTradersFromProfile à true dans le core.json de SPT (SPT_Data\configs dans le dossier du serveur ; « Les activer », quand le bouton apparaît ci-dessous, le fait pour vous) et redémarrez le serveur - SPT retire alors lui-même du profil ce qui manque. Rien n'a été lancé.</value>
   </data>
@@ -10236,7 +10239,7 @@ Non garde ce groupe sous son ancien nom.</value>
     <value>Installez SPT 5.0 dans son propre dossier, pas par-dessus SPT 4.1.</value>
   </data>
   <data name="Help_Start_Spt5_Step2" xml:space="preserve">
-    <value>Décompressez une nouvelle copie de SSPTMM dans ce dossier et laissez le dossier Data de votre autre copie où il est. Chaque copie garde ainsi sa propre liste de mods installés.</value>
+    <value>Dans {0}, choisissez le nouveau dossier comme installation SPT. SSPTMM garde une liste de mods installés pour chaque dossier ; vous pouvez donc revenir à 4.1 de la même façon.</value>
   </data>
   <data name="Help_Start_Spt5_Step3" xml:space="preserve">
     <value>Abonnez-vous uniquement à des mods faits pour SPT 5.0. Ceux faits pour 4.1 ou avant n'y fonctionnent pas, et un seul mod serveur fait pour une autre version empêche SPT d'en charger aucun.</value>

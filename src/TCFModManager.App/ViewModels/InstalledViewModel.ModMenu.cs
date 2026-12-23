@@ -61,7 +61,7 @@ public partial class InstalledViewModel
         if (string.IsNullOrWhiteSpace(installPath) || card.ModId is not { } id || card.InstalledVersion is not { } current) return;
 
         var held = RemovedMods.LatestReplaced(installPath, id, card.IsAddon, current);
-        var record = AppServices.InstallManifest.Load().Find(id, card.IsAddon);
+        var record = AppServices.InstallManifest.Load().FindFor(installPath, id, card.IsAddon);
         if (held is not { } found || found.Log.Record is not { } old || record is null)
         {
             StatusMessage = Strings.Installed_UndoNothing;
@@ -217,7 +217,7 @@ public partial class InstalledViewModel
 
         // One record a mod: linking a second folder to it would rewrite the record of the first -
         // and, were that one installed by this app, the version it was installed as.
-        if (AppServices.InstallManifest.Load().Find(id, isAddon) is not null || _all.Any(c => c.ModId == id && c.IsAddon == isAddon))
+        if (AppServices.InstallManifest.Load().FindFor(AppServices.SptEnvironment.InstallPath, id, isAddon) is not null || _all.Any(c => c.ModId == id && c.IsAddon == isAddon))
         {
             StatusMessage = Text(Strings.Installed_LinkAlreadyFormat, name);
             return;
@@ -237,7 +237,7 @@ public partial class InstalledViewModel
         }
 
         var folder = card.Name;
-        AppServices.InstallManifest.SetManualVersion(id, guid, name, version, versionId, folders, isAddon);
+        AppServices.InstallManifest.SetManualVersion(id, guid, name, version, versionId, folders, isAddon, AppServices.SptEnvironment.InstallPath);
         AppLog.Info("Installed", $"linked by hand: {string.Join(", ", folders)} -> {(isAddon ? "addon" : "mod")} {id} as {version}");
 
         await ScanAsync();

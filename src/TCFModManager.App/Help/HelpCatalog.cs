@@ -59,7 +59,7 @@ internal static class HelpCatalog
             // Fork (1.5.0)
             Topic("start.spt5", () => Strings.Help_Start_Spt5_Title,
                 Step(() => Strings.Help_Start_Spt5_Step1),
-                Step(() => Strings.Help_Start_Spt5_Step2),
+                Step(() => Strings.Help_Start_Spt5_Step2, () => Strings.Nav_Options),
                 Step(() => Strings.Help_Start_Spt5_Step3),
                 Step(() => Strings.Help_Start_Spt5_Step4, () => Strings.Nav_Play, () => Strings.Play_OpenLauncher))
                 .WithNote(() => Strings.Help_Start_Spt5_Note)

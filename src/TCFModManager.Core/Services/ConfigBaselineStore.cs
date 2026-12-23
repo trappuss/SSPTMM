@@ -1,3 +1,5 @@
+using TCFModManager.Core.Models;
+
 namespace TCFModManager.Core.Services;
 
 //
@@ -39,6 +41,26 @@ public sealed class ConfigBaselineStore(string? root = null)
                 AppLog.Warn("Configs", $"couldn't record the shipped copy of {relative}: {ex.Message}");
             }
         }
+    }
+
+    //
+    // Fork (1.5.0): the version a record's shipped copies are kept under, with its install: "1.0.0@" and
+    // a short hash of the folder. Two installs can hold different files under one version - its 4.1 and
+    // its 5.0 file, or one uploaded again in between - and each is compared with its own.
+    //
+    public static string KeyOf(InstalledModRecord record) => record.Version + Mark(record.InstallPath);
+
+    private static string Mark(string? stamp) => stamp is null
+        ? string.Empty
+        : "@" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(stamp.ToLowerInvariant())))[..8].ToLowerInvariant();
+
+    /// <summary>Fork (1.5.0): as <see cref="KeyOf"/>, or the plain version when the copies were made
+    /// before 1.5.0.</summary>
+    public string HeldKeyOf(InstalledModRecord record)
+    {
+        var key = KeyOf(record);
+        return Directory.Exists(VersionDirectory(record.ModId, record.IsAddon, key)) ? key : record.Version;
     }
 
     // The shipped copy of one file for one version, or null when none was captured.
@@ -88,8 +110,17 @@ public sealed class ConfigBaselineStore(string? root = null)
     }
 
     // Drops every version of this mod's baseline except the ones named.
-    public void Prune(int modId, bool isAddon, params string?[] keepVersions)
+    public void Prune(int modId, bool isAddon, params string?[] keepVersions) =>
+        Prune(modId, isAddon, null, false, keepVersions);
+
+    //
+    // Fork (1.5.0): only what is <paramref name="installPath"/>'s. Another install's copies stay, the
+    // ones it holds for Go back among them; so do the ones that name no install while another install
+    // has the mod (<paramref name="elsewhere"/>), as they may be its.
+    //
+    public void Prune(int modId, bool isAddon, string? installPath, bool elsewhere, params string?[] keepVersions)
     {
+        var mine = Mark(installPath);
         var modDir = ModDirectory(modId, isAddon);
         if (!Directory.Exists(modDir)) return;
 
@@ -100,7 +131,9 @@ public sealed class ConfigBaselineStore(string? root = null)
 
         foreach (var dir in Directory.EnumerateDirectories(modDir))
         {
-            if (keep.Contains(Path.GetFileName(dir))) continue;
+            var name = Path.GetFileName(dir);
+            if (keep.Contains(name)) continue;
+            if (name.Contains('@') ? mine.Length == 0 || !name.Contains(mine, StringComparison.OrdinalIgnoreCase) : elsewhere) continue;
             TryDelete(dir);
         }
     }

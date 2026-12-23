@@ -351,7 +351,9 @@ public static partial class LogDiagnoser
 
     // ---- BepInEx ----
 
-    [GeneratedRegex(@"^Could not load \[(?<plugin>.+? \S+)\] because it has missing dependencies: (?<what>.+)$")]
+    // Fork (1.5.0): SPT 5.0's BepInEx 6 ends the line with what to do, and has a line of its own for one
+    // that is there at the wrong version (BaseChainloader.cs; not seen in a log).
+    [GeneratedRegex(@"^Could not load \[(?<plugin>.+? \S+)\] because (?:it has missing dependencies|the following dependencies are installed with an incompatible version): (?<what>.+?)(?:\. (?:Install|Update) the listed plugin\(s\).*)?$")]
     private static partial Regex MissingDependencies();
 
     [GeneratedRegex(@"^Could not load \[(?<plugin>.+? \S+)\] because it is incompatible with: (?<what>.+)$")]

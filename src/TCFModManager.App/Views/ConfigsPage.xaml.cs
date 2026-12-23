@@ -11,8 +11,6 @@ public partial class ConfigsPage : Page
 {
     public ConfigsViewModel ViewModel { get; } = new();
 
-    private bool _scanned;
-
     public ConfigsPage()
     {
         InitializeComponent();
@@ -42,9 +40,9 @@ public partial class ConfigsPage : Page
         // NavigationCacheMode is Required, so this page instance survives navigating away and back.
         // Rescanning every time would re-walk the whole install for nothing; the Rescan button is
         // there for when it's actually wanted.
-        if (_scanned) return;
+        // Fork (1.5.0): unless another SPT folder has been chosen since.
+        if (ViewModel.IsListForThisInstall) return;
 
-        _scanned = true;
         await ViewModel.ScanCommand.ExecuteAsync(null);
     }
 

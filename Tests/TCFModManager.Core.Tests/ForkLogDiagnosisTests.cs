@@ -104,6 +104,23 @@ public sealed class ForkLogDiagnosisTests : IDisposable
         Assert.Same(Orbit, Assert.Single(clash.Others));
     }
 
+    // Fork (1.5.0): BepInEx 6's wording, from BaseChainloader.cs.
+    [Theory]
+    [InlineData("it has missing dependencies: com.arys.unitytoolkit (>=2.0.2), com.b. Install the listed plugin(s) and restart the game.",
+        "com.arys.unitytoolkit (>=2.0.2), com.b")]
+    [InlineData("the following dependencies are installed with an incompatible version: com.arys.unitytoolkit (found 1.0.0, requires >=2.0.2). Update the listed plugin(s) to a version that satisfies the requirement.",
+        "com.arys.unitytoolkit (found 1.0.0, requires >=2.0.2)")]
+    public void Spt5s_missing_dependency_lines_are_read(string why, string what)
+    {
+        var found = Find(ServerLog(
+            "[2026-09-27 21:11:25.683][Error][SPTarkov.Server.Core.Controllers.ClientLogController] [SPT.Singleplayer] 1 plugin failed to load due to errors:",
+            "Could not load [Manimal-InterchangeRework 1.0.5] because " + why));
+
+        var missing = Assert.Single(found, f => f.Kind == LogFindingKind.PluginMissingDependency);
+        Assert.Same(Interchange, missing.Mod);
+        Assert.Equal(["Manimal-InterchangeRework 1.0.5", what], missing.Args);
+    }
+
     [Fact]
     public void A_failed_request_is_traced_to_the_mod_in_its_stack()
     {

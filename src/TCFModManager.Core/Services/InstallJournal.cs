@@ -218,17 +218,10 @@ public static class InstallJournal
     private static InstalledModRecord? Record(Entry entry, ModInstallManifestService manifestService)
     {
         var manifest = manifestService.Load();
-        var previous = manifest.Find(entry.ModId, entry.IsAddon);
+        var previous = manifest.FindFor(entry.InstallPath, entry.ModId, entry.IsAddon);
         if (previous is { Incomplete: false } && previous.InstalledAt >= entry.StartedAt) return null;
 
-        // The mod's previous record, when it describes this same install.
         var stamp = InstallStamp.Of(entry.InstallPath);
-        if (previous is not null && previous.InstallPath is not null
-            && !string.Equals(previous.InstallPath, stamp, StringComparison.OrdinalIgnoreCase))
-        {
-            previous = null;
-        }
-
         var owned = new HashSet<string>(previous?.Files ?? [], StringComparer.OrdinalIgnoreCase);
         var before = entry.Existed
             .GroupBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
@@ -297,8 +290,7 @@ public static class InstallJournal
             BuildId = entry.BuildId,
         };
 
-        manifest.Mods.RemoveAll(m => m.ModId == entry.ModId && m.IsAddon == entry.IsAddon);
-        manifest.Mods.Add(record);
+        manifest.ReplaceFor(entry.InstallPath, record);
         manifestService.Save(manifest);
         return record;
     }

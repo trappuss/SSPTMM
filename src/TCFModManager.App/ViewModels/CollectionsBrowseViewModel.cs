@@ -10,7 +10,7 @@ using TCFModManager.Core.SpModLists;
 namespace TCFModManager.App.ViewModels;
 
 // One card on Browsing: Collections - one of sp-mod.com's public lists.
-public sealed partial class CollectionCardViewModel(SpModListSummary summary, string? installedSpt, bool subscribed) : LocalizedViewModel
+public sealed partial class CollectionCardViewModel(SpModListSummary summary, bool subscribed) : LocalizedViewModel
 {
     public SpModListSummary Summary { get; } = summary;
 
@@ -30,7 +30,10 @@ public sealed partial class CollectionCardViewModel(SpModListSummary summary, st
 
     // Made for the SPT version installed here - the badge is lit then.
     public bool IsForInstalledSpt =>
-        Summary.SptVersion is { } spt && installedSpt is not null && string.Equals(spt, installedSpt.Trim(), StringComparison.OrdinalIgnoreCase);
+        Summary.SptVersion is { } spt && string.Equals(spt, AppServices.SptEnvironment.InstalledVersion?.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    // Fork (1.5.0): the page was opened again, maybe on another SPT folder.
+    public void InstallMayHaveChanged() => OnPropertyChanged(nameof(IsForInstalledSpt));
 
     public string? SptToolTip => Summary.SptVersion is { } spt ? LocalizationService.Text(Strings.Collection_ForSptFormat, spt) : null;
 
@@ -227,7 +230,11 @@ public sealed partial class CollectionsBrowseViewModel : LocalizedViewModel
         if (_started)
         {
             var stored = StoredIds();
-            foreach (var card in Lists) card.IsSubscribed = stored.Contains(PublicCollections.IdFor(card.Summary.Id));
+            foreach (var card in Lists)
+            {
+                card.IsSubscribed = stored.Contains(PublicCollections.IdFor(card.Summary.Id));
+                card.InstallMayHaveChanged();
+            }
 
             // An hour on, read again in the background; the cards stay as they are meanwhile.
             if (_index is not null && !SpModListIndex.IsFresh(_index, DateTimeOffset.UtcNow) && _reading is null)
@@ -469,12 +476,11 @@ public sealed partial class CollectionsBrowseViewModel : LocalizedViewModel
 
     private void ShowCards(IEnumerable<SpModListSummary> lists)
     {
-        var installed = AppServices.SptEnvironment.InstalledVersion;
         var stored = StoredIds();
 
         Lists.Clear();
         foreach (var summary in lists)
-            Lists.Add(new CollectionCardViewModel(summary, installed, stored.Contains(PublicCollections.IdFor(summary.Id))));
+            Lists.Add(new CollectionCardViewModel(summary, stored.Contains(PublicCollections.IdFor(summary.Id))));
     }
 
     /// <summary>The infinite list's next cards. False when there were none to add.</summary>
@@ -482,10 +488,9 @@ public sealed partial class CollectionsBrowseViewModel : LocalizedViewModel
     {
         if (!HasMore) return false;
 
-        var installed = AppServices.SptEnvironment.InstalledVersion;
         var stored = StoredIds();
         foreach (var summary in _matching.Skip(Lists.Count).Take(InfiniteStep))
-            Lists.Add(new CollectionCardViewModel(summary, installed, stored.Contains(PublicCollections.IdFor(summary.Id))));
+            Lists.Add(new CollectionCardViewModel(summary, stored.Contains(PublicCollections.IdFor(summary.Id))));
 
         HasMore = Lists.Count < _matching.Count;
         return true;

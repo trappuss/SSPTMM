@@ -808,7 +808,7 @@ public sealed class ModListService
     //
     private static bool AlreadySaved(InstallTarget target, ModVersion version)
     {
-        if (AppServices.DownloadLedger.Find(target.Id, target.IsAddon) is not
+        if (AppServices.DownloadLedger.Find(target.Id, target.IsAddon, AppServices.SptEnvironment.InstallPath) is not
             { State: DownloadState.Pending } saved) return false;
 
         var same = (version.Id != 0 && saved.VersionId == version.Id)

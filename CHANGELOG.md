@@ -1,3 +1,30 @@
+# SSPTMM 1.5.0
+
+First, experimental support for SPT 5.0. SPT 4.1 and older work as before.
+
+## Updating
+
+From 1.3.0 or later: Help > About > **Install update**. From an older version: close SSPTMM, download `SSPTMM-1.5.0-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are.
+
+If you use one SSPTMM for two SPT folders, don't go back to 1.4.13 or older afterwards: it keeps one record for each mod, and can drop the other folder's when you change a mod that is in both.
+
+## New
+
+- **SPT 5.0 (experimental).** Install SPT 5.0 in a folder of its own and choose that folder under Options > **SPT Install Folder**. SSPTMM recognises it, leaves SPT's own files alone, and offers the mods made for 5.0. Help > Getting started has the steps. It has been checked against SPT 5.0's own files, but not yet with many real 5.0 mods, so please report what doesn't work.
+  - Nothing made for SPT 4.1 or older works on 5.0. That is how SPT 5.0 is made, not something SSPTMM can change.
+  - SSPTMM can't start the game on 5.0 yet. Use **Open launcher** on Play.
+  - There is no Server Map mod for 5.0 yet.
+- **One SSPTMM for more than one SPT folder.** The same mod can be in your 4.1 and your 5.0 folder, each at its own version. Installing, updating, unsubscribing, Undo and going back a version in one leave the other as it is. Switch between them under Options.
+- **Play says when a server mod is made for another SPT version.** One such mod stops SPT loading any server mod at all, on 4.x as well as on 5.0. The notice names the ones that are switched on.
+
+  ![Play on SPT 5.0, with a server mod made for SPT 4.1](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.5.0/docs/images/30-spt5-play-notices.png)
+
+## Fixed
+
+- **Choosing another SPT folder now reaches every page.** Workshop went on showing mods for the old folder's SPT version, Configs went on listing and saving the old folder's files, and Dependencies went on showing what the old folder's mods needed, all until a restart or a refresh.
+- **Save as default on Workshop no longer pins the SPT version** when the only one ticked is the one you have installed.
+- **Diagnose logs** reads the new wording of SPT 5.0's messages about missing or outdated mods. For a profile SPT marked invalid, it no longer suggests two settings that newer SPT versions don't have.
+
 # SSPTMM 1.4.13
 
 One fix that matters to everyone on SPT 4.1 now that SPT 5.0 is out.

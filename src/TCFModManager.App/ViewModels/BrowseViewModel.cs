@@ -62,7 +62,17 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
             if (SelectedFeaturedFilter.Value == FeaturedFilter.CreatedByFollowed) AutoApplyFilter();
         };
 
-        _defaults = new SettingsService().Load().BrowseDefaults;
+        // Fork (1.5.0): before, saving a default always wrote the installed line down, whatever it was
+        // saved for. Alone, it means the page's own tick, which follows the install - see SaveAsDefault.
+        var stored = new SettingsService().Load();
+        if (stored.BrowseDefaults is { SptVersions: [var only] } saved
+            && only == ExtractMajorMinor(AppServices.SptEnvironment.InstalledVersion)?.Label)
+        {
+            saved.SptVersions = null;
+            new SettingsService().Save(stored);
+        }
+
+        _defaults = stored.BrowseDefaults;
 
         //
         // Backing fields rather than the properties: this is the page opening at its default, not
@@ -141,6 +151,26 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
             if (page > 1) GoToPage(page, isNavigation: false);
         };
 
+        // Fork (1.5.0): another SPT folder was chosen. The cards, the hidden installed mods and the
+        // ticked SPT version were all the one before's. Queued, so the new folder's version is read by then.
+        AppServices.SptEnvironment.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(SptEnvironmentViewModel.InstallPath)) return;
+
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(async () =>
+            {
+                // Your collections reads the index without this page ever having loaded.
+                await RefreshInstalledIndexAsync();
+                if (HasLoadedResults)
+                {
+                    EnsureSptVersionOptionsBuilt();
+                    ApplyFilter();
+                }
+
+                InstalledIndexChanged?.Invoke(this, EventArgs.Empty);
+            });
+        };
+
         // Before the subscription below, so applying a saved default doesn't count as a change.
         SavedFilterDefaults.ApplyAttributes(AttributeOptions, _defaults?.Attributes);
 
@@ -193,7 +223,7 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
     // rather than set from Options - see Core's PageDefaults. Null on an install that has never
     // saved one, in which case every Default* helper below answers with the app's own default.
     //
-    private readonly BrowsePageDefaults? _defaults;
+    private BrowsePageDefaults? _defaults;
 
     // Whether the saved category default has reached its dropdown yet. The list is built from the
     // catalog, so the first build is the earliest moment it can be resolved to a real entry.
@@ -530,6 +560,9 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
 
     private bool _sptVersionOptionsBuilt;
 
+    // Fork (1.5.0): the installed version the list was built for.
+    private string? _sptVersionOptionsFor;
+
     public ObservableCollection<ModCardViewModel> Results { get; } = [];
 
     /// <summary>Steam's numbered pager under the grid - see PageLink.For.</summary>
@@ -781,16 +814,25 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
             // Only once the options exist. Saving an empty list from a page whose version filter
             // has not been built yet would read back as "show every SPT version", which is a real
             // setting and not what was on screen.
+            //
+            // Fork (1.5.0): nor when only the installed line is ticked, as the page does by itself -
+            // saved, it would stay on that line in an install of another SPT.
             SptVersions = _sptVersionOptionsBuilt
-                ? SptVersionOptions.Where(o => o.IsSelected).Select(o => o.Label).ToList()
+                ? OnlyInstalledLineTicked() ? null : SptVersionOptions.Where(o => o.IsSelected).Select(o => o.Label).ToList()
                 : _defaults?.SptVersions,
         };
 
         service.Save(settings);
+        _defaults = settings.BrowseDefaults; // Fork (1.5.0): what the version list is built from again
 
         StatusMessage = Strings.Browse_SavedAsDefault;
         AppLog.Info("Browse", "saved the current filters as this page's default");
     }
+
+    private bool OnlyInstalledLineTicked() =>
+        ExtractMajorMinor(AppServices.SptEnvironment.InstalledVersion) is { } installed
+        && SptVersionOptions.All(o => o.IsSelected == (o.Label == installed.Label))
+        && SptVersionOptions.Any(o => o.IsSelected);
 
     private bool CanGoToPreviousPage() => CurrentPage > 1;
 
@@ -1339,14 +1381,18 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
     /// dropdown. The option matching the detected install starts checked; the rest start unchecked.</summary>
     private void EnsureSptVersionOptionsBuilt()
     {
-        if (_sptVersionOptionsBuilt) return;
+        // Fork (1.5.0): built again for another SPT version, or the page goes on showing the mods of the
+        // install switched away from.
+        var installedVersion = AppServices.SptEnvironment.InstalledVersion;
+        if (_sptVersionOptionsBuilt && installedVersion == _sptVersionOptionsFor) return;
 
         var lines = AppServices.SptCatalog.Lines;
         if (lines.Count == 0) return; // Release list not loaded yet; try again on the next search.
 
         _sptVersionOptionsBuilt = true;
+        _sptVersionOptionsFor = installedVersion;
+        SptVersionOptions.Clear();
 
-        var installedVersion = AppServices.SptEnvironment.InstalledVersion;
         var installedMajorMinor = ExtractMajorMinor(installedVersion);
 
         var majorMinors = lines.Select(l => $"{l.Major}.{l.Minor}").ToList();

@@ -128,7 +128,8 @@ public sealed class ConfigCarryOver(
         InstallTarget target,
         InstalledModRecord? existing,
         InstalledModRecord installed,
-        DateTimeOffset timestamp)
+        DateTimeOffset timestamp,
+        bool inAnotherInstall = false) // Fork (1.5.0): its shipped copies are still needed
     {
         var options = _options.Effective();
 
@@ -151,9 +152,12 @@ public sealed class ConfigCarryOver(
         // and read from there.
         //
         var sameVersion = existing is not null && string.Equals(existing.Version, installed.Version, StringComparison.OrdinalIgnoreCase);
-        var before = sameVersion ? _baselines.SetAside(target.Id, target.IsAddon, installed.Version) : null;
+        var was = existing is null ? null : _baselines.HeldKeyOf(existing);
+        var now = ConfigBaselineStore.KeyOf(installed);
+        var samePlace = string.Equals(was, now, StringComparison.OrdinalIgnoreCase);
+        var before = samePlace ? _baselines.SetAside(target.Id, target.IsAddon, now) : null;
 
-        _baselines.Capture(installPath, target.Id, target.IsAddon, installed.Version,
+        _baselines.Capture(installPath, target.Id, target.IsAddon, now,
             placed.Where(p => !pending.Untouchable.Contains(p)));
 
         var policy = _options.PolicyFor(InstalledModFolders.Resolve(installed));
@@ -166,7 +170,7 @@ public sealed class ConfigCarryOver(
                 continue;
             }
 
-            outcomes.Add(Decide(pending, installPath, target, existing, relative, policy, sameVersion, before));
+            outcomes.Add(Decide(pending, installPath, target, was, relative, policy, samePlace, before));
         }
 
         // Archived files the new version no longer ships. Their copy is the only one left.
@@ -192,7 +196,7 @@ public sealed class ConfigCarryOver(
 
         // (Not on the same version over itself: the version before it may still be held for Go back.)
         ConfigBaselineStore.Discard(before);
-        if (!sameVersion) _baselines.Prune(target.Id, target.IsAddon, existing?.Version, installed.Version);
+        if (!sameVersion) _baselines.Prune(target.Id, target.IsAddon, installed.InstallPath, inAnotherInstall, was, now);
 
         return new ConfigUpdateReport
         {
@@ -220,11 +224,11 @@ public sealed class ConfigCarryOver(
         PendingConfigs pending,
         string installPath,
         InstallTarget target,
-        InstalledModRecord? existing,
+        string? was,
         string relative,
         ModConfigPolicy policy,
-        bool sameVersion = false,
-        string? before = null)
+        bool samePlace,
+        string? before)
     {
         if (!pending.Archived.TryGetValue(relative, out var userCopy))
             return new ConfigFileOutcome { Path = relative, Kind = ConfigOutcomeKind.Added };
@@ -246,9 +250,9 @@ public sealed class ConfigCarryOver(
                 : Replaced(relative, ConfigReplaceReason.MergeFailed);
         }
 
-        var baseline = sameVersion
+        var baseline = samePlace
             ? (before is null ? null : ConfigBaselineStore.FindIn(before, relative))
-            : _baselines.Find(target.Id, target.IsAddon, existing?.Version, relative);
+            : _baselines.Find(target.Id, target.IsAddon, was, relative);
 
         // Nothing recorded what the old version shipped, so a user edit cannot be told from a changed
         // default and there is nothing safe to carry.

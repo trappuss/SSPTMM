@@ -550,7 +550,7 @@ public partial class ModUpdateDialogViewModel : LocalizedViewModel
             if (_catalogAddon is not { } addon) return;
 
             AppServices.InstallManifest.SetManualVersion(
-                addon.Id, guid: null, addon.Name ?? _mod.DisplayTitle, version, versionId, folders, isAddon: true);
+                addon.Id, guid: null, addon.Name ?? _mod.DisplayTitle, version, versionId, folders, isAddon: true, installPath: AppServices.SptEnvironment.InstallPath);
             MadeChanges = true;
             return;
         }
@@ -558,7 +558,8 @@ public partial class ModUpdateDialogViewModel : LocalizedViewModel
         if (_catalogMod is not { } catalogMod) return;
 
         AppServices.InstallManifest.SetManualVersion(
-            catalogMod.Id, catalogMod.Guid, catalogMod.Name ?? _mod.DisplayTitle, version, versionId, folders);
+            catalogMod.Id, catalogMod.Guid, catalogMod.Name ?? _mod.DisplayTitle, version, versionId, folders,
+            installPath: AppServices.SptEnvironment.InstallPath);
         MadeChanges = true;
     }
 
@@ -570,7 +571,7 @@ public partial class ModUpdateDialogViewModel : LocalizedViewModel
     private void ClearOverride()
     {
         if (_mod.ModId is not { } modId) return;
-        AppServices.InstallManifest.ClearManualVersion(modId, _mod.IsAddon);
+        AppServices.InstallManifest.ClearManualVersion(modId, _mod.IsAddon, AppServices.SptEnvironment.InstallPath);
         MadeChanges = true;
         StatusMessage = Text(Strings.ModUpdate_ClearedOverrideFormat, _mod.DisplayTitle);
     }

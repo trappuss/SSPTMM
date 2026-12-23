@@ -410,6 +410,17 @@ public sealed partial class ConfigsViewModel : LocalizedViewModel
     private async Task ScanAsync()
     {
         var installPath = AppServices.SptEnvironment.InstallPath;
+
+        // Fork (1.5.0): the open file is the install before's. An edit not saved is asked about, and
+        // kept, the list stays that install's until it is dealt with.
+        if (_scannedFor is not null && !IsListForThisInstall)
+        {
+            SelectedEntry = null;
+            if (SelectedEntry is not null) return;
+        }
+
+        _scannedFor = installPath ?? string.Empty;
+
         if (string.IsNullOrWhiteSpace(installPath))
         {
             _all = [];
@@ -551,7 +562,7 @@ public sealed partial class ConfigsViewModel : LocalizedViewModel
         Backups.Clear();
         SelectedBackup = null; // its change hook does nothing for null
 
-        if (entry is not null && AppServices.SptEnvironment.InstallPath is { Length: > 0 } installPath)
+        if (entry is not null && _scannedFor is { Length: > 0 } installPath)
         {
             foreach (var backup in ModConfigStore.BackupsOf(installPath, entry.FullPath)) Backups.Add(new ConfigBackupRow(backup));
         }
@@ -593,6 +604,12 @@ public sealed partial class ConfigsViewModel : LocalizedViewModel
 
     private bool CanSave => CanEdit && IsDirty;
 
+    // Fork (1.5.0): the install the list was read from. What is done to a file on it is done there.
+    private string? _scannedFor;
+
+    public bool IsListForThisInstall => _scannedFor is not null
+        && string.Equals(_scannedFor, AppServices.SptEnvironment.InstallPath ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+
     [RelayCommand(CanExecute = nameof(CanSave))]
     private void Save() => SaveInternal(overwriteChangesOnDisk: false);
 
@@ -601,7 +618,7 @@ public sealed partial class ConfigsViewModel : LocalizedViewModel
         var entry = SelectedEntry;
         if (entry is null || _loaded is null) return;
 
-        var installPath = AppServices.SptEnvironment.InstallPath;
+        var installPath = _scannedFor;
         if (string.IsNullOrWhiteSpace(installPath)) return;
 
         EditorError = null;
@@ -669,7 +686,7 @@ public sealed partial class ConfigsViewModel : LocalizedViewModel
 
             case MessageBoxResult.No:
                 // Copied aside before it is thrown away, so a reload can't lose anything either.
-                var installPath = AppServices.SptEnvironment.InstallPath;
+                var installPath = _scannedFor;
                 if (!string.IsNullOrWhiteSpace(installPath))
                     ModConfigStore.Backup(installPath, entry.FullPath, DateTimeOffset.Now);
 
@@ -743,7 +760,7 @@ public sealed partial class ConfigsViewModel : LocalizedViewModel
     //
     private void RefreshRunningWarning()
     {
-        if (ModInstallService.RunningBlockers(AppServices.SptEnvironment.InstallPath) is not { Count: > 0 } blockers)
+        if (ModInstallService.RunningBlockers(_scannedFor) is not { Count: > 0 } blockers)
         {
             RunningWarning = null;
             return;

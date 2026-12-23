@@ -3023,6 +3023,7 @@ internal static class Strings
     internal static string Diagnose_Body_ProfileItemMissing => LocalizationService.Get("Diagnose_Body_ProfileItemMissing");
     internal static string Diagnose_Title_ProfileTraderMissing => LocalizationService.Get("Diagnose_Title_ProfileTraderMissing");
     internal static string Diagnose_Body_ProfileTraderMissing => LocalizationService.Get("Diagnose_Body_ProfileTraderMissing");
+    internal static string Profile_InvalidNoSwitches => LocalizationService.Get("Profile_InvalidNoSwitches");
     internal static string Play_DirectProfileInvalid => LocalizationService.Get("Play_DirectProfileInvalid");
     internal static string Menu_AddToGroup => LocalizationService.Get("Menu_AddToGroup");
     internal static string Menu_AddPickedToGroupFormat => LocalizationService.Get("Menu_AddPickedToGroupFormat");

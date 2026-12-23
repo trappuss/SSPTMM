@@ -9,7 +9,7 @@ namespace TCFModManager.Core.Services;
 // ledger: the archives are still in the user's folder, and the worst case is a hand install that
 // goes unconfirmed until the mod is downloaded again.
 //
-// One entry per (ModId, IsAddon). A newer download replaces the older one whatever its state, since
+// One entry per (ModId, IsAddon) - for each install since Fork 1.5.0. A newer download replaces the older one whatever its state, since
 // only the newest can be what is on disk now - and that replacement is the only pruning there is.
 //
 public sealed class DownloadLedgerService
@@ -48,27 +48,33 @@ public sealed class DownloadLedgerService
     public void Record(DownloadedModRecord record)
     {
         var ledger = Load();
-        ledger.Downloads.RemoveAll(d => d.ModId == record.ModId && d.IsAddon == record.IsAddon);
+        ledger.Downloads.RemoveAll(d => d.ModId == record.ModId && d.IsAddon == record.IsAddon && IsFor(d, record.InstallPath));
         ledger.Downloads.Add(record);
         Save(ledger);
     }
 
-    public DownloadedModRecord? Find(int modId, bool isAddon) =>
-        Load().Downloads.FirstOrDefault(d => d.ModId == modId && d.IsAddon == isAddon);
+    // Fork (1.5.0): saved for this install, or either side doesn't say which.
+    private static bool IsFor(DownloadedModRecord download, string? installPath) =>
+        download.InstallPath is null || string.IsNullOrWhiteSpace(installPath)
+        || string.Equals(download.InstallPath, InstallStamp.Of(installPath), StringComparison.OrdinalIgnoreCase);
 
-    public List<DownloadedModRecord> Pending() =>
-        [.. Load().Downloads.Where(d => d.State == DownloadState.Pending)];
+    public DownloadedModRecord? Find(int modId, bool isAddon, string? installPath = null) =>
+        Load().Downloads.FirstOrDefault(d => d.ModId == modId && d.IsAddon == isAddon && IsFor(d, installPath));
+
+    public List<DownloadedModRecord> Pending(string? installPath = null) =>
+        [.. Load().Downloads.Where(d => d.State == DownloadState.Pending && IsFor(d, installPath))];
 
     //
     // Moves one download to Confirmed or Dismissed. Keyed on the version as well as the mod, so a
     // prompt answered after a newer download has replaced the entry doesn't settle the new one.
     // Returns false when there was no such entry.
     //
-    public bool SetState(int modId, bool isAddon, string version, DownloadState state)
+    public bool SetState(int modId, bool isAddon, string version, DownloadState state, string? installPath = null)
     {
         var ledger = Load();
         var entry = ledger.Downloads.FirstOrDefault(d =>
-            d.ModId == modId && d.IsAddon == isAddon && string.Equals(d.Version, version, StringComparison.Ordinal));
+            d.ModId == modId && d.IsAddon == isAddon && string.Equals(d.Version, version, StringComparison.Ordinal)
+            && IsFor(d, installPath));
         if (entry is null) return false;
 
         entry.State = state;

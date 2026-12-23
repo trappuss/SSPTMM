@@ -23,6 +23,10 @@ public sealed class LogFindingRow
         _profileFix = profileFix;
         (Title, Body) = Word(finding);
 
+        // Fork (1.5.0): 4.1.7 and later have no such switches to turn on.
+        if (finding.Kind == LogFindingKind.ProfileInvalid && profileFix == SptProfileFixState.NotFound)
+            Body = Strings.Profile_InvalidNoSwitches;
+
         var mods = finding.Mod is null ? [] : new[] { finding.Mod }.Concat(finding.Others).ToList();
         ModText = mods.Count switch
         {
@@ -330,7 +334,7 @@ public sealed partial class DiagnoseViewModel : LocalizedViewModel
     // What was found and the lines behind it, then the errors no check knew - never whole logs, and
     // never a profile. Redacted last, over the whole text (LogRedactor).
     //
-    private static string BuildReport(LogDiagnosis diagnosis)
+    private string BuildReport(LogDiagnosis diagnosis)
     {
         string T(string format, params object?[] values) => LocalizationService.Text(format, values);
 
@@ -359,7 +363,7 @@ public sealed partial class DiagnoseViewModel : LocalizedViewModel
 
         foreach (var finding in diagnosis.Findings)
         {
-            var row = new LogFindingRow(finding);
+            var row = new LogFindingRow(finding, _profileFix);
             text.Append('[').Append(finding.Severity).Append("] ").Append(row.Title);
             if (finding.Count > 1) text.Append(" (x").Append(finding.Count).Append(')');
             text.AppendLine();

@@ -69,7 +69,7 @@ public sealed class InstalledModRecord
     // The SPT install this record was made in, as a full path - removal refuses anywhere else (D17).
     // Null on records written before v1.19.0 until they are stamped.
     //
-    public string? InstallPath { get; init; }
+    public string? InstallPath { get; set; }
 
     // Files this install placed over that no record owned, with where the originals were kept (D22).
     public List<OverwrittenFile> Overwrote { get; init; } = [];
@@ -88,7 +88,7 @@ public sealed class InstalledModRecord
         Fingerprints.FirstOrDefault(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase));
 }
 
-// The full set of installed-mod records for one SPT install.
+// The installed-mod records: one per mod for each SPT install (Fork 1.5.0 - it was one per mod).
 public sealed class ModInstallManifest
 {
     public List<InstalledModRecord> Mods { get; init; } = [];
@@ -97,6 +97,31 @@ public sealed class ModInstallManifest
     // found by both halves of its identity.
     public InstalledModRecord? Find(int modId, bool isAddon) =>
         Mods.FirstOrDefault(m => m.ModId == modId && m.IsAddon == isAddon);
+
+    //
+    // Fork (1.5.0): the mod's record for this install - its own, else one made before 1.19.0 that names
+    // no install. A mod can be installed in a 4.1 and a 5.0 folder at once, each at its own version.
+    //
+    public InstalledModRecord? FindFor(string? installPath, int modId, bool isAddon)
+    {
+        var here = ModsFor(installPath).Where(m => m.ModId == modId && m.IsAddon == isAddon).ToList();
+        return here.FirstOrDefault(m => m.InstallPath is not null) ?? here.FirstOrDefault();
+    }
+
+    /// <summary>Fork (1.5.0): takes out what <see cref="FindFor"/> could return. Another install's record
+    /// of the mod stays.</summary>
+    public void RemoveFor(string? installPath, int modId, bool isAddon)
+    {
+        var here = ModsFor(installPath).Where(m => m.ModId == modId && m.IsAddon == isAddon).ToHashSet();
+        Mods.RemoveAll(here.Contains);
+    }
+
+    /// <summary>Fork (1.5.0): puts the record in place of the mod's record for this install.</summary>
+    public void ReplaceFor(string? installPath, InstalledModRecord record)
+    {
+        RemoveFor(installPath, record.ModId, record.IsAddon);
+        Mods.Add(record);
+    }
 
     // Fork: the records that can describe <paramref name="installPath"/> - its own, and the ones made
     // before 1.19.0 that name no install. Another install's record says nothing about the files here:

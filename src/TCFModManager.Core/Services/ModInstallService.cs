@@ -313,7 +313,7 @@ public sealed class ModInstallService(
             EnsureInstallNotInUse(ModInstallAction.Install, installPath);
 
             var manifest = manifestService.Load();
-            var existing = manifest.Mods.FirstOrDefault(target.Matches);
+            var existing = manifest.FindFor(installPath, target.Id, target.IsAddon);
 
             if (existing is not null) EnsureRecordBelongsHere(existing, installPath);
 
@@ -621,7 +621,8 @@ public sealed class ModInstallService(
                 + (skippedAppFolder.Count > 0 ? $"; left out {skippedAppFolder.Count} file(s) that are part of this app" : "")
                 + (overwrote.Count > 0 ? $"; kept {overwrote.Count} original(s) it replaced" : ""));
 
-            var report = _configs.Settle(pending, installPath, target, existing, record, timestamp);
+            var report = _configs.Settle(pending, installPath, target, existing, record, timestamp,
+                manifest.Mods.Any(m => target.Matches(m) && m != existing));
 
             if (report.Files.Count > 0)
             {
@@ -755,8 +756,7 @@ public sealed class ModInstallService(
         };
 
         var current = manifestService.Load();
-        current.Mods.RemoveAll(target.Matches);
-        current.Mods.Add(record);
+        current.ReplaceFor(installPath, record);
         manifestService.Save(current);
 
         return record;
@@ -825,7 +825,7 @@ public sealed class ModInstallService(
         var kept = new List<OverwrittenFile>(existing?.Overwrote ?? []);
         var alreadyKept = kept.Select(k => k.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var owned = manifest.Mods
+        var owned = manifest.ModsFor(installPath)
             .SelectMany(m => m.Files)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -959,7 +959,10 @@ public sealed class ModInstallService(
 
         // A mod that is gone has no shipped copies worth keeping. An update does not come through
         // here, which is why this is safe to do unconditionally - see InstallAsync.
-        _configs.Baselines.Remove(record.ModId, record.IsAddon);
+        // Fork (1.5.0): once no SPT install has the mod. Until then this install's stay too: Undo brings
+        // the mod back, and without them it would be compared with the other install's.
+        if (manifestService.Load().Find(record.ModId, record.IsAddon) is null)
+            _configs.Baselines.Remove(record.ModId, record.IsAddon);
 
         return Task.FromResult(result);
     }
@@ -1198,7 +1201,7 @@ public sealed class ModInstallService(
         session.Log.FoldersLeft = [.. foldersLeft.Select(f => f.Folder)];
 
         var manifest = manifestService.Load();
-        manifest.Mods.RemoveAll(m => m.ModId == record.ModId && m.IsAddon == record.IsAddon);
+        manifest.RemoveFor(installPath, record.ModId, record.IsAddon);
 
         //
         // Fork (1.4.9): files that would not move (open in another program) stay recorded. The record
@@ -1547,8 +1550,7 @@ public sealed class ModInstallService(
         if (log.Record is { } record)
         {
             var manifest = manifestService.Load();
-            manifest.Mods.RemoveAll(m => m.ModId == record.ModId && m.IsAddon == record.IsAddon);
-            manifest.Mods.Add(record);
+            manifest.ReplaceFor(installPath, record);
             manifestService.Save(manifest);
         }
 
@@ -1711,8 +1713,7 @@ public sealed class ModInstallService(
         // The older record goes in before its files come back, so a crash part-way leaves a mod on
         // record with files missing - which its card says - rather than files nothing owns.
         var manifest = manifestService.Load();
-        manifest.Mods.RemoveAll(m => m.ModId == old.ModId && m.IsAddon == old.IsAddon);
-        manifest.Mods.Add(old);
+        manifest.ReplaceFor(installPath, old);
         manifestService.Save(manifest);
 
         var blocked = new List<string>();

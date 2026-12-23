@@ -67,7 +67,7 @@ public sealed partial class FavoriteCollectionRow : ObservableObject
             UpdatedAt = details.UpdatedAt,
             Cover = details.Cover,
         };
-        Card = new CollectionCardViewModel(summary, AppServices.SptEnvironment.InstalledVersion, PublicCollections.Stored(details.Id) is not null);
+        Card = new CollectionCardViewModel(summary, PublicCollections.Stored(details.Id) is not null);
     }
 
     private static CollectionCardViewModel CardFor(FavoriteCollection favorite, int items) =>
@@ -82,7 +82,6 @@ public sealed partial class FavoriteCollectionRow : ObservableObject
                 UpdatedAt = favorite.SeenUpdatedAt,
                 Cover = favorite.Cover,
             },
-            AppServices.SptEnvironment.InstalledVersion,
             PublicCollections.Stored(favorite.Id) is not null);
 
     // What was taken out, to put back exactly as it was - what had been seen included.

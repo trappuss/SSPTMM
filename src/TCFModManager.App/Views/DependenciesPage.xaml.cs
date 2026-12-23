@@ -32,7 +32,7 @@ public partial class DependenciesPage : Page
     {
         if (ViewModel.IsBusy) return;
 
-        if (ViewModel.HasLoaded) await ViewModel.RefreshConflictsCommand.ExecuteAsync(null);
+        if (ViewModel is { HasLoaded: true, IsForThisInstall: true }) await ViewModel.RefreshConflictsCommand.ExecuteAsync(null);
         else await ViewModel.RefreshCommand.ExecuteAsync(null);
     }
 

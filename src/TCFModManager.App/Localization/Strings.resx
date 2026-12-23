@@ -11510,6 +11510,10 @@ If anything goes wrong before the files are replaced, nothing is changed.</value
     <value>A profile has dealt with a trader (id {0}) that no installed mod adds, so SPT won't load it - and wiping it won't help, as SPT doesn't save changes to a profile it won't load. Put back the mod that adds the trader, restore a profile backup, or make a new profile. Or keep the profile: set removeModItemsFromProfile and removeInvalidTradersFromProfile to true in SPT's core.json (SPT_Data\configs in the server's folder) and restart the server - SPT then removes what's missing from the profile itself. Turn them on does that for you.</value>
     <comment>Diagnose logs finding. {0} trader id.</comment>
   </data>
+  <data name="Profile_InvalidNoSwitches" xml:space="preserve">
+    <value>SPT marked this profile as invalid and won't load it - and wiping it won't help, as SPT doesn't save changes to a profile it won't load. The server log says what went wrong. Restore a profile backup (Options), or make a new profile.</value>
+    <comment>Diagnose logs finding and Play error, on an SPT whose core.json no longer has the two profile-cleaning switches (4.1.7 and later).</comment>
+  </data>
   <data name="Play_DirectProfileInvalid" xml:space="preserve">
     <value>SPT won't load this profile: it holds items, a trader or clothing from a mod that is no longer installed. Wiping it doesn't help - SPT never saves a wipe of a profile it won't load. Put the mod back, restore a profile backup (Options), or make a new profile. Or keep the profile: set removeModItemsFromProfile and removeInvalidTradersFromProfile to true in SPT's core.json (SPT_Data\configs in the server's folder; Turn them on, when it shows below, does it for you) and restart the server - SPT then removes what's missing from the profile itself. Nothing was started.</value>
     <comment>Play error.</comment>
@@ -12739,7 +12743,7 @@ No keeps this group under its old name.</value>
     <value>Install SPT 5.0 in a folder of its own, not over SPT 4.1.</value>
   </data>
   <data name="Help_Start_Spt5_Step2" xml:space="preserve">
-    <value>Unzip a fresh copy of SSPTMM into that folder, and leave the Data folder of your other copy where it is. Each copy then keeps its own list of installed mods.</value>
+    <value>In {0}, choose the new folder as your SPT install. SSPTMM keeps a separate list of installed mods for each folder, so you can switch back to 4.1 the same way.</value>
   </data>
   <data name="Help_Start_Spt5_Step3" xml:space="preserve">
     <value>Subscribe to mods made for SPT 5.0 only. Mods made for 4.1 or older don't work on it, and one server mod made for another version stops SPT loading any of them.</value>

@@ -282,7 +282,7 @@ internal sealed class UpdateWatcher
         }
 
         var previous = _store.Load();
-        var result = UpdateAnnouncer.Pick(available, previous, AppServices.DownloadLedger.Pending(), DateTimeOffset.Now);
+        var result = UpdateAnnouncer.Pick(available, previous, AppServices.DownloadLedger.Pending(AppServices.SptEnvironment.InstallPath), DateTimeOffset.Now);
         _store.Save(result.State);
 
         UpdateToasts.Show(result.New);

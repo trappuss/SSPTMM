@@ -53,10 +53,10 @@ public sealed class ModInstallManifestService
     //
     public InstalledModRecord SetManualVersion(
         int modId, string? guid, string name, string version, int? versionId, IReadOnlyList<string> folders,
-        bool isAddon = false)
+        bool isAddon = false, string? installPath = null)
     {
         var manifest = Load();
-        var existing = manifest.Mods.FirstOrDefault(m => m.ModId == modId && m.IsAddon == isAddon);
+        var existing = manifest.FindFor(installPath, modId, isAddon);
 
         var record = new InstalledModRecord
         {
@@ -72,7 +72,11 @@ public sealed class ModInstallManifestService
             Incomplete = existing?.Incomplete ?? false,
             IsAppManaged = existing?.IsAppManaged ?? false,
             Fingerprints = existing?.Fingerprints ?? [],
-            InstallPath = existing?.InstallPath,
+            // Fork (1.5.0): named, so that it is not read as another install's. Not on this app's own
+            // record from before 1.19.0: removing it asks which install it is from.
+            InstallPath = existing is { IsAppManaged: true } || string.IsNullOrWhiteSpace(installPath)
+                ? existing?.InstallPath
+                : InstallStamp.Of(installPath),
             Overwrote = existing?.Overwrote ?? [],
 
             // Fork: the archive sizes describe the version that was installed - kept while it still is.
@@ -81,8 +85,7 @@ public sealed class ModInstallManifestService
             BuildId = SameVersion(existing, version, versionId) ? existing!.BuildId : null,
         };
 
-        manifest.Mods.RemoveAll(m => m.ModId == modId && m.IsAddon == isAddon);
-        manifest.Mods.Add(record);
+        manifest.ReplaceFor(installPath, record);
         Save(manifest);
 
         return record;
@@ -110,13 +113,13 @@ public sealed class ModInstallManifestService
     public InstalledModRecord ConfirmDownload(DownloadedModRecord download, string? installPath = null)
     {
         var manifest = Load();
-        var existing = manifest.Mods.FirstOrDefault(m => m.ModId == download.ModId && m.IsAddon == download.IsAddon);
+        var existing = manifest.FindFor(installPath, download.ModId, download.IsAddon);
 
         if (existing is not { IsAppManaged: true })
         {
             return SetManualVersion(
                 download.ModId, download.Guid, download.Name, download.Version, download.VersionId,
-                download.ExpectedFolders, download.IsAddon);
+                download.ExpectedFolders, download.IsAddon, installPath);
         }
 
         var files = download.ExpectedFiles
@@ -160,8 +163,7 @@ public sealed class ModInstallManifestService
             Overwrote = existing.Overwrote,
         };
 
-        manifest.Mods.RemoveAll(m => m.ModId == download.ModId && m.IsAddon == download.IsAddon);
-        manifest.Mods.Add(record);
+        manifest.ReplaceFor(installPath, record);
         Save(manifest);
 
         return record;
@@ -172,13 +174,87 @@ public sealed class ModInstallManifestService
     // its version from the files on disk. No-op for an app-managed record - that reflects a real
     // install, and clearing it would misrepresent what this app actually placed.
     //
-    public void ClearManualVersion(int modId, bool isAddon = false)
+    public void ClearManualVersion(int modId, bool isAddon = false, string? installPath = null)
     {
         var manifest = Load();
-        var existing = manifest.Mods.FirstOrDefault(m => m.ModId == modId && m.IsAddon == isAddon);
+        var existing = manifest.FindFor(installPath, modId, isAddon);
         if (existing is null || existing.IsAppManaged) return;
 
-        manifest.Mods.RemoveAll(m => m.ModId == modId && m.IsAddon == isAddon);
+        manifest.RemoveFor(installPath, modId, isAddon);
         Save(manifest);
     }
+
+    //
+    // Fork (1.5.0): called when <paramref name="next"/> is chosen instead of <paramref name="installPath"/>.
+    // Names the install being left on the records that name none and whose mod is in it, switched on or
+    // off: the ones from before 1.19.0, and every version set by hand before 1.5.0 (those list no files,
+    // so their folders are looked for). Unnamed, they would be read as the next install's too.
+    //
+    // A version set by hand says nothing about files, so it goes on applying where it did: the next
+    // install gets its own copy when it has the mod as well, and takes the record over when the folder
+    // being left is gone - renamed or moved, most likely.
+    //
+    // Returns how many records were named or copied.
+    //
+    public int NameUnstamped(string? installPath, string? next = null)
+    {
+        if (string.IsNullOrWhiteSpace(installPath)) return 0;
+
+        var manifest = Load();
+        var stamp = InstallStamp.Of(installPath);
+        var exists = Directory.Exists(installPath);
+        var changed = 0;
+
+        if (exists)
+        {
+            bool Exists(string relative) => File.Exists(Path.Combine(installPath, relative.Replace('/', Path.DirectorySeparatorChar)));
+
+            var unnamed = manifest.Mods.Where(m => m.InstallPath is null).ToList();
+            var folders = unnamed.Any(ByHand) ? FolderNames(installPath) : [];
+            var here = unnamed
+                .Where(m => ByHand(m)
+                    ? InstalledModFolders.Placed(m, folders)
+                    : m.Files.Any(f => Exists(f) || (DisabledModPaths.TryGetRelativeCounterpart(f, out var off) && Exists(off))))
+                .ToList();
+
+            var there = here.Any(ByHand) && Directory.Exists(next) ? FolderNames(next) : [];
+            foreach (var record in here)
+            {
+                record.InstallPath = stamp;
+                changed++;
+
+                if (!ByHand(record) || !InstalledModFolders.Placed(record, there) || HasOwn(manifest, next!, record)) continue;
+
+                var copy = JsonSerializer.Deserialize<InstalledModRecord>(JsonSerializer.Serialize(record))!;
+                copy.InstallPath = InstallStamp.Of(next!);
+                manifest.Mods.Add(copy);
+                changed++;
+            }
+        }
+        else if (Directory.Exists(next))
+        {
+            var left = manifest.Mods
+                .Where(m => ByHand(m) && string.Equals(m.InstallPath, stamp, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            var there = left.Count > 0 ? FolderNames(next) : [];
+            foreach (var record in left.Where(m => InstalledModFolders.Placed(m, there) && !HasOwn(manifest, next, m)))
+            {
+                record.InstallPath = InstallStamp.Of(next);
+                changed++;
+            }
+        }
+
+        if (changed > 0) Save(manifest);
+        return changed;
+    }
+
+    private static bool ByHand(InstalledModRecord record) => record is { IsAppManaged: false, Files.Count: 0 };
+
+    private static bool HasOwn(ModInstallManifest manifest, string installPath, InstalledModRecord record) =>
+        manifest.FindFor(installPath, record.ModId, record.IsAddon) is { InstallPath: not null };
+
+    private static List<string> FolderNames(string installPath) =>
+        [.. InstalledModScanner.Scan(installPath)
+            .SelectMany(m => new[] { m.Name, Path.GetFileNameWithoutExtension(m.FolderPath), Path.GetFileName(m.FolderPath) })
+            .OfType<string>()];
 }

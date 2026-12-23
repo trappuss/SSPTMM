@@ -8771,6 +8771,9 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Diagnose_Body_ProfileTraderMissing" xml:space="preserve">
     <value>有存档与一个不属于任何已安装模组的商人（id {0}）有过交易，因此 SPT 不会加载它。重置也无济于事，因为 SPT 不会保存对无法加载的存档所做的更改。请装回添加该商人的模组，恢复存档备份，或新建一个存档。也可以保留该存档：在 SPT 的 core.json（服务端文件夹中的 SPT_Data\configs）中将 removeModItemsFromProfile 和 removeInvalidTradersFromProfile 设为 true，然后重启服务端，SPT 会自行从存档中移除缺失的内容。点击“开启它们”即可自动完成。</value>
   </data>
+  <data name="Profile_InvalidNoSwitches" xml:space="preserve">
+    <value>SPT 将此存档标记为无效，不会加载它。重置也无济于事，因为 SPT 不会保存对无法加载的存档所做的更改。服务端日志会说明出了什么问题。请恢复存档备份（选项），或新建一个存档。</value>
+  </data>
   <data name="Play_DirectProfileInvalid" xml:space="preserve">
     <value>SPT 不会加载此存档：其中有来自已不再安装的模组的物品、商人或服装。重置也无济于事，因为 SPT 从不保存对无法加载的存档所做的重置。请装回该模组，恢复存档备份（选项），或新建一个存档。也可以保留该存档：在 SPT 的 core.json（服务端文件夹中的 SPT_Data\configs；下方显示“开启它们”时，点击即可自动完成）中将 removeModItemsFromProfile 和 removeInvalidTradersFromProfile 设为 true，然后重启服务端，SPT 会自行从存档中移除缺失的内容。未启动任何内容。</value>
   </data>
@@ -9792,7 +9795,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>将 SPT 5.0 安装到单独的文件夹，不要覆盖 SPT 4.1。</value>
   </data>
   <data name="Help_Start_Spt5_Step2" xml:space="preserve">
-    <value>将一份全新的 SSPTMM 解压到该文件夹，另一份的 Data 文件夹保持原样。这样每份都有自己的已安装模组列表。</value>
+    <value>在“{0}”中选择新文件夹作为你的 SPT 安装。SSPTMM 会为每个文件夹分别保存已安装模组列表，因此也可以用同样的方式切换回 4.1。</value>
   </data>
   <data name="Help_Start_Spt5_Step3" xml:space="preserve">
     <value>只订阅为 SPT 5.0 制作的模组。为 4.1 或更早版本制作的模组无法使用，而且只要有一个为其他版本制作的服务端模组，SPT 就不会加载任何服务端模组。</value>
