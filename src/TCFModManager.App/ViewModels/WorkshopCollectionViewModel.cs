@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Net.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TCFModManager.App.Localization;
@@ -7,7 +6,6 @@ using TCFModManager.App.Services;
 using TCFModManager.App.Views;
 using TCFModManager.Core.Models;
 using TCFModManager.Core.Services;
-using TCFModManager.Core.SpModLists;
 
 namespace TCFModManager.App.ViewModels;
 
@@ -15,10 +13,6 @@ namespace TCFModManager.App.ViewModels;
 // One item on a collection's page (Steam's collectionItem): the mod's picture, name, author and
 // short description, and the square subscribe button - or, for an entry sp-mod.com cannot supply,
 // the name alone and a note that it is installed by hand.
-//
-// An item of a public collection (sp-mod.com's lists) says a little more, because its collection
-// does not pin versions: which version it would get on this install's SPT version, and whether the
-// one installed is older than that - or that there is none for this SPT version at all.
 //
 public sealed partial class WorkshopCollectionItem : ObservableObject
 {
@@ -33,55 +27,17 @@ public sealed partial class WorkshopCollectionItem : ObservableObject
             : IsAddon ? Strings.Collection_AddonNote : Strings.Collection_ByHandNote;
     }
 
-    /// <summary>A mod on a public collection.</summary>
-    public WorkshopCollectionItem(SpModListItem item, Mod? mod)
-    {
-        Mod = mod;
-        ModId = item.ModId;
-        SiteUrl = SpModListAddress.ForMod(item.ModId, item.Slug);
-        _name = mod?.Name ?? item.Name;
-        _author = item.Author;
-        _thumbnail = item.Thumbnail;
-        AuthorNote = item.Note;
-        IsPublic = true;
-        Note = mod is null ? Strings.Collection_NotInCatalogNote : null;
-    }
-
-    /// <summary>An addon on a public collection, shown after the mod it is for.</summary>
-    public WorkshopCollectionItem(SpModListAddon addon, SpModListItem parent)
-    {
-        ModId = addon.AddonId;
-        SiteUrl = SpModListAddress.ForAddon(addon.AddonId, addon.Slug);
-        IsAddon = true;
-        _name = addon.Name;
-        _author = addon.Author;
-        _thumbnail = addon.Thumbnail;
-        AuthorNote = addon.Note;
-        IsPublic = true;
-        Note = LocalizationService.Text(Strings.Collection_AddonForFormat, parent.Name);
-    }
-
     private readonly string _name;
-    private readonly string? _author;
-    private readonly string? _thumbnail;
 
-    // The stored entry, for an item of one of this install's own collections.
-    public ModListEntry? Entry { get; }
+    // The stored entry.
+    public ModListEntry Entry { get; }
 
     // The catalog listing, when the entry names a mod sp-mod.com has.
     public Mod? Mod { get; }
 
-    // For a public collection's item: its sp-mod.com id.
-    public int ModId { get; }
-
-    public bool IsPublic { get; }
-
-    // A public collection's item's own page on sp-mod.com.
-    public string? SiteUrl { get; }
-
     public string Name => _name;
 
-    public string? Author => Mod?.Owner?.Name ?? _author;
+    public string? Author => Mod?.Owner?.Name;
 
     // Their sp-mod.com id, when the catalog has the item.
     public int? AuthorId => Mod?.Owner?.Id is > 0 ? Mod.Owner.Id : null;
@@ -97,7 +53,7 @@ public sealed partial class WorkshopCollectionItem : ObservableObject
 
     private ModCardViewModel? _hoverCard;
 
-    public string? Thumbnail => Mod?.Thumbnail ?? _thumbnail;
+    public string? Thumbnail => Mod?.Thumbnail;
 
     public bool IsAddon { get; }
 
@@ -107,9 +63,6 @@ public sealed partial class WorkshopCollectionItem : ObservableObject
 
     public string? Note { get; }
 
-    // What the collection's author wrote about this item on sp-mod.com - "OPTIONAL", "[DISABLED]".
-    public string? AuthorNote { get; }
-
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SubscribeToolTip))]
     private bool _isInstalled;
@@ -118,38 +71,12 @@ public sealed partial class WorkshopCollectionItem : ObservableObject
 
     private string? _installedVersion;
 
-    // The version this item would get on this install's SPT version; null until it is known.
-    public CollectionVersionPick? Pick { get; private set; }
-
-    private string? _spt;
-
-    /// <summary>A line about the version, for a public collection's item; null when there is
-    /// nothing worth saying.</summary>
-    [ObservableProperty]
-    private string? _versionText;
-
-    /// <summary>True when that line is a warning: no version for this SPT version.</summary>
-    [ObservableProperty]
-    private bool _versionIsWarning;
-
-    /// <summary>An update is available for the installed copy, to the version for this SPT.</summary>
-    public bool NeedsUpdate => IsInstalled && Pick is { Found: true } pick && IsNewer(pick.Version);
-
-    // Newer than what is installed - where a version read from a DLL (the mod installed by hand)
-    // is taken to be the same release as a published one with the same numbers and a label.
-    private bool IsNewer(string? version) =>
-        ModVersionComparer.IsUpdateAvailable(_installedVersion, version) == true
-        && !(_installed is { IsAppManaged: false, IsManualOverride: false } && ModVersionComparer.IsSameRelease(_installedVersion, version));
-
-    public bool HasNoVersion => Pick is { Found: false, CouldNotCheck: false };
-
     public void Refresh()
     {
         var installed = Mod is null ? null : AppServices.Browse.InstalledMatchFor(Mod);
         _installed = installed;
         IsInstalled = installed is not null;
         _installedVersion = installed?.InstalledVersion;
-        UpdateVersionText();
     }
 
     private InstalledModCardViewModel? _installed;
@@ -160,12 +87,10 @@ public sealed partial class WorkshopCollectionItem : ObservableObject
     //
     // What Update all would update this item to, when it would update it at all.
     //
-    // One of your own collections: exactly what Subscribed items' Update all would do, by its own
-    // rule (InstalledViewModel.IsUpdatable) over the installed card - only when the card says an
-    // update for this SPT is available (a newer release for the next SPT line only does not count),
-    // to the listing and version it would pick. A public collection's item: the version this page
-    // names for this install's SPT version (read from sp-mod.com for exactly that SPT), when it is
-    // newer than the one installed.
+    // Exactly what Subscribed items' Update all would do, by its own rule
+    // (InstalledViewModel.IsUpdatable) over the installed card - only when the card says an update for
+    // this SPT is available (a newer release for the next SPT line only does not count), to the
+    // listing and version it would pick.
     //
     // Never an addon (updated from its mod's page), a disabled mod sharing its folder with another,
     // or a version sp-mod.com holds back - Subscribed items leaves those too. Any other disabled mod
@@ -175,45 +100,9 @@ public sealed partial class WorkshopCollectionItem : ObservableObject
     {
         if (IsAddon || _installed is not { } installed) return null;
 
-        if (!IsPublic)
-        {
-            return InstalledViewModel.IsUpdatable(installed) && InstalledViewModel.UpdateTo(installed) is { } to
-                ? new UpdateTarget(Name, to.Mod, to.Version, installed.IsAppManaged, InstalledViewModel.KeepDisabled(installed))
-                : null;
-        }
-
-        if (Mod is not { } mod || InstalledViewModel.CannotUpdateDisabled(installed)) return null;
-        if (Pick is not { Found: true, Version: { } version } || !IsNewer(version)) return null;
-        if (AppServices.HeldBack.Holds(mod.Id, version)) return null;
-
-        return new UpdateTarget(Name, mod, version, installed.IsAppManaged, InstalledViewModel.KeepDisabled(installed));
-    }
-
-    public void SetPick(CollectionVersionPick pick, string spt)
-    {
-        Pick = pick;
-        _spt = spt;
-        UpdateVersionText();
-    }
-
-    private void UpdateVersionText()
-    {
-        if (!IsPublic || IsAddon || Pick is not { } pick)
-        {
-            VersionText = null;
-            VersionIsWarning = false;
-            return;
-        }
-
-        VersionIsWarning = HasNoVersion;
-        VersionText = pick switch
-        {
-            { CouldNotCheck: true } => null,
-            { Found: false } => LocalizationService.Text(Strings.Collection_NoVersionForSptFormat, _spt),
-            _ when NeedsUpdate => LocalizationService.Text(Strings.Collection_UpdateToFormat, _installedVersion, pick.Version, _spt),
-            _ when IsInstalled => LocalizationService.Text(Strings.Collection_InstalledVersionFormat, _installedVersion),
-            _ => LocalizationService.Text(Strings.Collection_VersionForSptFormat, pick.Version, _spt),
-        };
+        return InstalledViewModel.IsUpdatable(installed) && InstalledViewModel.UpdateTo(installed) is { } to
+            ? new UpdateTarget(Name, to.Mod, to.Version, installed.IsAppManaged, InstalledViewModel.KeepDisabled(installed))
+            : null;
     }
 }
 
@@ -222,10 +111,9 @@ public sealed partial class WorkshopCollectionItem : ObservableObject
 // with Subscribe to all / Unsubscribe from all / Save to Collection over them, and who made the
 // items, beside them.
 //
-// Two kinds of collection open here: one of this install's own mod lists, and one of sp-mod.com's
-// public lists, read from its page each time it is opened. Applying either is the Collections
-// page's work, and this page hands over to it rather than doing it a second way - see
-// SubscribeToAllAsync.
+// One of this install's own mod lists, or its copy of one of sp-mod.com's public lists, as saved.
+// Applying it is the Collections page's work, and this page hands over to it rather than doing it a
+// second way - see SubscribeToAll.
 //
 public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IModActionHost
 {
@@ -272,19 +160,11 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
         UpdatedText = SteamDates.Short(list.UpdatedAt);
         LocalDescription = string.IsNullOrWhiteSpace(list.Description) ? null : list.Description.Trim();
 
-        Finish();
-    }
+        // Fork (1.5.1): a copy of a public list says whose it is and links back to its page.
+        SiteUrl = PublicCollections.SourceUrl(list);
+        if (SiteUrl is not null && !string.IsNullOrWhiteSpace(list.Source)) ListAuthor = list.Source;
 
-    /// <summary>A public collection, while its page is read from sp-mod.com.</summary>
-    public WorkshopCollectionViewModel(int id, string slug)
-    {
-        _publicId = id;
-        _publicSlug = slug;
-        IsPublic = true;
-        IsLoading = true;
-        List = PublicCollections.Stored(id);
-        AppServices.Browse.InstalledIndexChanged += OnInstalledIndexChanged;
-        AppServices.HeldBack.Changed += OnHeldBackChanged;
+        Finish();
     }
 
     private void Finish()
@@ -305,227 +185,26 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
         BuildHeaderArt();
 
         RefreshInstallState();
-        if (!IsPublic)
-        {
-            AppServices.Browse.InstalledIndexChanged += OnInstalledIndexChanged;
-            AppServices.HeldBack.Changed += OnHeldBackChanged;
-        }
+        AppServices.Browse.InstalledIndexChanged += OnInstalledIndexChanged;
+        AppServices.HeldBack.Changed += OnHeldBackChanged;
     }
 
-    // ------------------------------------------------------------------ a public collection
+    /// <summary>The sp-mod.com page this list was copied from; null for one of the user's own.</summary>
+    public string? SiteUrl { get; }
 
-    private readonly int _publicId;
-    private readonly string? _publicSlug;
-    private readonly CancellationTokenSource _closing = new();
+    public bool HasSiteUrl => SiteUrl is not null;
 
-    /// <summary>Reads the public collection's page and fills this one in. Returns false when it
-    /// could not be read; Message then says why.</summary>
-    public async Task<bool> LoadAsync()
-    {
-        if (!IsPublic || _publicSlug is null) return false;
+    /// <summary>Who made the public list this is a copy of; null for one of the user's own.</summary>
+    public string? ListAuthor { get; }
 
-        IsLoading = true;
-        try
-        {
-            await AppServices.ModCache.EnsureLoadedAsync();
-            await AppServices.Addons.EnsureLoadedAsync();
-
-            var details = await AppServices.CollectionDetails.GetAsync(_publicId, _publicSlug, _closing.Token);
-            if (details is null)
-            {
-                LoadFailed = Strings.Collection_PublicGone;
-                return false;
-            }
-
-            Show(details);
-        }
-        catch (OperationCanceledException) when (_closing.IsCancellationRequested)
-        {
-            return false;
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or SpModListsException)
-        {
-            AppLog.Info("Collections", $"list {_publicId} could not be read: {ex.Message}");
-            LoadFailed = LocalizationService.Text(Strings.Collection_PublicLoadFailedFormat, ex.Message);
-            return false;
-        }
-        catch (Exception ex)
-        {
-            // Anything else (a page read wrong, the catalog failing to load) still ends in a message
-            // and Try again, not a page with a header and nothing under it.
-            AppLog.Warn("Collections", $"list {_publicId} could not be shown: {ex}");
-            LoadFailed = LocalizationService.Text(Strings.Collection_PublicLoadFailedFormat, ex.Message);
-            return false;
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-
-        _ = PickVersionsAsync();
-        return true;
-    }
-
-    public SpModListDetails? Details { get; private set; }
-
-    // Everything under the header: always for a stored collection, once read for a public one.
-    public bool HasContent => !IsPublic || Details is not null;
-
-    // A public collection read from sp-mod.com: it has a Comments tab and a Share button.
-    public bool HasContentPublic => IsPublic && Details is not null;
-
-    private void Show(SpModListDetails details)
-    {
-        Details = details;
-        OnPropertyChanged(nameof(HasContent));
-        OnPropertyChanged(nameof(HasContentPublic));
-        OnPropertyChanged(nameof(ShowsDescriptionTab));
-        OnPropertyChanged(nameof(CommentsUrl));
-        Name = details.Title;
-        ListAuthor = details.Author;
-        ListSpt = details.SptVersion;
-        DescriptionHtml = details.DescriptionHtml;
-        Cover = details.Cover;
-        UpdatedText = details.UpdatedAt is { } updated ? SteamDates.Short(updated) : null;
-        AppServices.CollectionDetails.Remember(details);
-
-        // A favorite, opened: what it says now has been seen.
-        IsFavorite = AppServices.Favorites.IsFavorite(details.Id);
-        try
-        {
-            AppServices.Favorites.MarkSeen(details);
-        }
-        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
-        {
-            // Only a note of what was seen: the page shows all the same.
-            AppLog.Warn("Collections", $"favorite {details.Id} not marked seen: {ex.Message}");
-        }
-
-        // Who made it, with their picture: from the catalog when they have mods there, otherwise
-        // from their own page.
-        ListAuthorId = SpModListAddress.UserId(details.AuthorUrl);
-        ListAuthorAvatar = (ListAuthorId is { } authorId ? AppServices.Authors.FindById(authorId) : AppServices.Authors.FindByName(details.Author))?.Avatar;
-        if (ListAuthorAvatar is null && ListAuthorId is { } lookUp) _ = LoadAuthorAvatarAsync(lookUp);
-
-        var catalog = PublicCollections.CatalogById();
-
-        Items.Clear();
-        foreach (var item in details.Items)
-        {
-            var mod = catalog.GetValueOrDefault(item.ModId);
-            if (mod is not null && BrowseViewModel.IsSelf(mod)) mod = null;
-
-            Items.Add(new WorkshopCollectionItem(item, mod));
-            foreach (var addon in item.Addons) Items.Add(new WorkshopCollectionItem(addon, item));
-        }
-
-        Finish();
-        UpdateSummary();
-    }
-
-    // The version of every item for this install's SPT version, so each row can say what it would
-    // get - worked out as the page opens, and reused by Subscribe to all when that is the answer.
-    private Dictionary<int, CollectionVersionPick>? _picks;
-    private string? _picksFor;
-
-    private async Task PickVersionsAsync()
-    {
-        if (Details is null || AppServices.SptEnvironment.InstalledVersion is not { } spt) return;
-
-        IsCheckingVersions = true;
-        UpdateSummary();
-        try
-        {
-            var picks = await PublicCollections.PickAllAsync(
-                Details.Items.Select(i => i.ModId), PublicCollections.CatalogById(), spt, ct: _closing.Token);
-
-            _picks = picks;
-            _picksFor = spt;
-
-            foreach (var item in Items.Where(i => i is { IsPublic: true, IsAddon: false }))
-            {
-                if (picks.TryGetValue(item.ModId, out var pick)) item.SetPick(pick, spt);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            // Closed.
-        }
-        finally
-        {
-            IsCheckingVersions = false;
-            UpdateSummary();
-        }
-    }
-
-    //
-    // One line over the items, the way a Nexus collection page opens: how much of it this install
-    // already has, and what stands between it and the rest.
-    //
-    private void UpdateSummary()
-    {
-        AnnounceUpdates();
-
-        if (!IsPublic || Details is null)
-        {
-            Summary = null;
-            return;
-        }
-
-        var mods = Items.Where(i => !i.IsAddon).ToList();
-        var parts = new List<string>
-        {
-            LocalizationService.Text(Strings.Collection_SummarySubscribedFormat, mods.Count(i => i.IsInstalled), mods.Count),
-        };
-
-        if (IsCheckingVersions)
-        {
-            parts.Add(Strings.Collection_SummaryChecking);
-        }
-        else
-        {
-            var updates = mods.Count(i => i.NeedsUpdate);
-            if (updates > 0) parts.Add(Strings.Collection_SummaryUpdates(updates, updates));
-
-            var none = mods.Count(i => i.HasNoVersion);
-            if (none > 0) parts.Add(Strings.Collection_SummaryNoVersion(none, none, _picksFor));
-        }
-
-        if (Details.Unavailable > 0) parts.Add(Strings.Collection_SummaryGone(Details.Unavailable, Details.Unavailable));
-
-        Summary = string.Join(Strings.Common_FactSeparator, parts);
-    }
-
-    public bool IsPublic { get; }
-
-    private async Task LoadAuthorAvatarAsync(int id)
-    {
-        try
-        {
-            var page = await AppServices.Authors.GetPageAsync(id);
-            if (page is null) AppServices.Authors.Forget(id);
-            else if (page.Profile.Avatar is { } avatar) ListAuthorAvatar = avatar;
-        }
-        catch (Exception ex)
-        {
-            // Only a picture: whatever went wrong, the page goes on without it.
-            AppServices.Authors.Forget(id);
-            AppLog.Debug("Collections", $"member {id}'s picture: {ex.Message}");
-        }
-    }
-
-    [ObservableProperty]
-    private int? _listAuthorId;
-
-    [ObservableProperty]
-    private string? _listAuthorAvatar;
+    public bool HasListAuthor => ListAuthor is not null;
 
     // ------------------------------------------------------------------ header art
 
     //
     // Steam's collection page stands on a picture 948px wide and 470px high, under the title bar. A
-    // list's own picture where its author gave it one; otherwise the collection shown by what is in
-    // it rather than a picture made up: eighteen of its items' pictures, six across and three down,
+    // list here has none of its own, so it is shown by what is in it rather than a picture made up:
+    // eighteen of its items' pictures, six across and three down,
     // when it has that many different ones - or, with fewer, its first item's picture across the
     // whole header (repeating three pictures six times over looked like wallpaper).
     //
@@ -533,24 +212,24 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
 
     public ObservableCollection<string> HeaderPictures { get; } = [];
 
-    // The first item's picture, when there are too few for the tiles and no picture of its own.
+    // The first item's picture, when there are too few for the tiles.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HeaderImage))]
     [NotifyPropertyChangedFor(nameof(HasHeaderArt))]
     private string? _firstPicture;
 
-    // The one picture across the header: the list's own, or its first item's.
-    public string? HeaderImage => Cover ?? (HeaderPictures.Count > 0 ? null : FirstPicture);
+    // The one picture across the header: its first item's.
+    public string? HeaderImage => HeaderPictures.Count > 0 ? null : FirstPicture;
 
     public bool HasHeaderArt => HeaderImage is not null || HeaderPictures.Count > 0;
 
-    public bool HasHeaderTiles => Cover is null && HeaderPictures.Count > 0;
+    public bool HasHeaderTiles => HeaderPictures.Count > 0;
 
     private void BuildHeaderArt()
     {
         HeaderPictures.Clear();
 
-        var pictures = Items.Select(i => i.Thumbnail).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().ToList();
+        var pictures = Items.Select(i => SitePictures.Loadable(i.Thumbnail)).Where(t => t is not null).Distinct().ToList();
         if (pictures.Count >= HeaderTiles)
         {
             foreach (var picture in pictures.Take(HeaderTiles)) HeaderPictures.Add(picture!);
@@ -562,64 +241,20 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
         OnPropertyChanged(nameof(HasHeaderTiles));
     }
 
-    partial void OnCoverChanged(string? value)
-    {
-        OnPropertyChanged(nameof(HeaderImage));
-        OnPropertyChanged(nameof(HasHeaderArt));
-        OnPropertyChanged(nameof(HasHeaderTiles));
-    }
-
-    // ------------------------------------------------------------------ tabs
-
-    // Description, or - for a public collection - its comments on sp-mod.com.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDescriptionShown))]
-    [NotifyPropertyChangedFor(nameof(ShowsDescriptionTab))]
-    private bool _isCommentsShown;
-
-    public bool IsDescriptionShown => !IsCommentsShown;
-
-    // The Description tab's columns: on that tab, once there is something to put in them.
-    public bool ShowsDescriptionTab => IsDescriptionShown && HasContent;
-
-    public string? CommentsUrl => Details is null ? null : Details.Url + "#comments";
-
-    [RelayCommand]
-    private void ShowDescription() => IsCommentsShown = false;
-
-    [RelayCommand]
-    private void ShowComments()
-    {
-        if (IsPublic) IsCommentsShown = true;
-    }
-
     // A collection of this install's own: its description as written on the Collections page.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDescription))]
-    private string? _localDescription;
+    public string? LocalDescription { get; }
 
-    public bool HasDescription => DescriptionHtml is not null || LocalDescription is not null;
-
-    // Steam's Favorite: kept here (sp-mod.com has no favorites for lists), listed under Your Items >
-    // Favorites, which says when one has changed since it was last opened.
-    [ObservableProperty]
-    private bool _isFavorite;
-
-    [RelayCommand]
-    private void ToggleFavorite()
-    {
-        if (Details is not null) IsFavorite = AppServices.Favorites.Set(Details, !IsFavorite);
-    }
+    public bool HasDescription => LocalDescription is not null;
 
     // Steam's Share: the collection's address, to paste anywhere.
     [RelayCommand]
     private void CopyLink()
     {
-        if (Details is null) return;
+        if (SiteUrl is null) return;
 
         try
         {
-            System.Windows.Clipboard.SetText(Details.Url);
+            System.Windows.Clipboard.SetText(SiteUrl);
             Message = Strings.Item_LinkCopied;
         }
         catch (System.Runtime.InteropServices.COMException ex)
@@ -628,60 +263,7 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
         }
     }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEmpty))]
-    private bool _isLoading;
-
-    [ObservableProperty]
-    private bool _isCheckingVersions;
-
-    // Why a public collection could not be shown.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLoadFailed))]
-    [NotifyPropertyChangedFor(nameof(IsEmpty))]
-    private string? _loadFailed;
-
-    public bool HasLoadFailed => LoadFailed is not null;
-
-    [ObservableProperty]
-    private string? _summary;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasListAuthor))]
-    private string? _listAuthor;
-
-    public bool HasListAuthor => ListAuthor is not null;
-
-    // The SPT version the collection's author made it for.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ListSptText))]
-    private string? _listSpt;
-
-    public string? ListSptText => ListSpt is null ? null : LocalizationService.Text(Strings.Collection_ForSptFormat, ListSpt);
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DescriptionIsLong))]
-    [NotifyPropertyChangedFor(nameof(HasDescription))]
-    private string? _descriptionHtml;
-
-    // Long enough to push the items off the first screen - a rough measure, of the page's HTML.
-    public bool DescriptionIsLong => DescriptionHtml is { Length: > 900 };
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DescriptionToggleText))]
-    private bool _isDescriptionOpen;
-
-    public string DescriptionToggleText => IsDescriptionOpen ? Strings.Collection_ShowLess : Strings.Collection_ShowMore;
-
-    [RelayCommand]
-    private void ToggleDescription() => IsDescriptionOpen = !IsDescriptionOpen;
-
-    [ObservableProperty]
-    private string? _cover;
-
-    // ------------------------------------------------------------------ both kinds
-
-    // The stored list: one of this install's own, or the copy of a public one it has subscribed to.
+    // The stored list: one of this install's own, or its copy of a public one.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanManage))]
     private ModList? _list;
@@ -706,7 +288,7 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
 
     public string CreatedByTitle => Strings.Collection_CreatedBy(Items.Count, Items.Count);
 
-    public bool IsEmpty => Items.Count == 0 && !IsLoading && !HasLoadFailed;
+    public bool IsEmpty => Items.Count == 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPosted))]
@@ -721,9 +303,6 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
     [ObservableProperty]
     private string? _message;
 
-    [ObservableProperty]
-    private bool _isBusy;
-
     private void OnInstalledIndexChanged(object? sender, EventArgs e) => RefreshInstallState();
 
     // sp-mod.com answered about what it holds back - often after this page was drawn, on a page
@@ -737,7 +316,7 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
     private void RefreshInstallState()
     {
         foreach (var item in Items) item.Refresh();
-        UpdateSummary();
+        AnnounceUpdates();
     }
 
     // ------------------------------------------------------------------ Update all
@@ -778,8 +357,7 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
 
     //
     // Fork (1.4.3): Subscribed items' list of waiting updates (UpdateList), over this collection's
-    // items - each updated as Update all would. No Skip: a public collection's item updates to the
-    // version this page names, which a skipped update in Subscribed items doesn't change.
+    // items - each updated as Update all would. No Skip: that is Subscribed items'.
     //
     private UpdateList? _updateList;
 
@@ -815,7 +393,6 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
         AppServices.Browse.InstalledIndexChanged -= OnInstalledIndexChanged;
         AppServices.HeldBack.Changed -= OnHeldBackChanged;
         _updateList?.Detach();
-        _closing.Cancel();
     }
 
     // ------------------------------------------------------------------ one item
@@ -829,8 +406,18 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
             return;
         }
 
-        // Not in the catalog here (an addon, or a mod the cache has not caught up with): its page.
-        if (item?.SiteUrl is { } url) MarkupActions.OpenInBrowser(url);
+        // An addon: its mod's page at the Addons tab, which installs it - or, when the catalog does
+        // not have that mod, the addon's page on sp-mod.com.
+        if (item?.Entry is not { IsAddon: true, ModId: { } addonId } || AppServices.Addons.ById(addonId) is not { } addon) return;
+
+        if (addon.ModId is { } parentId && PublicCollections.CatalogById().GetValueOrDefault(parentId) is { } parent)
+        {
+            if (await AppServices.Browse.LoadDetailsAsync(parent, openAddons: true) is { } failed) Message = failed;
+        }
+        else if (addon.DetailUrl is { } url)
+        {
+            MarkupActions.OpenInBrowser(url);
+        }
     }
 
     // The square button: Subscribe, or - subscribed - Unsubscribe, through the same code the item
@@ -859,29 +446,18 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
         if (item?.Author is { } author) ModActions.ShowAuthor(author, item.AuthorId);
     }
 
-    // The public collection's own page, and its author's.
+    // The page a public list was copied from.
     [RelayCommand]
     private void OpenOnSite()
     {
-        if (Details is not null) MarkupActions.OpenInBrowser(Details.Url);
+        if (SiteUrl is { } url) MarkupActions.OpenInBrowser(url);
     }
 
     // Who made a public collection: their Workshop page, here.
     [RelayCommand]
     private void OpenListAuthor()
     {
-        if (ListAuthor is { } name) ModActions.ShowAuthor(name, ListAuthorId);
-    }
-
-    // The last breadcrumb of a public collection: back to browsing them.
-    [RelayCommand]
-    private static void BrowseCollections() => AppNavigation.Navigate(typeof(CollectionsBrowsePage));
-
-    [RelayCommand]
-    private async Task RetryAsync()
-    {
-        LoadFailed = null;
-        await LoadAsync();
+        if (ListAuthor is { } name) ModActions.ShowAuthor(name);
     }
 
     // ------------------------------------------------------------------ the whole collection
@@ -892,45 +468,20 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
     // the list additively or exclusively - and applying is the Collections page's, which shows what
     // will happen before anything does. So the answer is carried there, as that page's preview.
     //
-    // A public collection is made into a stored one first: each item pinned to its version for the
-    // SPT version chosen (see PublicCollections), the ones with none left out and named in the
-    // question.
-    //
     [RelayCommand]
-    private async Task SubscribeToAllAsync()
+    private void SubscribeToAll()
     {
-        CollectionResolution? resolution = null;
-
-        if (IsPublic)
-        {
-            if (Details is null) return;
-            if ((resolution = await ResolveAsync()) is null) return;
-
-            // Nothing it names can be had here: said, and nothing stored - an empty copy applied as
-            // Overwrite would set aside everything installed.
-            if (resolution.Entries.Count == 0)
-            {
-                SteamDialog.Show(
-                    Strings.Collection_SubscribeAllTitle,
-                    QuestionBody(LocalizationService.Text(Strings.Collection_NothingToSubscribeFormat, resolution.SptVersion), resolution.Skipped),
-                    new SteamDialogChoice(Strings.Common_Close, SteamDialogButton.Blue, IsDefault: true));
-                return;
-            }
-        }
-        else if (List is null)
-        {
-            return;
-        }
+        if (List is not { } target) return;
 
         //
         // Fork (SSPTMM): for a collection a friend shared - one that came from someone else, not a
         // public one - matching it exactly is the green default, so a group ends up on the same set;
         // Add Only stays one click away. Steam's own order otherwise.
         //
-        var friends = !IsPublic && List is { IsEditable: false };
+        var friends = !target.IsEditable && SiteUrl is null;
         var answer = SteamDialog.Show(
             Strings.Collection_SubscribeAllTitle,
-            QuestionBody(Strings.Collection_SubscribeAllBody, resolution?.Skipped ?? []),
+            Strings.Collection_SubscribeAllBody,
             new SteamDialogChoice(Strings.Collection_AddOnly, friends ? SteamDialogButton.Blue : SteamDialogButton.Green, IsDefault: !friends),
             new SteamDialogChoice(Strings.Collection_Overwrite, friends ? SteamDialogButton.Green : SteamDialogButton.Blue, IsDefault: friends),
             new SteamDialogChoice(Strings.Common_Cancel, SteamDialogButton.Grey));
@@ -964,92 +515,8 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
                 return;
         }
 
-        // Stored only once the answer is in: a question cancelled leaves nothing behind.
-        var target = resolution is not null && Details is not null
-            ? List = PublicCollections.Store(Details, resolution)
-            : List!;
-
         ModListsViewModel.Request(new ModListsRequest(target.Id, policy));
         AppNavigation.Navigate(typeof(ModListsPage));
-    }
-
-    //
-    // Which versions a public collection's items are subscribed at. The newest for this install's
-    // SPT version, without asking, when that is what the collection was made for; when it was made
-    // for another, the user chooses - their own SPT version (items with no version for it left
-    // out), or the collection's.
-    //
-    private async Task<CollectionResolution?> ResolveAsync()
-    {
-        if (Details is null) return null;
-
-        if (AppServices.SptEnvironment.InstalledVersion is not { } installed)
-        {
-            Message = AppMessages.NoSptInstallFolder;
-            return null;
-        }
-
-        var spt = installed;
-        if (Details.SptVersion is { } made && !SameVersion(made, installed))
-        {
-            var answer = SteamDialog.Show(
-                Strings.Collection_WhichVersionsTitle,
-                LocalizationService.Text(Strings.Collection_WhichVersionsBodyFormat, made, installed),
-                new SteamDialogChoice(LocalizationService.Text(Strings.Collection_VersionsForYoursFormat, installed), SteamDialogButton.Green, IsDefault: true),
-                new SteamDialogChoice(LocalizationService.Text(Strings.Collection_VersionsForListFormat, made), SteamDialogButton.Blue),
-                new SteamDialogChoice(Strings.Common_Cancel, SteamDialogButton.Grey));
-
-            if (answer == 1) spt = made;
-            else if (answer != 0) return null;
-        }
-
-        IsBusy = true;
-        Message = LocalizationService.Text(Strings.Collection_FindingVersionsFormat, spt);
-        try
-        {
-            var resolution = await PublicCollections.ResolveAsync(
-                Details, spt, _picksFor == spt ? _picks : null, _closing.Token);
-            Message = null;
-            return resolution;
-        }
-        catch (OperationCanceledException)
-        {
-            return null;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
-    }
-
-    private static bool SameVersion(string a, string b) =>
-        string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
-
-    // The question, and under it the items that are left out.
-    private static object QuestionBody(string question, IReadOnlyList<CollectionSkip> skipped)
-    {
-        if (skipped.Count == 0) return question;
-
-        var body = new System.Windows.Controls.StackPanel { MaxWidth = 560 };
-        body.Children.Add(new System.Windows.Controls.TextBlock { Text = question, TextWrapping = System.Windows.TextWrapping.Wrap });
-        body.Children.Add(new System.Windows.Controls.TextBlock
-        {
-            Margin = new System.Windows.Thickness(0, 12, 0, 4),
-            TextWrapping = System.Windows.TextWrapping.Wrap,
-            Text = Strings.Collection_LeftOut(skipped.Count, skipped.Count),
-        });
-
-        var lines = skipped.Take(12).Select(s => LocalizationService.Text(Strings.Collection_LeftOutItemFormat, s.Name, s.Reason)).ToList();
-        if (skipped.Count > 12) lines.Add(Strings.Collection_AndMore(skipped.Count - 12, skipped.Count - 12));
-
-        body.Children.Add(new System.Windows.Controls.TextBlock
-        {
-            Foreground = (System.Windows.Media.Brush)System.Windows.Application.Current.FindResource("SteamTextDim"),
-            TextWrapping = System.Windows.TextWrapping.Wrap,
-            Text = string.Join("\n", lines),
-        });
-
-        return body;
     }
 
     //
@@ -1083,10 +550,9 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
             : await page.RemoveModsAsync(installed)) ?? Message;
     }
 
-    // Steam's Save to Collection: a copy of this collection, under a new name - for a public one,
-    // one of the user's own collections holding its items at their versions for this SPT version.
+    // Steam's Save to Collection: a copy of this collection, under a new name.
     [RelayCommand]
-    private async Task SaveToCollectionAsync()
+    private void SaveToCollection()
     {
         var name = new System.Windows.Controls.TextBox
         {
@@ -1108,21 +574,9 @@ public sealed partial class WorkshopCollectionViewModel : LocalizedViewModel, IM
 
         if (answer != 0 || string.IsNullOrWhiteSpace(name.Text)) return;
 
-        ModList copy;
-        if (IsPublic)
-        {
-            if (Details is null || await ResolveAsync() is not { } resolution) return;
-            copy = PublicCollections.SaveCopy(Details, resolution, name.Text.Trim());
-        }
-        else if (List is { } list)
-        {
-            copy = AppServices.ModLists.Fork(list.Id, name.Text.Trim(), DateTimeOffset.UtcNow);
-        }
-        else
-        {
-            return;
-        }
+        if (List is not { } list) return;
 
+        var copy = AppServices.ModLists.Fork(list.Id, name.Text.Trim(), DateTimeOffset.UtcNow);
         Message = LocalizationService.Text(Strings.Collection_SavedFormat, copy.Name);
     }
 

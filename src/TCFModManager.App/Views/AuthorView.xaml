@@ -8,17 +8,15 @@
     one). Over the items a bar rgba(0,0,0,.2) 28px high, 2 10 2 6 inside: "Showing 1-9 of 77 entries"
     12px #61686D on the left, the page buttons 39x24 rgba(255,255,255,.125) radius 3 on the right.
     Items 201px apart: a 200x200 picture with a 2px 2px 10px black shadow, the stars, the title 14px
-    bold white cut with an ellipsis, the game 12px #8F98A0. Collections as rows 648x120 on
-    rgb(39,59,82), 10 inside, a 3px rgba(20,20,20,.75) shadow: a 100px picture, the title 17px light
-    white, "Collection by X" 14px #8F98A0, the description 14px #8F98A0 10px under. The right column
-    295px on rgba(0,0,0,.2), 16 10 inside: the follower count 42px light #67C1F5 with "Followers"
-    18px light #8F98A0 beside it (20px over, 8px down), a 13px line on what following does, then
+    bold white cut with an ellipsis, the game 12px #8F98A0. The right column 295px on
+    rgba(0,0,0,.2), 16 10 inside: a 13px line on what following does, then
     Follow. "Per page: 9 18 30" under the items. An Addons tab, when they have addons, is this app's:
     Steam has no addons.
 
     What sp-mod.com has no equivalent for is left out: Steam's stars stand for a rating, and here -
     as on every Browse card - the place shows what sp-mod.com counts (endorsements, favourites,
-    downloads). Their cover picture, from sp-mod.com, stands behind the header.
+    downloads). Their collections and followers are only on
+    sp-mod.com, which View on sp-mod.com opens.
 -->
 <UserControl
     x:Class="TCFModManager.App.Views.AuthorView"
@@ -187,31 +185,18 @@
                                     <Run FontSize="18" FontFamily="{StaticResource SteamFontLight}" Foreground="#8F98A0" Text="»" />
                                     <Run FontSize="18" FontFamily="{StaticResource SteamFontLight}" Foreground="#8F98A0" Text="{loc:Str Hub_Title}" />
                                 </TextBlock>
-                                <!-- sp-mod.com's Staff badge. -->
-                                <Border
-                                    Margin="0,6,0,0"
-                                    Padding="6,2"
-                                    HorizontalAlignment="Left"
-                                    Background="{look:Brush #5C1A9FFF}"
-                                    CornerRadius="2"
-                                    Visibility="{Binding IsStaff, Converter={StaticResource TrueToVisible}}">
-                                    <TextBlock FontSize="11" Foreground="White" Text="{loc:Str Author_Staff}" />
-                                </Border>
                             </StackPanel>
                         </DockPanel>
                     </Border>
                 </Grid>
 
-                <!-- Workshop Items | Collections. -->
+                <!-- Workshop Items | Addons. -->
                 <StackPanel Margin="0,20,0,12" Orientation="Horizontal">
                     <ToggleButton Style="{StaticResource SteamSectionTab}" Command="{Binding ShowItemsCommand}" IsChecked="{Binding IsItemsTab, Mode=OneWay}">
                         <TextBlock Text="{loc:Str Author_WorkshopItems}" />
                     </ToggleButton>
                     <ToggleButton Style="{StaticResource SteamSectionTab}" Command="{Binding ShowAddonsCommand}" IsChecked="{Binding IsAddonsTab, Mode=OneWay}" Visibility="{Binding HasAddons, Converter={StaticResource TrueToVisible}}">
                         <TextBlock Text="{loc:Str Author_TabAddons}" />
-                    </ToggleButton>
-                    <ToggleButton Style="{StaticResource SteamSectionTab}" Command="{Binding ShowCollectionsCommand}" IsChecked="{Binding IsCollectionsTab, Mode=OneWay}" Visibility="{Binding HasId, Converter={StaticResource TrueToVisible}}">
-                        <TextBlock Text="{loc:Str Author_TabCollections}" />
                     </ToggleButton>
                 </StackPanel>
 
@@ -506,103 +491,10 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- ============================================================ Collections -->
-                    <StackPanel Grid.Column="0" Visibility="{Binding IsCollectionsTab, Converter={StaticResource TrueToVisible}}">
-                        <TextBlock
-                            Margin="0,10,0,0"
-                            FontSize="14"
-                            Foreground="{StaticResource SteamTextDim}"
-                            Text="{loc:Str Author_Reading}"
-                            Visibility="{Binding IsLoadingProfile, Converter={StaticResource TrueToVisible}}" />
-                        <TextBlock
-                            Margin="0,10,0,0"
-                            FontSize="14"
-                            Foreground="{StaticResource SteamText}"
-                            Text="{loc:Str Author_NoCollections}"
-                            Visibility="{Binding ShowsNoCollections, Converter={StaticResource TrueToVisible}}" />
-
-                        <ItemsControl Focusable="False" ItemsSource="{Binding Collections}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border
-                                        x:Name="Row"
-                                        Height="120"
-                                        Margin="0,0,0,10"
-                                        Padding="10"
-                                        Background="{look:Brush #273B52}"
-                                        Cursor="Hand"
-                                        behaviors:CollectionHover.Enabled="True"
-                                        MouseLeftButtonUp="Collection_Click">
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="3" Direction="0" Opacity="0.75" ShadowDepth="0" Color="#141414" />
-                                        </Border.Effect>
-                                        <DockPanel>
-                                            <Border Width="100" Height="100" Margin="0,0,12,0" DockPanel.Dock="Left" Background="{look:Brush #070707}">
-                                                <Grid>
-                                                    <ui:SymbolIcon FontSize="32" Foreground="#3D4450" Symbol="TextBulletListLtr24" />
-                                                    <Image Stretch="UniformToFill" behaviors:ThumbnailLoader.DecodeWidth="100" behaviors:ThumbnailLoader.Source="{Binding Cover}" />
-                                                </Grid>
-                                            </Border>
-                                            <StackPanel>
-                                                <TextBlock
-                                                    x:Name="Title"
-                                                    FontFamily="{StaticResource SteamFontLight}"
-                                                    FontWeight="Light"
-                                                    FontSize="17"
-                                                    Foreground="White"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    Text="{Binding Title}" />
-                                                <TextBlock
-                                                    FontSize="14"
-                                                    Foreground="#8F98A0"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    Text="{Binding Summary.Author, StringFormat={loc:Str Author_CollectionByFormat}}"
-                                                    Visibility="{Binding Summary.Author, Converter={StaticResource NullToCollapsed}}" />
-                                                <TextBlock
-                                                    Padding="0,10,0,0"
-                                                    MaxHeight="50"
-                                                    FontSize="14"
-                                                    Foreground="#8F98A0"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    TextWrapping="Wrap"
-                                                    Text="{Binding Teaser}"
-                                                    Visibility="{Binding Teaser, Converter={StaticResource NullToCollapsed}}" />
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Border>
-                                    <DataTemplate.Triggers>
-                                        <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Title" Property="Foreground" Value="{look:Brush #66C0F4}" />
-                                        </Trigger>
-                                    </DataTemplate.Triggers>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-
                     <!-- ============================================================ right column -->
                     <Border Grid.Column="2" VerticalAlignment="Top" Padding="10,16,10,16" Background="#33000000">
                         <StackPanel>
-                            <!-- Steam's followStatsBlock: 6px in, the count 42px light #67C1F5 and beside it,
-                                 20px over and 8px down, "Followers" 18px light #8F98A0. -->
-                            <StackPanel Margin="6,0,0,0" Orientation="Horizontal" Visibility="{Binding HasFollowers, Converter={StaticResource TrueToVisible}}">
-                                <TextBlock
-                                    FontFamily="{StaticResource SteamFontLight}"
-                                    FontWeight="Light"
-                                    FontSize="42"
-                                    Foreground="{look:Brush #67C1F5}"
-                                    Text="{Binding Followers, StringFormat=N0}" />
-                                <TextBlock
-                                    Margin="20,8,0,0"
-                                    VerticalAlignment="Top"
-                                    FontFamily="{StaticResource SteamFontLight}"
-                                    FontWeight="Light"
-                                    FontSize="18"
-                                    Foreground="#8F98A0"
-                                    Text="{loc:Str Author_Followers}" />
-                            </StackPanel>
-
-                            <!-- Under it on Steam, 13px: what following does. Here it is what following
+                            <!-- Under the follower count on Steam, 13px: what following does. Here it is what following
                                  does in this app - Steam's sentence names Guides and Collections. -->
                             <TextBlock
                                 Margin="6,10,0,0"
@@ -620,16 +512,9 @@
                                 Command="{Binding ToggleFollowCommand}"
                                 Visibility="{Binding HasId, Converter={StaticResource TrueToVisible}}" />
 
-                            <TextBlock
-                                Margin="0,14,0,0"
-                                FontSize="13"
-                                Foreground="#8F98A0"
-                                Text="{Binding MemberSinceText}"
-                                Visibility="{Binding MemberSinceText, Converter={StaticResource NullToCollapsed}}" />
-
-                            <!-- Their page could not be read: why, and Try again. -->
-                            <StackPanel Margin="0,14,0,0" Visibility="{Binding HasProfileFailed, Converter={StaticResource TrueToVisible}}">
-                                <TextBlock FontSize="13" Foreground="{StaticResource SteamText}" TextWrapping="Wrap" Text="{Binding ProfileFailed}" />
+                            <!-- The catalog could not be read: why, and Try again. -->
+                            <StackPanel Margin="0,14,0,0" Visibility="{Binding HasLoadFailed, Converter={StaticResource TrueToVisible}}">
+                                <TextBlock FontSize="13" Foreground="{StaticResource SteamText}" TextWrapping="Wrap" Text="{Binding LoadFailed}" />
                                 <Button Margin="0,8,0,0" HorizontalAlignment="Left" Style="{StaticResource SteamButton}" Command="{Binding RetryCommand}">
                                     <TextBlock Text="{loc:Str Collection_TryAgain}" />
                                 </Button>

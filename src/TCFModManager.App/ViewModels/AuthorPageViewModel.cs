@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Net.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TCFModManager.App.Localization;
@@ -77,23 +76,20 @@ public enum AuthorTab
 {
     Items,
     Addons,
-    Collections,
 }
 
 //
 // An author's Workshop page (steamcommunity.com/id/.../myworkshopfiles): who they are, their items,
-// their collections, and Follow.
+// their addons, and Follow.
 //
-// Their items are the catalog's - every mod they own or are credited on, newest first, as Steam's
-// page lists them. Who they are (picture, followers, member since) and their public collections come
-// from their page on sp-mod.com, which needs their id: a name the catalog does not know (the author
-// of a collection with no mods of their own and no link) shows their items only.
+// All of it is the catalog's - every mod they own or are credited on, newest first, as Steam's page
+// lists them. Fork (1.5.1): followers, member since and their collections were read from their page
+// on sp-mod.com, and the API has none of them; View on sp-mod.com shows them.
 //
 public sealed partial class AuthorPageViewModel : LocalizedViewModel
 {
     private readonly AuthorRequest _request;
     private List<AuthorItem> _all = [];
-    private readonly CancellationTokenSource _closing = new();
 
     public AuthorPageViewModel(AuthorRequest request)
     {
@@ -117,7 +113,7 @@ public sealed partial class AuthorPageViewModel : LocalizedViewModel
         Id ??= known?.Id;
         if (_request.Id is not null && known?.Name is { Length: > 0 } catalogName) Name = catalogName;
         Avatar ??= known?.Avatar;
-        Cover ??= known?.Cover;
+        Cover ??= SitePictures.Loadable(known?.Cover);
         IsFollowing = AppServices.Followed.IsFollowing(Id);
 
         _all = AppServices.Browse.Catalog
@@ -178,99 +174,32 @@ public sealed partial class AuthorPageViewModel : LocalizedViewModel
     [ObservableProperty]
     private string? _avatar;
 
-    // The picture across the top of their sp-mod.com page, behind the header here.
+    // The picture behind the header, where the catalog has one the app may load.
     [ObservableProperty]
     private string? _cover;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFollowers))]
-    private int? _followers;
-
-    public bool HasFollowers => Followers is not null;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(MemberSinceText))]
-    private DateTimeOffset? _memberSince;
-
-    public string? MemberSinceText => MemberSince is { } since
-        ? LocalizationService.Text(Strings.Author_MemberSinceFormat, since.ToLocalTime())
-        : null;
-
-    [ObservableProperty]
-    private bool _isStaff;
-
     public string? SiteUrl => Id is { } id ? SpModListAddress.ForUser(id) : null;
 
-    // ------------------------------------------------------------------ reading their page
+    // ------------------------------------------------------------------ reading the catalog
 
     [ObservableProperty]
-    private bool _isLoadingProfile;
+    [NotifyPropertyChangedFor(nameof(HasLoadFailed))]
+    private string? _loadFailed;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasProfileFailed))]
-    private string? _profileFailed;
+    public bool HasLoadFailed => LoadFailed is not null;
 
-    public bool HasProfileFailed => ProfileFailed is not null;
-
-    /// <summary>Reads their items from the catalog, then who they are and their collections from
-    /// sp-mod.com - that part only with an id.</summary>
+    /// <summary>Reads who they are, their items and their addons from the catalog.</summary>
     public async Task LoadAsync()
     {
-        IsLoadingProfile = true;
-        ProfileFailed = null;
+        LoadFailed = null;
         try
         {
             if (!CatalogRead) await ReadCatalogAsync();
-            if (_closing.IsCancellationRequested || Id is not { } id) return;
-
-            var page = await AppServices.Authors.GetPageAsync(id);
-            if (_closing.IsCancellationRequested) return;
-
-            if (page is null)
-            {
-                // Asked again on Try again: a refusal can be passing.
-                AppServices.Authors.Forget(id);
-                ProfileFailed = Strings.Author_PageNotFound;
-                return;
-            }
-
-            var profile = page.Profile;
-            if (!string.IsNullOrWhiteSpace(profile.Name)) Name = profile.Name;
-            Avatar = profile.Avatar ?? Avatar;
-            Cover = profile.Cover ?? Cover;
-            Followers = profile.Followers;
-            IsStaff = profile.IsStaff;
-            MemberSince = profile.MemberSince;
-
-            Collections.Clear();
-            foreach (var list in page.Lists)
-            {
-                Collections.Add(new CollectionCardViewModel(list, PublicCollections.Stored(list.Id) is not null));
-            }
-
-            CollectionsLoaded = true;
-            OnPropertyChanged(nameof(ShowsNoCollections));
-
-            // Someone with collections and nothing in the catalog - most collection authors - opens
-            // on what they have.
-            if (HasNoItems && !HasAddons && Collections.Count > 0 && Tab == AuthorTab.Items) Tab = AuthorTab.Collections;
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or SpModListsException)
-        {
-            AppLog.Warn("Workshop", $"member {Id}'s page could not be read: {ex.Message}");
-            if (Id is { } failed) AppServices.Authors.Forget(failed);
-            ProfileFailed = LocalizationService.Text(Strings.Author_PageFailedFormat, ex.Message);
         }
         catch (Exception ex)
         {
-            // Anything else (a page read wrong) still ends in a message and Try again.
-            AppLog.Warn("Workshop", $"member {Id}'s page could not be shown: {ex}");
-            if (Id is { } failed) AppServices.Authors.Forget(failed);
-            ProfileFailed = LocalizationService.Text(Strings.Author_PageFailedFormat, ex.Message);
-        }
-        finally
-        {
-            IsLoadingProfile = false;
+            AppLog.Warn("Workshop", $"author {Id}'s items could not be shown: {ex}");
+            LoadFailed = LocalizationService.Text(Strings.Browse_UnexpectedLoadFormat, ex.Message);
         }
     }
 
@@ -281,14 +210,10 @@ public sealed partial class AuthorPageViewModel : LocalizedViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsItemsTab))]
-    [NotifyPropertyChangedFor(nameof(IsCollectionsTab))]
     [NotifyPropertyChangedFor(nameof(IsAddonsTab))]
-    [NotifyPropertyChangedFor(nameof(ShowsNoCollections))]
     private AuthorTab _tab;
 
     public bool IsItemsTab => Tab == AuthorTab.Items;
-
-    public bool IsCollectionsTab => Tab == AuthorTab.Collections;
 
     public bool IsAddonsTab => Tab == AuthorTab.Addons;
 
@@ -319,9 +244,6 @@ public sealed partial class AuthorPageViewModel : LocalizedViewModel
 
     [RelayCommand]
     private void ShowItems() => Tab = AuthorTab.Items;
-
-    [RelayCommand]
-    private void ShowCollections() => Tab = AuthorTab.Collections;
 
     // ------------------------------------------------------------------ Workshop Items
 
@@ -458,22 +380,6 @@ public sealed partial class AuthorPageViewModel : LocalizedViewModel
         foreach (var item in _all) item.Refresh();
     }
 
-    // ------------------------------------------------------------------ Collections
-
-    public ObservableCollection<CollectionCardViewModel> Collections { get; } = [];
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsNoCollections))]
-    private bool _collectionsLoaded;
-
-    public bool ShowsNoCollections => IsCollectionsTab && CollectionsLoaded && Collections.Count == 0;
-
-    [RelayCommand]
-    private static void OpenCollection(CollectionCardViewModel? card)
-    {
-        if (card is not null) AppServices.CollectionOverlay.ShowPublic(card.Summary.Id, card.Summary.Slug);
-    }
-
     // ------------------------------------------------------------------ Follow and the rest
 
     [ObservableProperty]
@@ -513,9 +419,5 @@ public sealed partial class AuthorPageViewModel : LocalizedViewModel
     private string? _message;
 
     /// <summary>Stops listening once the page is closed or replaced.</summary>
-    public void Detach()
-    {
-        AppServices.Browse.InstalledIndexChanged -= OnInstalledIndexChanged;
-        _closing.Cancel();
-    }
+    public void Detach() => AppServices.Browse.InstalledIndexChanged -= OnInstalledIndexChanged;
 }

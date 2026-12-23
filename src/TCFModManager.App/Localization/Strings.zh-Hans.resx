@@ -3803,7 +3803,7 @@
     <value>Single Player Tarkov 模组</value>
   </data>
   <data name="Workshop_BannerBody" xml:space="preserve">
-    <value>发现模组、附加组件和合集，一键添加到你的 SPT 安装中。</value>
+    <value>发现模组和附加组件，一键添加到你的 SPT 安装中。</value>
   </data>
   <data name="Workshop_LearnMore" xml:space="preserve">
     <value>了解更多</value>
@@ -4119,9 +4119,6 @@
   </data>
   <data name="Item_ProfileNoticeMore" xml:space="preserve">
     <value>更多信息。</value>
-  </data>
-  <data name="Item_CommentsNone" xml:space="preserve">
-    <value>此物品在 sp-mod.com 上没有评论区。</value>
   </data>
   <data name="Subscribe_RequiredTitle" xml:space="preserve">
     <value>其他所需物品</value>
@@ -4728,47 +4725,11 @@
   <data name="Workshop_BrowseCollectionsHeader" xml:space="preserve">
     <value>合集</value>
   </data>
-  <data name="Collections_Title" xml:space="preserve">
-    <value>浏览合集</value>
-  </data>
-  <data name="Collections_BrowsingTitle" xml:space="preserve">
-    <value>正在浏览：合集</value>
-  </data>
-  <data name="Collections_Breadcrumb" xml:space="preserve">
-    <value>合集</value>
-  </data>
   <data name="Collections_ByFormat" xml:space="preserve">
     <value>作者：{0}</value>
   </data>
   <data name="Collections_Contains_other" xml:space="preserve">
     <value>包含 {0:N0} 个物品</value>
-  </data>
-  <data name="Collections_AllSptVersions" xml:space="preserve">
-    <value>所有 SPT 版本</value>
-  </data>
-  <data name="Collections_SortMostRecent" xml:space="preserve">
-    <value>最新</value>
-  </data>
-  <data name="Collections_SearchPlaceholder" xml:space="preserve">
-    <value>搜索合集或其创建者，或粘贴链接</value>
-  </data>
-  <data name="Collections_RefreshToolTip" xml:space="preserve">
-    <value>从 sp-mod.com 重新读取合集</value>
-  </data>
-  <data name="Collections_SptFilterToolTip" xml:space="preserve">
-    <value>仅显示为此 SPT 版本制作的合集</value>
-  </data>
-  <data name="Collections_SidebarNote" xml:space="preserve">
-    <value>合集是 sp-mod.com 上的公开模组列表。订阅合集会为你的 SPT 版本安装每个物品的对应版本；没有对应版本的物品会被排除，并会先列出。</value>
-  </data>
-  <data name="Collections_Loading" xml:space="preserve">
-    <value>正在从 sp-mod.com 加载合集……</value>
-  </data>
-  <data name="Collections_NoMatches" xml:space="preserve">
-    <value>没有符合筛选条件的合集。</value>
-  </data>
-  <data name="Collections_LoadFailedFormat" xml:space="preserve">
-    <value>无法从 sp-mod.com 读取合集：{0}</value>
   </data>
   <data name="Collection_ViewOnSite" xml:space="preserve">
     <value>在 sp-mod.com 上查看</value>
@@ -4776,110 +4737,11 @@
   <data name="Collection_ViewOnSiteToolTip" xml:space="preserve">
     <value>在 sp-mod.com 上打开此合集的页面</value>
   </data>
-  <data name="Collection_Loading" xml:space="preserve">
-    <value>正在从 sp-mod.com 加载合集……</value>
-  </data>
   <data name="Collection_TryAgain" xml:space="preserve">
     <value>重试</value>
   </data>
-  <data name="Collection_PublicGone" xml:space="preserve">
-    <value>此合集已不在 sp-mod.com 上，或未公开。</value>
-  </data>
-  <data name="Collection_PublicLoadFailedFormat" xml:space="preserve">
-    <value>无法从 sp-mod.com 读取合集：{0}</value>
-  </data>
   <data name="Collection_ListAuthorToolTip" xml:space="preserve">
     <value>打开其创意工坊页面</value>
-  </data>
-  <data name="Collection_ForSptFormat" xml:space="preserve">
-    <value>适用于 SPT {0}</value>
-  </data>
-  <data name="Collection_NotInCatalogNote" xml:space="preserve">
-    <value>本应用的 sp-mod.com 目录副本中尚无此物品。点击可在 sp-mod.com 上打开，或在“浏览”的搜索选项中刷新目录。</value>
-  </data>
-  <data name="Collection_AddonForFormat" xml:space="preserve">
-    <value>{0} 的附加组件。“全部订阅”会将其与对应模组一起安装。</value>
-  </data>
-  <data name="Collection_NoVersionForSptFormat" xml:space="preserve">
-    <value>没有适用于 SPT {0} 的版本</value>
-  </data>
-  <data name="Collection_UpdateToFormat" xml:space="preserve">
-    <value>已安装 {0}，适用于 SPT {2} 的版本为 {1}</value>
-  </data>
-  <data name="Collection_InstalledVersionFormat" xml:space="preserve">
-    <value>已安装 {0}</value>
-  </data>
-  <data name="Collection_VersionForSptFormat" xml:space="preserve">
-    <value>{0}，适用于 SPT {1}</value>
-  </data>
-  <data name="Collection_SummarySubscribedFormat" xml:space="preserve">
-    <value>已订阅 {0:N0}/{1:N0} 个模组</value>
-  </data>
-  <data name="Collection_SummaryChecking" xml:space="preserve">
-    <value>正在为你的 SPT 版本查找每个物品的版本……</value>
-  </data>
-  <data name="Collection_SummaryUpdates_other" xml:space="preserve">
-    <value>{0:N0} 个可更新</value>
-  </data>
-  <data name="Collection_SummaryNoVersion_other" xml:space="preserve">
-    <value>{0:N0} 个没有适用于 SPT {1} 的版本</value>
-  </data>
-  <data name="Collection_SummaryGone_other" xml:space="preserve">
-    <value>{0:N0} 个已不在 sp-mod.com 上</value>
-  </data>
-  <data name="Collection_WhichVersionsTitle" xml:space="preserve">
-    <value>使用哪些版本？</value>
-  </data>
-  <data name="Collection_WhichVersionsBodyFormat" xml:space="preserve">
-    <value>此合集为 SPT {0} 制作，而当前安装运行的是 SPT {1}。要订阅每个物品适用于 SPT {1} 的版本（没有对应版本的物品将被排除），还是按合集作者的设置，订阅其适用于 SPT {0} 的版本？</value>
-  </data>
-  <data name="Collection_VersionsForYoursFormat" xml:space="preserve">
-    <value>适用于我的 SPT（{0}）</value>
-  </data>
-  <data name="Collection_VersionsForListFormat" xml:space="preserve">
-    <value>适用于合集的 SPT（{0}）</value>
-  </data>
-  <data name="Collection_FindingVersionsFormat" xml:space="preserve">
-    <value>正在查找每个物品适用于 SPT {0} 的版本……</value>
-  </data>
-  <data name="Collection_LeftOut_other" xml:space="preserve">
-    <value>{0:N0} 个物品被排除：</value>
-  </data>
-  <data name="Collection_LeftOutItemFormat" xml:space="preserve">
-    <value>{0} - {1}</value>
-  </data>
-  <data name="Collection_AndMore_other" xml:space="preserve">
-    <value>另有 {0:N0} 个</value>
-  </data>
-  <data name="Collection_SkipNoVersionFormat" xml:space="preserve">
-    <value>没有适用于 SPT {0} 的版本</value>
-  </data>
-  <data name="Collection_SkipNotChecked" xml:space="preserve">
-    <value>无法向 sp-mod.com 查询版本</value>
-  </data>
-  <data name="Collection_ShowMore" xml:space="preserve">
-    <value>显示更多</value>
-  </data>
-  <data name="Collection_ShowLess" xml:space="preserve">
-    <value>收起</value>
-  </data>
-  <data name="Collection_NothingToSubscribeFormat" xml:space="preserve">
-    <value>此合集中没有可为 SPT {0} 订阅的物品，原因见下方。</value>
-  </data>
-  <data name="Collections_SortOldest" xml:space="preserve">
-    <value>最早</value>
-  </data>
-  <data name="Collections_SortMostItems" xml:space="preserve">
-    <value>物品最多</value>
-  </data>
-  <data name="Collections_SortFewestItems" xml:space="preserve">
-    <value>物品最少</value>
-  </data>
-  <data name="Collections_ReadingFormat" xml:space="preserve">
-    <value>正在从 sp-mod.com 读取合集……{0:N0}/{1:N0}</value>
-  </data>
-  <data name="Collections_MoreItemsFormat" xml:space="preserve">
-    <value>+{0:N0}</value>
   </data>
   <data name="Options_TabsBackgroundHeader" xml:space="preserve">
     <value>标签页和背景</value>
@@ -4941,35 +4803,11 @@
   <data name="Author_WorkshopItems" xml:space="preserve">
     <value>创意工坊物品</value>
   </data>
-  <data name="Author_TabCollections" xml:space="preserve">
-    <value>合集</value>
-  </data>
-  <data name="Author_Followers" xml:space="preserve">
-    <value>关注者</value>
-  </data>
-  <data name="Author_MemberSinceFormat" xml:space="preserve">
-    <value>注册于 {0:yyyy'年'M'月'd'日'}</value>
-  </data>
-  <data name="Author_Staff" xml:space="preserve">
-    <value>工作人员</value>
-  </data>
   <data name="Author_ShowingFormat" xml:space="preserve">
     <value>显示第 {0}-{1} 项，共 {2} 项</value>
   </data>
   <data name="Author_NoItemsFormat" xml:space="preserve">
     <value>目录中没有 {0} 的物品。</value>
-  </data>
-  <data name="Author_NoCollections" xml:space="preserve">
-    <value>没有公开的合集。</value>
-  </data>
-  <data name="Author_Reading" xml:space="preserve">
-    <value>正在读取其在 sp-mod.com 上的页面……</value>
-  </data>
-  <data name="Author_PageNotFound" xml:space="preserve">
-    <value>找不到其在 sp-mod.com 上的页面。</value>
-  </data>
-  <data name="Author_PageFailedFormat" xml:space="preserve">
-    <value>无法读取其在 sp-mod.com 上的页面：{0}</value>
   </data>
   <data name="Author_NoPage" xml:space="preserve">
     <value>此处不知道其 sp-mod.com 页面，因此只显示其物品。</value>
@@ -5008,7 +4846,7 @@
     <value>已收藏</value>
   </data>
   <data name="Collection_FavoriteToolTip" xml:space="preserve">
-    <value>将此合集保存在“你的物品 &gt; 收藏”中，作者更改合集时会提示你</value>
+    <value>将此合集保留在这里，或将其移除</value>
   </data>
   <data name="Favorites_Title" xml:space="preserve">
     <value>收藏</value>
@@ -5019,17 +4857,8 @@
   <data name="Favorites_Browse" xml:space="preserve">
     <value>浏览合集</value>
   </data>
-  <data name="Favorites_Checking" xml:space="preserve">
-    <value>正在 sp-mod.com 上检查每个合集是否有更改……</value>
-  </data>
   <data name="Favorites_Empty" xml:space="preserve">
-    <value>还没有收藏。可在合集页面或其快速查看中收藏合集，以便保存在这里。</value>
-  </data>
-  <data name="Favorites_Changed" xml:space="preserve">
-    <value>自你上次打开后已更改</value>
-  </data>
-  <data name="Favorites_CouldNotCheck" xml:space="preserve">
-    <value>暂时无法检查</value>
+    <value>没有收藏。在 SSPTMM 1.5.0 或更早版本中收藏的合集会列在这里。</value>
   </data>
   <data name="App_DataProblemTitle" xml:space="preserve">
     <value>数据文件需要处理</value>
@@ -7216,7 +7045,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>关于</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>一款外观和用法都与 Steam 创意工坊相同的 SPT 模组管理器：在 sp-mod.com 上查找模组和合集、订阅，并让你的安装保持最新。</value>
+    <value>一款外观和用法都与 Steam 创意工坊相同的 SPT 模组管理器：在 sp-mod.com 上查找模组、订阅，并让你的安装保持最新。</value>
   </data>
   <data name="About_VersionFormat" xml:space="preserve">
     <value>版本 {0}</value>
@@ -7326,8 +7155,11 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Options_CardPicturesHeader" xml:space="preserve">
     <value>在每个已订阅模组后方显示图片</value>
   </data>
+  <data name="Item_PictureOnSite" xml:space="preserve">
+    <value>图片位于 sp-mod.com</value>
+  </data>
   <data name="Options_CardPicturesSummary" xml:space="preserve">
-    <value>在每个模组卡片后方显示该模组自己的模糊图片——就像 Steam 绘制列表行那样。</value>
+    <value>在每个模组卡片后方显示该模组图块的模糊颜色——就像 Steam 绘制列表行那样。</value>
   </data>
   <data name="Options_CardPicturesDescription" xml:space="preserve">
     <value>适用于“已订阅的物品”中的卡片和列表视图。关闭后卡片将是纯色的——如果页面滚动卡顿，可以试试关闭。下次打开该页面时生效。</value>
@@ -7432,7 +7264,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>还没有合集</value>
   </data>
   <data name="Collections_EmptyBody" xml:space="preserve">
-    <value>合集是一组指定了确切版本的模组——可以是你的、好友的，或来自 sp-mod.com 的。你可以用已安装的模组创建一个，或添加好友分享的合集。</value>
+    <value>合集是一组指定了确切版本的模组——可以是你的，也可以是好友的。你可以用已安装的模组创建一个，或添加好友分享的合集。</value>
   </data>
   <data name="Collections_ChipUpdate" xml:space="preserve">
     <value>有更新</value>

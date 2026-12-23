@@ -62,7 +62,7 @@
                             </StackPanel>
                             <StackPanel MinWidth="130">
                                 <TextBlock Style="{StaticResource SteamYourItemsHeader}" Text="{loc:Str Workshop_BrowseCollectionsHeader}" />
-                                <Button Margin="0" Style="{StaticResource SteamYourItemsEntry}" Content="{loc:Str Collections_SortMostRecent}" Click="BrowseCollections_Click" />
+                                <Button Margin="0" Style="{StaticResource SteamYourItemsEntry}" Content="{loc:Str Collection_ViewOnSite}" Click="BrowseCollections_Click" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -88,6 +88,7 @@
                 Placement="Bottom"
                 PlacementTarget="{Binding ElementName=YourItemsTab}"
                 StaysOpen="True"
+                Opened="YourItemsPopup_Opened"
                 Closed="Popup_Closed">
                 <!-- The margin leaves room for the shadow, which falls on every side, inside the
                      popup's own surface; the offset keeps the panel's edge under the tab's. The
@@ -99,7 +100,7 @@
                         <Button Style="{StaticResource SteamYourItemsEntry}" Content="{loc:Str Workshop_SubscribedItems}" Click="SubscribedItems_Click" />
                         <Button Style="{StaticResource SteamYourItemsEntry}" Content="{loc:Str Workshop_YourCollections}" Click="YourCollections_Click" />
                         <!-- HUNCH: the entry's name - Steam's menu shows its entries only when signed in. -->
-                        <Button Style="{StaticResource SteamYourItemsEntry}" Content="{loc:Str Favorites_Title}" Click="Favorites_Click" />
+                        <Button Style="{StaticResource SteamYourItemsEntry}" x:Name="FavoritesEntry" Content="{loc:Str Favorites_Title}" Click="Favorites_Click" />
                         <Button Margin="0" Style="{StaticResource SteamYourItemsEntry}" Content="{loc:Str FollowedAuthors_Title}" Click="FollowedAuthors_Click" />
                     </StackPanel>
                 </Border>

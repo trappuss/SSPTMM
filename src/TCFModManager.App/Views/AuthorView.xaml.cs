@@ -8,8 +8,8 @@ namespace TCFModManager.App.Views;
 
 //
 // An author's Workshop page. MainWindow shows it over the page area when an author is opened (a
-// name under CREATED BY, the last breadcrumb of an item page, a collection's author); an item or a
-// collection opened from it goes over it, and closing that brings this back.
+// name under CREATED BY, the last breadcrumb of an item page, a collection's author); an item opened
+// from it goes over it, and closing that brings this back.
 //
 public partial class AuthorView : UserControl
 {
@@ -133,13 +133,5 @@ public partial class AuthorView : UserControl
 
         e.Handled = true;
         _viewModel?.OpenAddonCommand.Execute(addon);
-    }
-
-    private void Collection_Click(object sender, MouseButtonEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is not CollectionCardViewModel card) return;
-
-        e.Handled = true;
-        _viewModel?.OpenCollectionCommand.Execute(card);
     }
 }

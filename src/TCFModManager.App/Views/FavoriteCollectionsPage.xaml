@@ -3,11 +3,7 @@
     Items. Steam lists your favorites on your profile's Workshop page, as rows like an author's
     collections; they are drawn the same way here: rows 120px high on rgb(39,59,82), 10 inside, a 3px
     rgba(20,20,20,.75) shadow, a 100px picture, the title 17px light white, "Collection by X" 14px
-    #8F98A0 and the description 14px #8F98A0 under it - with Steam's hover popup.
-
-    Steam does not say when a favorite has changed; this page does, because a mod list that changes
-    under you is something to know about: each one's page is read as the page opens, and one updated
-    (or with another number of items) since it was last opened here is marked.
+    #8F98A0 and the description 14px #8F98A0 under it.
 -->
 <Page
     x:Class="TCFModManager.App.Views.FavoriteCollectionsPage"
@@ -20,8 +16,7 @@
     xmlns:loc="clr-namespace:TCFModManager.App.Localization"
     Title="{loc:Str Favorites_Title}"
     FontFamily="{StaticResource SteamFont}"
-    Loaded="Page_Loaded"
-    Unloaded="Page_Unloaded">
+    Loaded="Page_Loaded">
     <Page.Resources>
         <converters:NullToVisibilityConverter x:Key="NullToCollapsed" />
         <converters:UpdateAvailableToVisibilityConverter x:Key="TrueToVisible" />
@@ -45,13 +40,6 @@
             </DockPanel>
 
             <TextBlock
-                Margin="0,8,0,0"
-                FontSize="12"
-                Foreground="{StaticResource SteamTextDim}"
-                Text="{loc:Str Favorites_Checking}"
-                Visibility="{Binding IsChecking, Converter={StaticResource TrueToVisible}}" />
-
-            <TextBlock
                 Margin="0,16,0,0"
                 FontSize="14"
                 Foreground="{StaticResource SteamText}"
@@ -69,9 +57,6 @@
                             Padding="10"
                             Background="{look:Brush #273B52}"
                             Cursor="Hand"
-                            DataContext="{Binding Card}"
-                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
-                            behaviors:CollectionHover.Enabled="True"
                             MouseLeftButtonUp="Row_Click">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="3" Direction="0" Opacity="0.75" ShadowDepth="0" Color="#141414" />
@@ -84,11 +69,10 @@
                                     </Grid>
                                 </Border>
 
-                                <!-- Changed since last opened, and Favorite. -->
+                                <!-- Favorite. -->
                                 <StackPanel
                                     Margin="12,0,0,0"
                                     VerticalAlignment="Center"
-                                    DataContext="{Binding Tag, RelativeSource={RelativeSource AncestorType=Border}}"
                                     DockPanel.Dock="Right">
                                     <Button
                                         HorizontalAlignment="Right"
@@ -106,17 +90,6 @@
                                             </StackPanel>
                                         </Grid>
                                     </Button>
-                                    <StackPanel Margin="0,8,0,0" HorizontalAlignment="Right" Orientation="Horizontal" Visibility="{Binding HasChanged, Converter={StaticResource TrueToVisible}}">
-                                        <Ellipse Width="7" Height="7" Margin="0,0,6,0" Fill="{look:Brush #66C0F4}" />
-                                        <TextBlock FontSize="12" Foreground="{look:Brush #66C0F4}" Text="{loc:Str Favorites_Changed}" />
-                                    </StackPanel>
-                                    <TextBlock
-                                        Margin="0,8,0,0"
-                                        HorizontalAlignment="Right"
-                                        FontSize="12"
-                                        Foreground="{StaticResource SteamTextDim}"
-                                        Text="{loc:Str Favorites_CouldNotCheck}"
-                                        Visibility="{Binding CouldNotCheck, Converter={StaticResource TrueToVisible}}" />
                                 </StackPanel>
 
                                 <StackPanel>
@@ -132,8 +105,8 @@
                                         FontSize="14"
                                         Foreground="#8F98A0"
                                         TextTrimming="CharacterEllipsis"
-                                        Text="{Binding Summary.Author, StringFormat={loc:Str Author_CollectionByFormat}}"
-                                        Visibility="{Binding Summary.Author, Converter={StaticResource NullToCollapsed}}" />
+                                        Text="{Binding Author, StringFormat={loc:Str Author_CollectionByFormat}}"
+                                        Visibility="{Binding Author, Converter={StaticResource NullToCollapsed}}" />
                                     <TextBlock
                                         Padding="0,10,0,0"
                                         MaxHeight="50"

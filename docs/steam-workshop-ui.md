@@ -1923,8 +1923,9 @@ and that every connection be documented:
   null = not asked yet). **Check at start** / **Don't check**; About has a checkbox to change it.
   **Check now** always works. The Server Map mod is checked only when it is installed or its page is
   on.
-- Pictures send `Referer: https://sp-mod.com/` only to sp-mod.com's own hosts
-  (SpModRefererHandler), not to YouTube or a description's picture host.
+- No picture is loaded from sp-mod.com's hosts (SitePictures, 1.5.1): it does not offer them to other
+  programs. ModTile draws what cards show instead. Redirects are checked too
+  (PictureHandler). No picture or sp-mod.com request sets a `Referer`.
 - Closing SSPTMM with update notifications off now removes the Windows notification registration
   (HKCU AppUserModelId and CLSID keys, the icon copy in %LocalAppData%) - UpdateToasts.UnregisterIfOff,
   on exit only, because the toolkit registers once per process and can't register again after
@@ -2999,6 +3000,24 @@ From another mod manager (trappuss: "research it and see if there's anything cou
     Not counted for 30 seconds after this app closes the game.
   - Seen on screen with stand-ins: the bar for a server that logs Critical and stops, its button
     opening Diagnose logs, no bar for a game ending with 0, the bar for one ending with 0xC0000005.
+
+## 1.5.1 - sp-mod.com's rules
+
+sp-mod.com keeps its pictures for its own website, and its terms rule out reading the website's pages
+("No scraping of our website's HTML content"). What this changes in the rounds above:
+
+- **Pictures:** none is loaded from sp-mod.com (SitePictures, PictureHandler). A mod shows a tile in
+  its own colour, a collection its mods' tiles, authors and favorited collections an icon.
+- **Public collections:** the browse page, the hover popup, the collection Quick View and their
+  readers are gone. Browse > Collections opens sp-mod.com/lists in the browser. A copy subscribed to
+  earlier opens as saved, from this install's mod lists.
+- **Favorites:** what was favorited stays listed. The change marks are gone; the entry shows only
+  when there are any.
+- **Authors:** from the API's catalog only - no followers, member since, Staff badge or collections.
+- **Comments:** the mod's page as sp-mod.com serves it. SSPTMM runs no script of its own in it and
+  changes nothing on it.
+
+ForkSitePicturesTests fails if a source file sets a `Referer` or runs a script in a web page.
 
 ## Values that could not be measured (marked HUNCH in the source)
 

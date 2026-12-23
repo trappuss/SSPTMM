@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using TCFModManager.App.Services;
 using TCFModManager.App.ViewModels;
+using TCFModManager.Core.Services;
 
 namespace TCFModManager.App.Views;
 
@@ -15,15 +16,9 @@ public partial class WorkshopCollectionView : UserControl
 {
     private WorkshopCollectionViewModel? _viewModel;
 
-    // The Comments tab's web view - see SpModComments.
-    private readonly SpModComments _comments;
-
     public WorkshopCollectionView()
     {
         InitializeComponent();
-
-        _comments = new SpModComments(Scroll, CommentsHost, CommentsOff, CommentsFallback,
-            () => _viewModel is { IsCommentsShown: true } shown ? shown.CommentsUrl : null);
 
         // The mouse's back button, anywhere on the page.
         MouseUp += (_, e) =>
@@ -37,71 +32,47 @@ public partial class WorkshopCollectionView : UserControl
     /// <summary>True while a collection is open here, shown or hidden under an item page.</summary>
     public bool IsOpen => _viewModel is not null;
 
-    /// <summary>Opens a collection: one of this install's mod lists, or - read from sp-mod.com -
-    /// a public one. A stored copy of a public list opens as the public list, so what its author
-    /// has changed since shows. False when there is nothing to open.</summary>
+    /// <summary>Opens one of this install's mod lists. False when there is nothing to open.</summary>
     public bool Show(CollectionRequest request)
     {
-        WorkshopCollectionViewModel viewModel;
+        // Fork (1.5.1): a copy of a public list opens as it was saved, like any other.
+        if (AppServices.ModLists.Find(request.ListId) is not { } list) return false;
 
-        if (request.IsPublic)
-        {
-            viewModel = new WorkshopCollectionViewModel(request.PublicId, request.PublicSlug!);
-        }
-        else if (request.ListId is { } listId && AppServices.ModLists.Find(listId) is { } list)
-        {
-            viewModel = Services.PublicCollections.TryGetSource(list, out var id, out var slug)
-                ? new WorkshopCollectionViewModel(id, slug)
-                : new WorkshopCollectionViewModel(list);
-        }
-        else
-        {
-            return false;
-        }
-
+        var viewModel = new WorkshopCollectionViewModel(list);
+        var ready = AppServices.ModCache.IsLoaded;
         Attach(viewModel);
 
         Reveal();
         Scroll.ScrollToTop();
 
-        if (viewModel.IsPublic) _ = LoadAsync(viewModel);
+        if (!ready) _ = ShowAgainWithCatalogAsync(viewModel, list.Id);
         return true;
     }
 
-    // Read from sp-mod.com. A stored copy that cannot be read (offline, the list taken down) is
-    // shown as stored instead, with why.
-    private async Task LoadAsync(WorkshopCollectionViewModel viewModel)
+    // Opened before the catalog was read - from Favorites or Collections, when the app starts there:
+    // its items are known by name only until it is, so the page is made again then.
+    private async Task ShowAgainWithCatalogAsync(WorkshopCollectionViewModel opened, Guid listId)
     {
-        if (await viewModel.LoadAsync() || !ReferenceEquals(_viewModel, viewModel)) return;
-
-        if (viewModel.List is { } stored && viewModel.LoadFailed is { } why)
+        try
         {
-            Attach(new WorkshopCollectionViewModel(stored) { Message = why });
+            await AppServices.ModCache.EnsureLoadedAsync();
+            await AppServices.Addons.EnsureLoadedAsync();
+            await AppServices.Browse.EnsureInstalledIndexAsync();
         }
+        catch (Exception ex)
+        {
+            AppLog.Warn("Collections", $"the catalog could not be read for a collection's page: {ex.Message}");
+        }
+
+        if (!ReferenceEquals(_viewModel, opened) || !AppServices.ModCache.IsLoaded) return;
+        if (AppServices.ModLists.Find(listId) is { } list) Attach(new WorkshopCollectionViewModel(list) { Message = opened.Message });
     }
 
     private void Attach(WorkshopCollectionViewModel? viewModel)
     {
-        if (_viewModel is not null)
-        {
-            _viewModel.PropertyChanged -= OnViewModelChanged;
-            _viewModel.Detach();
-        }
-
+        _viewModel?.Detach();
         _viewModel = viewModel;
-        if (viewModel is not null) viewModel.PropertyChanged += OnViewModelChanged;
         DataContext = viewModel;
-        _comments.Hide();
-    }
-
-    // A tab switch is a new page on Steam; start it at the top.
-    private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName != nameof(WorkshopCollectionViewModel.IsCommentsShown)) return;
-
-        Scroll.ScrollToTop();
-        if (_viewModel?.IsCommentsShown == true) _ = _comments.ShowAsync();
-        else _comments.Hide();
     }
 
     /// <summary>Shows the open collection again, as it was.</summary>
@@ -153,11 +124,6 @@ public partial class WorkshopCollectionView : UserControl
     }
 
     private void UpdateListButton_Opening(object? sender, EventArgs e) => _viewModel?.OpenUpdateList();
-
-    private void OpenComments_Click(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel?.CommentsUrl is { } url) MarkupActions.OpenInBrowser(url);
-    }
 
     private void Item_Click(object sender, MouseButtonEventArgs e)
     {

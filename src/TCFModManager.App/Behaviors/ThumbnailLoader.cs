@@ -112,14 +112,11 @@ public static class ThumbnailLoader
 
     private static string KeyFor(string url, int width) => width + "|" + url;
 
-    // files.sp-mod.com serves images only to requests carrying a Referer from sp-mod.com itself;
-    // anything else gets a 403. Only sp-mod.com's hosts are sent one (SpModRefererHandler).
-
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
     {
-        var http = new HttpClient(new Services.SpModRefererHandler()) { Timeout = TimeSpan.FromSeconds(30) };
+        var http = new HttpClient(new PictureHandler()) { Timeout = TimeSpan.FromSeconds(30) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd($"{SelfMod.ShortName}/{AppVersion.Current}");
         return http;
     }
@@ -140,6 +137,13 @@ public static class ThumbnailLoader
         image.Source = null;
         if (string.IsNullOrWhiteSpace(url)) return;
 
+        // Fork (1.5.1): never asked of sp-mod.com - see SitePictures.
+        if (SitePictures.IsSites(url))
+        {
+            if (SitePictures.IsModPicture(url)) image.Source = ModTile.For(url);
+            return;
+        }
+
         WatchLoaded(image);
         Show(image, url);
     }
@@ -147,6 +151,9 @@ public static class ThumbnailLoader
     // From the cache, or queued.
     private static void Show(Image image, string url)
     {
+        // An Image watched for an earlier picture can come back here with one of sp-mod.com's.
+        if (SitePictures.IsSites(url)) return;
+
         if (Gifs.TryGetValue(url, out var gif))
         {
             GifPlayback.Play(image, gif, RestoreStill);
@@ -193,6 +200,8 @@ public static class ThumbnailLoader
     /// decoded, when one asks. True once it is; false when it cannot be fetched or decoded here.</summary>
     public static Task<bool> PrefetchAsync(string url, int width)
     {
+        if (SitePictures.IsSites(url)) return Task.FromResult(false);
+
         var pixels = WindowPixels(width);
         return Cache.TryGetValue(KeyFor(url, pixels), out _) || Gifs.TryGetValue(url, out _)
             ? Task.FromResult(true)
@@ -204,6 +213,7 @@ public static class ThumbnailLoader
     /// which is kept as its file and has no one picture. UI thread, like everything here.</summary>
     public static async Task<BitmapSource?> GetAsync(string url, int width)
     {
+        if (SitePictures.IsModPicture(url)) return ModTile.For(url);
         if (!await PrefetchAsync(url, width)) return null;
 
         return Cache.TryGetValue(KeyFor(url, WindowPixels(width)), out var bitmap) ? bitmap : null;
@@ -462,92 +472,10 @@ public static class ThumbnailLoader
         Dropped,
     }
 
-    //
-    // sp-mod.com keeps each newer mod picture (a 40-character name) at 192 and 384 pixels wide as
-    // well, in WebP, and its own pages show those: 9 KB and 28 KB for a picture of 150 KB. When the
-    // size an Image needs fits one of them, that one is fetched instead - far less to download, the
-    // same picture. The full one is fetched when there is no smaller copy (older pictures, named by
-    // number, have none), when the Image needs more pixels than 384, or when this machine cannot
-    // read WebP - found out once, by decoding a one-pixel WebP picture kept here.
-    //
-    private static readonly Lazy<bool> WebpReadable = new(() =>
-    {
-        var probe = Convert.FromBase64String("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==");
-        var readable = Decode(probe, 0) is not null;
-        AppLog.Info("Thumbnails", readable
-            ? "WebP pictures can be read here: mod pictures come in sp-mod.com's smaller copies where they fit"
-            : "WebP pictures cannot be read here: mod pictures are fetched full size");
-        return readable;
-    });
-
-    private static readonly System.Text.RegularExpressions.Regex SizedCopyName = new(
-        @"^https://files\.sp-mod\.com/mods/([A-Za-z0-9]{40})\.(png|jpe?g|webp|gif)$",
-        System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
-    private static string? SizedCopy(string url, int pixels)
-    {
-        // A GIF's smaller copies are single WebP stills: taking one would stop it playing.
-        if (url.EndsWith(".gif", StringComparison.OrdinalIgnoreCase)) return null;
-        if (pixels <= 0 || pixels > 384 || !WebpReadable.Value) return null;
-        if (SizedCopyName.Match(url) is not { Success: true } match) return null;
-
-        var copyWidth = pixels <= 192 ? 192 : 384;
-        return $"https://files.sp-mod.com/mods/{match.Groups[1].Value}_{copyWidth}w.webp";
-    }
-
-    // Whether a smaller copy has been shown, and whether one has had to give way to the full
-    // picture, this session: each logged once at Info, so a normal log (not only a verbose one)
-    // says whether the smaller copies work on this machine.
-    private static bool _smallerShownLogged;
-    private static bool _smallerFailedLogged;
-
-    // error: why the download failed, or null when it arrived but could not be decoded.
-    private static void SmallerFailed(string smaller, string? error)
-    {
-        if (_smallerFailedLogged) return;
-        _smallerFailedLogged = true;
-        AppLog.Info("Thumbnails", $"a smaller copy gave way to the full picture ({error ?? "not decoded"}), first time this session: {smaller}");
-    }
-
     private static async Task<Outcome> LoadAsync(Request request)
     {
         var url = request.Url;
         var sw = Stopwatch.StartNew();
-
-        if (SizedCopy(url, request.Width) is { } smaller)
-        {
-            try
-            {
-                var small = await FetchAsync(smaller, request.Cancel.Token);
-                var fromSmall = await DecodeThread.Run(() => Decode(small, request.Width));
-                if (fromSmall is not null)
-                {
-                    Files.Add(smaller, small);
-                    AppLog.Debug("Thumbnails", $"ThumbnailLoader: loaded {small.Length} bytes after {sw.ElapsedMilliseconds}ms for {smaller}");
-                    if (!_smallerShownLogged)
-                    {
-                        _smallerShownLogged = true;
-                        AppLog.Info("Thumbnails", $"smaller copies in use - the first: {small.Length:N0} bytes for {smaller}");
-                    }
-
-                    return Shown(request, fromSmall);
-                }
-
-                // Fetched but unreadable: the full one below.
-                AppLog.Debug("Thumbnails", $"ThumbnailLoader: {smaller} could not be decoded; fetching the full picture");
-                SmallerFailed(smaller, null);
-            }
-            catch (OperationCanceledException) when (request.Cancel.IsCancellationRequested)
-            {
-                return Outcome.Dropped;
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException)
-            {
-                // No smaller copy after all, or it failed: the full one below decides.
-                AppLog.Debug("Thumbnails", $"ThumbnailLoader: {smaller} - {ex.Message}; fetching the full picture");
-                SmallerFailed(smaller, ex.Message);
-            }
-        }
 
         byte[] bytes;
         try

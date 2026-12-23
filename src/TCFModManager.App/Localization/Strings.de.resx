@@ -5832,7 +5832,7 @@ Trotzdem installieren?</value>
     <value>Modding für Single Player Tarkov</value>
   </data>
   <data name="Workshop_BannerBody" xml:space="preserve">
-    <value>Entdecke Mods, Addons und Kollektionen und füge sie mit einem Klick deiner SPT-Installation hinzu.</value>
+    <value>Entdecke Mods und Addons und füge sie mit einem Klick deiner SPT-Installation hinzu.</value>
   </data>
   <data name="Workshop_SptVersionHeader" xml:space="preserve">
     <value>SPT-VERSION</value>
@@ -6058,9 +6058,6 @@ Trotzdem installieren?</value>
   </data>
   <data name="Item_ProfileNoticeMore" xml:space="preserve">
     <value>Weitere Informationen.</value>
-  </data>
-  <data name="Item_CommentsNone" xml:space="preserve">
-    <value>Dieser Inhalt hat auf sp-mod.com keinen Kommentarbereich.</value>
   </data>
   <data name="Subscribe_RequiredTitle" xml:space="preserve">
     <value>Zusätzlich benötigte Inhalte</value>
@@ -6709,15 +6706,6 @@ Dateien, die geöffnet sind, lassen sich eventuell nicht verschieben und hinterl
   <data name="Workshop_BrowseCollectionsHeader" xml:space="preserve">
     <value>KOLLEKTIONEN</value>
   </data>
-  <data name="Collections_Title" xml:space="preserve">
-    <value>Kollektionen durchsuchen</value>
-  </data>
-  <data name="Collections_BrowsingTitle" xml:space="preserve">
-    <value>Durchsuchen: Kollektionen</value>
-  </data>
-  <data name="Collections_Breadcrumb" xml:space="preserve">
-    <value>Kollektionen</value>
-  </data>
   <data name="Collections_ByFormat" xml:space="preserve">
     <value>Von {0}</value>
   </data>
@@ -6727,158 +6715,17 @@ Dateien, die geöffnet sind, lassen sich eventuell nicht verschieben und hinterl
   <data name="Collections_Contains_other" xml:space="preserve">
     <value>Enthält {0:N0} Inhalte</value>
   </data>
-  <data name="Collections_AllSptVersions" xml:space="preserve">
-    <value>Alle SPT-Versionen</value>
-  </data>
-  <data name="Collections_SortMostRecent" xml:space="preserve">
-    <value>Neueste</value>
-  </data>
-  <data name="Collections_SearchPlaceholder" xml:space="preserve">
-    <value>Kollektionen oder ihre Ersteller suchen oder einen Link einfügen</value>
-  </data>
-  <data name="Collections_RefreshToolTip" xml:space="preserve">
-    <value>Die Kollektionen erneut von sp-mod.com laden</value>
-  </data>
-  <data name="Collections_SptFilterToolTip" xml:space="preserve">
-    <value>Nur Kollektionen, die für diese SPT-Version erstellt wurden</value>
-  </data>
-  <data name="Collections_SidebarNote" xml:space="preserve">
-    <value>Kollektionen sind die öffentlichen Modlisten auf sp-mod.com. Wenn du eine abonnierst, wird jeder Inhalt in seiner Version für deine SPT-Version installiert; Inhalte ohne passende Version werden ausgelassen und vorher genannt.</value>
-  </data>
-  <data name="Collections_Loading" xml:space="preserve">
-    <value>Kollektionen werden von sp-mod.com geladen...</value>
-  </data>
-  <data name="Collections_NoMatches" xml:space="preserve">
-    <value>Keine Kollektion passt zu deinen Filtern.</value>
-  </data>
-  <data name="Collections_LoadFailedFormat" xml:space="preserve">
-    <value>Die Kollektionen konnten nicht von sp-mod.com geladen werden: {0}</value>
-  </data>
   <data name="Collection_ViewOnSite" xml:space="preserve">
     <value>Auf sp-mod.com ansehen</value>
   </data>
   <data name="Collection_ViewOnSiteToolTip" xml:space="preserve">
     <value>Die Seite dieser Kollektion auf sp-mod.com öffnen</value>
   </data>
-  <data name="Collection_Loading" xml:space="preserve">
-    <value>Kollektion wird von sp-mod.com geladen...</value>
-  </data>
   <data name="Collection_TryAgain" xml:space="preserve">
     <value>Erneut versuchen</value>
   </data>
-  <data name="Collection_PublicGone" xml:space="preserve">
-    <value>Diese Kollektion ist nicht mehr auf sp-mod.com oder nicht öffentlich.</value>
-  </data>
-  <data name="Collection_PublicLoadFailedFormat" xml:space="preserve">
-    <value>Die Kollektion konnte nicht von sp-mod.com geladen werden: {0}</value>
-  </data>
   <data name="Collection_ListAuthorToolTip" xml:space="preserve">
     <value>Workshop-Seite des Erstellers öffnen</value>
-  </data>
-  <data name="Collection_ForSptFormat" xml:space="preserve">
-    <value>Für SPT {0}</value>
-  </data>
-  <data name="Collection_NotInCatalogNote" xml:space="preserve">
-    <value>Noch nicht in der Kopie des sp-mod.com-Katalogs dieser App - klicke, um ihn auf sp-mod.com zu öffnen, oder lade den Katalog über die Suchoptionen von „Durchsuchen“ neu.</value>
-  </data>
-  <data name="Collection_AddonForFormat" xml:space="preserve">
-    <value>Ein Addon für {0} - „Alle abonnieren“ installiert es zusammen mit seinem Mod.</value>
-  </data>
-  <data name="Collection_NoVersionForSptFormat" xml:space="preserve">
-    <value>Keine Version für SPT {0}</value>
-  </data>
-  <data name="Collection_UpdateToFormat" xml:space="preserve">
-    <value>{0} installiert - {1} ist die Version für SPT {2}</value>
-  </data>
-  <data name="Collection_InstalledVersionFormat" xml:space="preserve">
-    <value>{0} installiert</value>
-  </data>
-  <data name="Collection_VersionForSptFormat" xml:space="preserve">
-    <value>{0} für SPT {1}</value>
-  </data>
-  <data name="Collection_SummarySubscribedFormat" xml:space="preserve">
-    <value>{0:N0} von {1:N0} Mods abonniert</value>
-  </data>
-  <data name="Collection_SummaryChecking" xml:space="preserve">
-    <value>die Version jedes Inhalts für deine SPT-Version wird gesucht...</value>
-  </data>
-  <data name="Collection_SummaryUpdates_one" xml:space="preserve">
-    <value>{0:N0} kann aktualisiert werden</value>
-  </data>
-  <data name="Collection_SummaryUpdates_other" xml:space="preserve">
-    <value>{0:N0} können aktualisiert werden</value>
-  </data>
-  <data name="Collection_SummaryNoVersion_one" xml:space="preserve">
-    <value>{0:N0} hat keine Version für SPT {1}</value>
-  </data>
-  <data name="Collection_SummaryNoVersion_other" xml:space="preserve">
-    <value>{0:N0} haben keine Version für SPT {1}</value>
-  </data>
-  <data name="Collection_SummaryGone_one" xml:space="preserve">
-    <value>{0:N0} ist nicht mehr auf sp-mod.com</value>
-  </data>
-  <data name="Collection_SummaryGone_other" xml:space="preserve">
-    <value>{0:N0} sind nicht mehr auf sp-mod.com</value>
-  </data>
-  <data name="Collection_WhichVersionsTitle" xml:space="preserve">
-    <value>Welche Versionen?</value>
-  </data>
-  <data name="Collection_WhichVersionsBodyFormat" xml:space="preserve">
-    <value>Diese Kollektion wurde für SPT {0} erstellt, und diese Installation läuft mit SPT {1}. Jeden Inhalt in seiner Version für SPT {1} abonnieren - Inhalte ohne passende Version werden ausgelassen - oder in seiner Version für SPT {0}, so wie der Ersteller der Kollektion sie hatte?</value>
-  </data>
-  <data name="Collection_VersionsForYoursFormat" xml:space="preserve">
-    <value>Für mein SPT ({0})</value>
-  </data>
-  <data name="Collection_VersionsForListFormat" xml:space="preserve">
-    <value>Für das SPT der Kollektion ({0})</value>
-  </data>
-  <data name="Collection_FindingVersionsFormat" xml:space="preserve">
-    <value>Die Version jedes Inhalts für SPT {0} wird gesucht...</value>
-  </data>
-  <data name="Collection_LeftOut_one" xml:space="preserve">
-    <value>{0:N0} Inhalt wird ausgelassen:</value>
-  </data>
-  <data name="Collection_LeftOut_other" xml:space="preserve">
-    <value>{0:N0} Inhalte werden ausgelassen:</value>
-  </data>
-  <data name="Collection_LeftOutItemFormat" xml:space="preserve">
-    <value>{0} - {1}</value>
-  </data>
-  <data name="Collection_AndMore_one" xml:space="preserve">
-    <value>und {0:N0} weiterer</value>
-  </data>
-  <data name="Collection_AndMore_other" xml:space="preserve">
-    <value>und {0:N0} weitere</value>
-  </data>
-  <data name="Collection_SkipNoVersionFormat" xml:space="preserve">
-    <value>keine Version für SPT {0}</value>
-  </data>
-  <data name="Collection_SkipNotChecked" xml:space="preserve">
-    <value>sp-mod.com konnte nicht nach der Version gefragt werden</value>
-  </data>
-  <data name="Collection_ShowMore" xml:space="preserve">
-    <value>Mehr anzeigen</value>
-  </data>
-  <data name="Collection_ShowLess" xml:space="preserve">
-    <value>Weniger anzeigen</value>
-  </data>
-  <data name="Collection_NothingToSubscribeFormat" xml:space="preserve">
-    <value>Keiner der Inhalte dieser Kollektion kann für SPT {0} abonniert werden - warum, steht unten.</value>
-  </data>
-  <data name="Collections_SortOldest" xml:space="preserve">
-    <value>Älteste</value>
-  </data>
-  <data name="Collections_SortMostItems" xml:space="preserve">
-    <value>Meiste Inhalte</value>
-  </data>
-  <data name="Collections_SortFewestItems" xml:space="preserve">
-    <value>Wenigste Inhalte</value>
-  </data>
-  <data name="Collections_ReadingFormat" xml:space="preserve">
-    <value>Kollektionen werden von sp-mod.com gelesen... {0:N0} von {1:N0}</value>
-  </data>
-  <data name="Collections_MoreItemsFormat" xml:space="preserve">
-    <value>+{0:N0}</value>
   </data>
   <data name="Options_TabsBackgroundHeader" xml:space="preserve">
     <value>Tabs und Hintergrund</value>
@@ -6940,35 +6787,11 @@ Dateien, die geöffnet sind, lassen sich eventuell nicht verschieben und hinterl
   <data name="Author_WorkshopItems" xml:space="preserve">
     <value>Workshop-Inhalte</value>
   </data>
-  <data name="Author_TabCollections" xml:space="preserve">
-    <value>Kollektionen</value>
-  </data>
-  <data name="Author_Followers" xml:space="preserve">
-    <value>Follower</value>
-  </data>
-  <data name="Author_MemberSinceFormat" xml:space="preserve">
-    <value>Mitglied seit {0:d. MMM yyyy}</value>
-  </data>
-  <data name="Author_Staff" xml:space="preserve">
-    <value>Team</value>
-  </data>
   <data name="Author_ShowingFormat" xml:space="preserve">
     <value>{0}-{1} von {2} Einträgen</value>
   </data>
   <data name="Author_NoItemsFormat" xml:space="preserve">
     <value>Der Katalog hat keine Inhalte von {0}.</value>
-  </data>
-  <data name="Author_NoCollections" xml:space="preserve">
-    <value>Keine öffentlichen Kollektionen.</value>
-  </data>
-  <data name="Author_Reading" xml:space="preserve">
-    <value>Die Seite auf sp-mod.com wird gelesen...</value>
-  </data>
-  <data name="Author_PageNotFound" xml:space="preserve">
-    <value>Die Seite auf sp-mod.com wurde nicht gefunden.</value>
-  </data>
-  <data name="Author_PageFailedFormat" xml:space="preserve">
-    <value>Die Seite auf sp-mod.com konnte nicht gelesen werden: {0}</value>
   </data>
   <data name="Author_NoPage" xml:space="preserve">
     <value>Die sp-mod.com-Seite dieses Autors ist hier nicht bekannt, daher werden nur die Inhalte angezeigt.</value>
@@ -7007,7 +6830,7 @@ Dateien, die geöffnet sind, lassen sich eventuell nicht verschieben und hinterl
     <value>Favorisiert</value>
   </data>
   <data name="Collection_FavoriteToolTip" xml:space="preserve">
-    <value>Diese Kollektion unter Ihre Inhalte &gt; Favoriten behalten - dort steht, wenn der Autor sie ändert</value>
+    <value>Diese Kollektion hier behalten oder entfernen</value>
   </data>
   <data name="Favorites_Title" xml:space="preserve">
     <value>Favoriten</value>
@@ -7018,17 +6841,8 @@ Dateien, die geöffnet sind, lassen sich eventuell nicht verschieben und hinterl
   <data name="Favorites_Browse" xml:space="preserve">
     <value>Kollektionen durchsuchen</value>
   </data>
-  <data name="Favorites_Checking" xml:space="preserve">
-    <value>Jede Kollektion wird auf sp-mod.com auf Änderungen geprüft...</value>
-  </data>
   <data name="Favorites_Empty" xml:space="preserve">
-    <value>Noch keine Favoriten. Favorisiere eine Kollektion auf ihrer Seite oder in ihrer Schnellansicht, um sie hier zu behalten.</value>
-  </data>
-  <data name="Favorites_Changed" xml:space="preserve">
-    <value>Geändert, seit du sie zuletzt geöffnet hast</value>
-  </data>
-  <data name="Favorites_CouldNotCheck" xml:space="preserve">
-    <value>Konnte gerade nicht geprüft werden</value>
+    <value>Keine Favoriten. Hier stehen Kollektionen, die du in SSPTMM 1.5.0 oder älter favorisiert hast.</value>
   </data>
   <data name="App_DataProblemTitle" xml:space="preserve">
     <value>Eine Datendatei braucht deine Aufmerksamkeit</value>
@@ -7633,7 +7447,7 @@ Die Datei trotzdem so installieren?</value>
     <value>Über</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Ein Mod-Manager für SPT, der aussieht und funktioniert wie der Steam Workshop: Mods und Kollektionen auf sp-mod.com finden, abonnieren und deine Installation aktuell halten.</value>
+    <value>Ein Mod-Manager für SPT, der aussieht und funktioniert wie der Steam Workshop: Mods auf sp-mod.com finden, abonnieren und deine Installation aktuell halten.</value>
   </data>
   <data name="About_VersionFormat" xml:space="preserve">
     <value>Version {0}</value>
@@ -7737,8 +7551,11 @@ Die Datei trotzdem so installieren?</value>
   <data name="Options_CardPicturesHeader" xml:space="preserve">
     <value>Bild hinter jedem abonnierten Mod</value>
   </data>
+  <data name="Item_PictureOnSite" xml:space="preserve">
+    <value>Bild auf sp-mod.com</value>
+  </data>
   <data name="Options_CardPicturesSummary" xml:space="preserve">
-    <value>Das eigene Bild jedes Mods, unscharf, hinter seiner Karte - so wie Steam seine Zeilen zeichnet.</value>
+    <value>Die Farbe der Kachel jedes Mods, unscharf, hinter seiner Karte - so wie Steam seine Zeilen zeichnet.</value>
   </data>
   <data name="Options_CardPicturesDescription" xml:space="preserve">
     <value>In Abonnierte Inhalte, bei Karten und Liste. Ausgeschaltet sind die Karten schlicht - einen Versuch wert, wenn die Seite langsam scrollt. Es greift beim nächsten Öffnen der Seite.</value>
@@ -7843,7 +7660,7 @@ Die Datei trotzdem so installieren?</value>
     <value>Noch keine Kollektionen</value>
   </data>
   <data name="Collections_EmptyBody" xml:space="preserve">
-    <value>Eine Kollektion ist eine Zusammenstellung von Mods in genauen Versionen - deine eigene, die eines Freundes oder eine von sp-mod.com. Erstelle eine aus dem, was du installiert hast, oder füge eine hinzu, die ein Freund geteilt hat.</value>
+    <value>Eine Kollektion ist eine Zusammenstellung von Mods in genauen Versionen - deine eigene oder die eines Freundes. Erstelle eine aus dem, was du installiert hast, oder füge eine hinzu, die ein Freund geteilt hat.</value>
   </data>
   <data name="Collections_ChipUpdate" xml:space="preserve">
     <value>Update</value>

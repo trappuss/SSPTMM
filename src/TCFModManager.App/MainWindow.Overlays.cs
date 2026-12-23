@@ -8,7 +8,7 @@ namespace TCFModManager.App;
 
 //
 // Fork (1.4.9): the pages that open over the others - an item's, a collection's, an author's, and
-// the two Quick Views - are made when first wanted rather than with the window. Built with it they
+// Quick View - are made when first wanted rather than with the window. Built with it they
 // took 150-200 ms of the 280-360 ms the window took to build, measured, before its first frame, for
 // pages that start out hidden. Each goes into the place the window's XAML keeps for it, so what is
 // drawn over what is as it was.
@@ -22,7 +22,6 @@ public partial class MainWindow
     private WorkshopCollectionView? _collectionPage;
     private AuthorView? _authorPage;
     private QuickViewOverlay? _quickView;
-    private CollectionQuickViewOverlay? _collectionQuickView;
 
     private WorkshopItemView ItemPage => _itemPage ??= MakeItemPage();
 
@@ -31,9 +30,6 @@ public partial class MainWindow
     private AuthorView AuthorPage => _authorPage ??= MakeAuthorPage();
 
     private QuickViewOverlay QuickView => _quickView ??= Placed(QuickViewHost, new QuickViewOverlay());
-
-    private CollectionQuickViewOverlay CollectionQuickView =>
-        _collectionQuickView ??= Placed(CollectionQuickViewHost, new CollectionQuickViewOverlay());
 
     private WorkshopItemView MakeItemPage()
     {
@@ -95,7 +91,7 @@ public partial class MainWindow
 
     private void MakeOverlaysWhenIdle(int next = 0)
     {
-        if (next > 4) return;
+        if (next > 3) return;
 
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
         {
@@ -104,8 +100,7 @@ public partial class MainWindow
                 0 => (FrameworkElement)ItemPage,
                 1 => QuickView,
                 2 => CollectionPage,
-                3 => AuthorPage,
-                _ => CollectionQuickView,
+                _ => AuthorPage,
             };
             MakeOverlaysWhenIdle(next + 1);
         });

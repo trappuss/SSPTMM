@@ -1,5 +1,4 @@
 using TCFModManager.Core.Models;
-using TCFModManager.Core.SpModLists;
 
 namespace TCFModManager.App.Services;
 
@@ -9,14 +8,11 @@ public sealed record AuthorRef(int? Id, string Name, string? Avatar, string? Cov
 
 //
 // Who the authors are. Most are already in the catalog - every mod and addon carries its owner and
-// co-authors, with their ids and pictures - so a name is looked up there without a request. A
-// member's own page (followers, member since, their public lists) is read from sp-mod.com when an
-// author page asks, and kept for the session.
+// co-authors, with their ids - so a name is looked up there without a request. Fork (1.5.1): members'
+// own pages are not read; what only they show is on sp-mod.com.
 //
 public sealed class AuthorDirectory
 {
-    private readonly Dictionary<int, Task<SpModUserPage?>> _pages = [];
-
     /// <summary>The author of that name among the catalog's mods and addons, if any.</summary>
     public AuthorRef? FindByName(string? name)
     {
@@ -55,18 +51,10 @@ public sealed class AuthorDirectory
         {
             foreach (var coAuthor in mod.AdditionalAuthors ?? []) yield return coAuthor;
         }
+
+        foreach (var addon in AppServices.Addons.AllAddons)
+        {
+            foreach (var coAuthor in addon.AdditionalAuthors ?? []) yield return coAuthor;
+        }
     }
-
-    /// <summary>A member's page from sp-mod.com, read once a session. UI thread only.</summary>
-    public Task<SpModUserPage?> GetPageAsync(int id)
-    {
-        if (_pages.TryGetValue(id, out var page) && !page.IsFaulted && !page.IsCanceled) return page;
-
-        page = AppServices.SpModLists.GetUserAsync(id);
-        _pages[id] = page;
-        return page;
-    }
-
-    /// <summary>Reads the member's page again next time it is asked for.</summary>
-    public void Forget(int id) => _pages.Remove(id);
 }

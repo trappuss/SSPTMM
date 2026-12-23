@@ -12,9 +12,6 @@ internal static class AppServices
 {
     public static SpModApiClient SpModApi { get; } = new();
 
-    // sp-mod.com's public mod lists, read from its pages - the API has none (see SpModListsClient).
-    public static TCFModManager.Core.SpModLists.SpModListsClient SpModLists { get; } = new();
-
     // The authors followed from the Workshop pages. Before Browse and the Workshop's front page,
     // which listen to it as they are built.
     public static FollowedAuthors Followed { get; } = new();
@@ -106,14 +103,8 @@ internal static class AppServices
     // A collection's Workshop page - see WorkshopCollectionView.
     public static CollectionOverlayViewModel CollectionOverlay { get; } = new();
 
-    // Public collections' pages read lately, for the hover popup and the collection page.
-    public static CollectionDetailsCache CollectionDetails { get; } = new();
-
-    // Who authors are: the catalog's owners, and members' pages read from sp-mod.com.
+    // Who authors are: the catalog's owners and co-authors.
     public static AuthorDirectory Authors { get; } = new();
-
-    // A collection's Quick View - see CollectionQuickViewOverlay.
-    public static CollectionQuickViewSignal CollectionQuickView { get; } = new();
 
     // Public collections favorited from the Workshop pages - see FavoriteCollectionsPage.
     public static FavoriteCollections Favorites { get; } = new();
@@ -123,9 +114,6 @@ internal static class AppServices
 
     // The hub's optional tabs and the window background, from the settings.
     public static AppearanceViewModel Appearance { get; } = new();
-
-    // Browsing: Collections, kept for the session like Browse.
-    public static CollectionsBrowseViewModel CollectionsBrowse { get; } = new();
 
     // Steam's Quick View - see QuickViewOverlay.
     public static QuickViewOverlayViewModel QuickView { get; } = new();

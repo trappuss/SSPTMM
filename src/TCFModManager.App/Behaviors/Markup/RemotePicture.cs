@@ -21,15 +21,13 @@ public sealed class RemotePicture : Image
     // on a 4K screen at 150%, and it keeps a 4000px screenshot from holding 60 MB of pixels.
     private const int MaxDecodeWidth = 1600;
 
-    // Same limit and the same Referer rule as the thumbnails: files.sp-mod.com refuses requests
-    // that don't come from sp-mod.com, and other hosts get no Referer (SpModRefererHandler).
     private static readonly SemaphoreSlim Gate = new(4, 4);
 
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
     {
-        var http = new HttpClient(new Services.SpModRefererHandler()) { Timeout = TimeSpan.FromSeconds(60) };
+        var http = new HttpClient(new PictureHandler()) { Timeout = TimeSpan.FromSeconds(60) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd($"{SelfMod.ShortName}/{AppVersion.Current}");
         return http;
     }
@@ -90,6 +88,9 @@ public sealed class RemotePicture : Image
 
     private async Task LoadAsync(string url)
     {
+        // Fork (1.5.1): never asked of sp-mod.com - see SitePictures.
+        if (SitePictures.IsSites(url)) return;
+
         // Seen before this session: shown at once, without fetching or decoding it again.
         if (PictureCache.Find(url) is { } cached)
         {

@@ -56,12 +56,11 @@ public partial class WorkshopSubNav : UserControl
 
     private void Window_Deactivated(object? sender, EventArgs e) => CloseMenus();
 
-    // Lights the entry for the page on screen. Browse stands for both browse pages, Your Items for
-    // every page in its menu.
+    // Lights the entry for the page on screen. Your Items stands for every page in its menu.
     private void SyncToPage(Type? pageType)
     {
         HomeTab.IsChecked = pageType == typeof(WorkshopHomePage);
-        BrowseTab.IsChecked = pageType == typeof(BrowsePage) || pageType == typeof(CollectionsBrowsePage);
+        BrowseTab.IsChecked = pageType == typeof(BrowsePage);
         YourItemsTab.IsChecked = pageType == typeof(InstalledPage) || pageType == typeof(ModListsPage) || pageType == typeof(YourCollectionsPage)
             || pageType == typeof(FollowedAuthorsPage) || pageType == typeof(FavoriteCollectionsPage);
     }
@@ -128,7 +127,8 @@ public partial class WorkshopSubNav : UserControl
     private void BrowseCollections_Click(object sender, RoutedEventArgs e)
     {
         CloseMenus();
-        Go(typeof(CollectionsBrowsePage));
+        // Fork (1.5.1): on sp-mod.com itself - its lists are not in its API.
+        TCFModManager.App.Services.MarkupActions.OpenInBrowser(TCFModManager.Core.SpModLists.SpModListAddress.AllLists);
     }
 
     // A click opens the menu as well as the pointer does - on a touch screen there is no pointer -
@@ -171,6 +171,10 @@ public partial class WorkshopSubNav : UserControl
         CloseMenus();
         Go(typeof(FollowedAuthorsPage));
     }
+
+    // Favorites from before 1.5.1: nothing new can be added, so with none there is no entry.
+    private void YourItemsPopup_Opened(object? sender, EventArgs e) =>
+        FavoritesEntry.Visibility = AppServices.Favorites.All.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     private void Favorites_Click(object sender, RoutedEventArgs e)
     {

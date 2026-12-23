@@ -4819,7 +4819,7 @@ This was written to:
     <comment>The Workshop banner headline, where Steam has the game's tagline.</comment>
   </data>
   <data name="Workshop_BannerBody" xml:space="preserve">
-    <value>Discover mods, addons and collections, and add them to your SPT install with a click of a button.</value>
+    <value>Discover mods and addons, and add them to your SPT install with a click of a button.</value>
     <comment>The Workshop banner's one sentence under the headline.</comment>
   </data>
   <data name="Workshop_LearnMore" xml:space="preserve">
@@ -5253,10 +5253,6 @@ This was written to:
   <data name="Item_ProfileNoticeMore" xml:space="preserve">
     <value>More information.</value>
     <comment>Link after the profile notice; opens the SPT wiki's page on profiles and mods.</comment>
-  </data>
-  <data name="Item_CommentsNone" xml:space="preserve">
-    <value>This item has no comments section on sp-mod.com.</value>
-    <comment>Shown on the Comments tab when the mod's sp-mod.com page has no comments.</comment>
   </data>
   <data name="Subscribe_RequiredTitle" xml:space="preserve">
     <value>Additional Required Items</value>
@@ -6132,18 +6128,6 @@ Files it has open may fail to move and leave a mod half changed - Undo puts back
     <value>COLLECTIONS</value>
     <comment>Heading of the second column of the Browse menu. Upper case in Steam's design; Steam's word.</comment>
   </data>
-  <data name="Collections_Title" xml:space="preserve">
-    <value>Browse Collections</value>
-    <comment>Page title of Browsing: Collections.</comment>
-  </data>
-  <data name="Collections_BrowsingTitle" xml:space="preserve">
-    <value>Browsing: Collections</value>
-    <comment>Title over the collections browse page. Steam's words; follows Workshop_BrowsingTitle.</comment>
-  </data>
-  <data name="Collections_Breadcrumb" xml:space="preserve">
-    <value>Collections</value>
-    <comment>Last breadcrumb on a public collection's page: goes back to browsing collections.</comment>
-  </data>
   <data name="Collections_ByFormat" xml:space="preserve">
     <value>By {0}</value>
     <comment>On a collection card, under its title. {0} is who made the collection. Steam's words.</comment>
@@ -6156,42 +6140,6 @@ Files it has open may fail to move and leave a mod half changed - Undo puts back
     <value>Contains {0:N0} items</value>
     <comment>Same, several. {0} is how many.</comment>
   </data>
-  <data name="Collections_AllSptVersions" xml:space="preserve">
-    <value>All SPT versions</value>
-    <comment>First choice of the SPT version filter on the collections browse page.</comment>
-  </data>
-  <data name="Collections_SortMostRecent" xml:space="preserve">
-    <value>Most Recent</value>
-    <comment>The collections' sort order (sp-mod.com has only this one), and its entry in the Browse menu. Steam's words.</comment>
-  </data>
-  <data name="Collections_SearchPlaceholder" xml:space="preserve">
-    <value>Search collections or who made them, or paste a link</value>
-    <comment>Placeholder in the collections browse page's search box. A link to an sp-mod.com list pasted there opens it.</comment>
-  </data>
-  <data name="Collections_RefreshToolTip" xml:space="preserve">
-    <value>Read the collections again from sp-mod.com</value>
-    <comment>Tooltip on the refresh button beside the search box.</comment>
-  </data>
-  <data name="Collections_SptFilterToolTip" xml:space="preserve">
-    <value>Only collections made for this SPT version</value>
-    <comment>Tooltip on the SPT version filter.</comment>
-  </data>
-  <data name="Collections_SidebarNote" xml:space="preserve">
-    <value>Collections are the public mod lists on sp-mod.com. Subscribing to one installs each item at its version for your SPT version; items with none are left out and named first.</value>
-    <comment>Under the SPT filter on the collections browse page.</comment>
-  </data>
-  <data name="Collections_Loading" xml:space="preserve">
-    <value>Loading collections from sp-mod.com...</value>
-    <comment>While the collections browse page is read.</comment>
-  </data>
-  <data name="Collections_NoMatches" xml:space="preserve">
-    <value>No collections match your filters.</value>
-    <comment>When a search or filter finds no collections.</comment>
-  </data>
-  <data name="Collections_LoadFailedFormat" xml:space="preserve">
-    <value>The collections could not be read from sp-mod.com: {0}</value>
-    <comment>When the collections browse page could not be read. {0} is why.</comment>
-  </data>
   <data name="Collection_ViewOnSite" xml:space="preserve">
     <value>View on sp-mod.com</value>
     <comment>Button on a public collection's page.</comment>
@@ -6200,165 +6148,13 @@ Files it has open may fail to move and leave a mod half changed - Undo puts back
     <value>Open this collection's page on sp-mod.com</value>
     <comment>Tooltip on View on sp-mod.com.</comment>
   </data>
-  <data name="Collection_Loading" xml:space="preserve">
-    <value>Loading the collection from sp-mod.com...</value>
-    <comment>While a public collection's page is read.</comment>
-  </data>
   <data name="Collection_TryAgain" xml:space="preserve">
     <value>Try again</value>
     <comment>Button after a public collection could not be read.</comment>
   </data>
-  <data name="Collection_PublicGone" xml:space="preserve">
-    <value>This collection is no longer on sp-mod.com, or is not public.</value>
-    <comment>When a public collection's page is not there.</comment>
-  </data>
-  <data name="Collection_PublicLoadFailedFormat" xml:space="preserve">
-    <value>The collection could not be read from sp-mod.com: {0}</value>
-    <comment>When a public collection's page could not be read. {0} is why.</comment>
-  </data>
   <data name="Collection_ListAuthorToolTip" xml:space="preserve">
     <value>Open their Workshop page</value>
     <comment>Tooltip on the name of who made a public collection.</comment>
-  </data>
-  <data name="Collection_ForSptFormat" xml:space="preserve">
-    <value>For SPT {0}</value>
-    <comment>The SPT version a public collection was made for. {0} is a version like 4.0.13.</comment>
-  </data>
-  <data name="Collection_NotInCatalogNote" xml:space="preserve">
-    <value>Not in this app's copy of the sp-mod.com catalog yet - click to open it on sp-mod.com, or refresh the catalog from Browse's search options.</value>
-    <comment>On a public collection's item the cached catalog does not have.</comment>
-  </data>
-  <data name="Collection_AddonForFormat" xml:space="preserve">
-    <value>An addon for {0} - Subscribe to all installs it with its mod.</value>
-    <comment>On a public collection's addon. {0} is the mod it is for.</comment>
-  </data>
-  <data name="Collection_NoVersionForSptFormat" xml:space="preserve">
-    <value>No version for SPT {0}</value>
-    <comment>On a public collection's item that has no release for the installed SPT version. {0} is a version.</comment>
-  </data>
-  <data name="Collection_UpdateToFormat" xml:space="preserve">
-    <value>{0} installed - {1} is the version for SPT {2}</value>
-    <comment>On a public collection's item installed at an older version. {0} and {1} are mod versions, {2} the SPT version.</comment>
-  </data>
-  <data name="Collection_InstalledVersionFormat" xml:space="preserve">
-    <value>{0} installed</value>
-    <comment>On a public collection's item that is installed and up to date. {0} is its version.</comment>
-  </data>
-  <data name="Collection_VersionForSptFormat" xml:space="preserve">
-    <value>{0} for SPT {1}</value>
-    <comment>On a public collection's item: the version it gets. {0} is a mod version, {1} the SPT version.</comment>
-  </data>
-  <data name="Collection_SummarySubscribedFormat" xml:space="preserve">
-    <value>{0:N0} of {1:N0} mods subscribed</value>
-    <comment>Over a public collection's items. {0} is how many are installed, {1} how many there are.</comment>
-  </data>
-  <data name="Collection_SummaryChecking" xml:space="preserve">
-    <value>finding each item's version for your SPT version...</value>
-    <comment>Follows that while versions are being looked up.</comment>
-  </data>
-  <data name="Collection_SummaryUpdates_one" xml:space="preserve">
-    <value>{0:N0} can be updated</value>
-    <comment>Follows the summary: installed items older than their version for this SPT version.</comment>
-  </data>
-  <data name="Collection_SummaryUpdates_other" xml:space="preserve">
-    <value>{0:N0} can be updated</value>
-    <comment>Same, several.</comment>
-  </data>
-  <data name="Collection_SummaryNoVersion_one" xml:space="preserve">
-    <value>{0:N0} has no version for SPT {1}</value>
-    <comment>Follows the summary. {1} is the SPT version.</comment>
-  </data>
-  <data name="Collection_SummaryNoVersion_other" xml:space="preserve">
-    <value>{0:N0} have no version for SPT {1}</value>
-    <comment>Same, several.</comment>
-  </data>
-  <data name="Collection_SummaryGone_one" xml:space="preserve">
-    <value>{0:N0} is no longer on sp-mod.com</value>
-    <comment>Follows the summary: an item the list names that has been taken down.</comment>
-  </data>
-  <data name="Collection_SummaryGone_other" xml:space="preserve">
-    <value>{0:N0} are no longer on sp-mod.com</value>
-    <comment>Same, several.</comment>
-  </data>
-  <data name="Collection_WhichVersionsTitle" xml:space="preserve">
-    <value>Which Versions?</value>
-    <comment>Title of the question Subscribe to all asks when a collection was made for another SPT version.</comment>
-  </data>
-  <data name="Collection_WhichVersionsBodyFormat" xml:space="preserve">
-    <value>This collection was made for SPT {0}, and this install runs SPT {1}. Subscribe to each item's version for SPT {1} - items with none are left out - or to its version for SPT {0}, as the collection's author had it?</value>
-    <comment>That question. {0} is the collection's SPT version, {1} the installed one.</comment>
-  </data>
-  <data name="Collection_VersionsForYoursFormat" xml:space="preserve">
-    <value>For My SPT ({0})</value>
-    <comment>Answer: the versions for the installed SPT version, {0}.</comment>
-  </data>
-  <data name="Collection_VersionsForListFormat" xml:space="preserve">
-    <value>For the Collection's SPT ({0})</value>
-    <comment>Answer: the versions for the SPT version the collection was made for, {0}.</comment>
-  </data>
-  <data name="Collection_FindingVersionsFormat" xml:space="preserve">
-    <value>Finding each item's version for SPT {0}...</value>
-    <comment>While Subscribe to all or Save to Collection works out the versions.</comment>
-  </data>
-  <data name="Collection_LeftOut_one" xml:space="preserve">
-    <value>{0:N0} item is left out:</value>
-    <comment>Under the Subscribe to all question, over the items that will not be installed.</comment>
-  </data>
-  <data name="Collection_LeftOut_other" xml:space="preserve">
-    <value>{0:N0} items are left out:</value>
-    <comment>Same, several.</comment>
-  </data>
-  <data name="Collection_LeftOutItemFormat" xml:space="preserve">
-    <value>{0} - {1}</value>
-    <comment>One left-out item. {0} is its name, {1} why (Collection_SkipNoVersionFormat or Collection_SkipNotChecked).</comment>
-  </data>
-  <data name="Collection_AndMore_one" xml:space="preserve">
-    <value>and {0:N0} more</value>
-    <comment>After the first dozen left-out items.</comment>
-  </data>
-  <data name="Collection_AndMore_other" xml:space="preserve">
-    <value>and {0:N0} more</value>
-    <comment>Same, several.</comment>
-  </data>
-  <data name="Collection_SkipNoVersionFormat" xml:space="preserve">
-    <value>no version for SPT {0}</value>
-    <comment>Why an item is left out. {0} is the SPT version.</comment>
-  </data>
-  <data name="Collection_SkipNotChecked" xml:space="preserve">
-    <value>sp-mod.com could not be asked which version</value>
-    <comment>Why an item is left out, when the lookup failed.</comment>
-  </data>
-  <data name="Collection_ShowMore" xml:space="preserve">
-    <value>Show more</value>
-    <comment>Under a long public collection description, folded to its first lines: shows all of it.</comment>
-  </data>
-  <data name="Collection_ShowLess" xml:space="preserve">
-    <value>Show less</value>
-    <comment>The same link once the description is open: folds it again.</comment>
-  </data>
-  <data name="Collection_NothingToSubscribeFormat" xml:space="preserve">
-    <value>None of the items in this collection can be subscribed to for SPT {0} - why is listed below.</value>
-    <comment>Subscribe to all, when every item is left out. {0} is the SPT version.</comment>
-  </data>
-  <data name="Collections_SortOldest" xml:space="preserve">
-    <value>Oldest</value>
-    <comment>Collections sort order: the oldest lists first.</comment>
-  </data>
-  <data name="Collections_SortMostItems" xml:space="preserve">
-    <value>Most Items</value>
-    <comment>Collections sort order: the lists with the most items first.</comment>
-  </data>
-  <data name="Collections_SortFewestItems" xml:space="preserve">
-    <value>Fewest Items</value>
-    <comment>Collections sort order: the lists with the fewest items first.</comment>
-  </data>
-  <data name="Collections_ReadingFormat" xml:space="preserve">
-    <value>Reading collections from sp-mod.com... {0:N0} of {1:N0}</value>
-    <comment>While every public list is read (page {0} of {1}), the first time in an hour.</comment>
-  </data>
-  <data name="Collections_MoreItemsFormat" xml:space="preserve">
-    <value>+{0:N0}</value>
-    <comment>Last square in a collection card's hover popup: how many more items there are. Steam's "+225".</comment>
   </data>
   <data name="Options_TabsBackgroundHeader" xml:space="preserve">
     <value>Tabs and background</value>
@@ -6440,22 +6236,6 @@ Files it has open may fail to move and leave a mod half changed - Undo puts back
     <value>Workshop Items</value>
     <comment>An author's page: the tab of their items, and in the header after their name. Steam's words.</comment>
   </data>
-  <data name="Author_TabCollections" xml:space="preserve">
-    <value>Collections</value>
-    <comment>An author's page: the tab of their public collections. Steam's word.</comment>
-  </data>
-  <data name="Author_Followers" xml:space="preserve">
-    <value>Followers</value>
-    <comment>An author's page: under how many follow them on sp-mod.com. Steam's word.</comment>
-  </data>
-  <data name="Author_MemberSinceFormat" xml:space="preserve">
-    <value>Member since {0:MMM d, yyyy}</value>
-    <comment>An author's page: when they joined sp-mod.com. sp-mod.com's words. {0} is the date.</comment>
-  </data>
-  <data name="Author_Staff" xml:space="preserve">
-    <value>Staff</value>
-    <comment>An author's page: sp-mod.com's badge for its staff.</comment>
-  </data>
   <data name="Author_ShowingFormat" xml:space="preserve">
     <value>Showing {0}-{1} of {2} entries</value>
     <comment>The bar over an author's items, in Steam's words. {0} and {1} are the first and last shown, {2} how many there are.</comment>
@@ -6463,22 +6243,6 @@ Files it has open may fail to move and leave a mod half changed - Undo puts back
   <data name="Author_NoItemsFormat" xml:space="preserve">
     <value>The catalog has no items by {0}.</value>
     <comment>An author's page with no items. {0} is the author.</comment>
-  </data>
-  <data name="Author_NoCollections" xml:space="preserve">
-    <value>No public collections.</value>
-    <comment>An author's Collections tab when they have none.</comment>
-  </data>
-  <data name="Author_Reading" xml:space="preserve">
-    <value>Reading their page on sp-mod.com...</value>
-    <comment>An author's page while their followers and collections are read.</comment>
-  </data>
-  <data name="Author_PageNotFound" xml:space="preserve">
-    <value>Their page on sp-mod.com could not be found.</value>
-    <comment>An author's page when sp-mod.com has no page for their id.</comment>
-  </data>
-  <data name="Author_PageFailedFormat" xml:space="preserve">
-    <value>Their page on sp-mod.com could not be read: {0}</value>
-    <comment>An author's page when reading it failed. {0} is why.</comment>
   </data>
   <data name="Author_NoPage" xml:space="preserve">
     <value>Their sp-mod.com page is not known here, so only their items are shown.</value>
@@ -6529,7 +6293,7 @@ Files it has open may fail to move and leave a mod half changed - Undo puts back
     <comment>The same button once the collection is a favorite (click again to remove it).</comment>
   </data>
   <data name="Collection_FavoriteToolTip" xml:space="preserve">
-    <value>Keep this collection under Your Items &gt; Favorites, which says when its author changes it</value>
+    <value>Keep this collection here, or take it out</value>
     <comment>Tooltip on Favorite.</comment>
   </data>
   <data name="Favorites_Title" xml:space="preserve">
@@ -6542,23 +6306,11 @@ Files it has open may fail to move and leave a mod half changed - Undo puts back
   </data>
   <data name="Favorites_Browse" xml:space="preserve">
     <value>Browse collections</value>
-    <comment>Button on the Favorites page: Browsing: Collections.</comment>
-  </data>
-  <data name="Favorites_Checking" xml:space="preserve">
-    <value>Checking each collection on sp-mod.com for changes...</value>
-    <comment>The Favorites page while it reads each favorite's page.</comment>
+    <comment>Button on the Favorites page: opens sp-mod.com's public lists in the browser.</comment>
   </data>
   <data name="Favorites_Empty" xml:space="preserve">
-    <value>No favorites yet. Favorite a collection from its page or its Quick View to keep it here.</value>
+    <value>No favorites. Collections you favorited in SSPTMM 1.5.0 or earlier are listed here.</value>
     <comment>The Favorites page with nothing on it.</comment>
-  </data>
-  <data name="Favorites_Changed" xml:space="preserve">
-    <value>Changed since you last opened it</value>
-    <comment>On a favorite whose author has updated it (or changed how many items it has) since it was last opened here.</comment>
-  </data>
-  <data name="Favorites_CouldNotCheck" xml:space="preserve">
-    <value>Could not be checked just now</value>
-    <comment>On a favorite whose page could not be read from sp-mod.com.</comment>
   </data>
   <data name="App_DataProblemTitle" xml:space="preserve">
     <value>A data file needs attention</value>
@@ -9379,7 +9131,7 @@ See Dependencies and Conflicts.</value>
     <comment>Hub tab and page title: the app, its version, where it comes from.</comment>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>A mod manager for SPT that looks and works like Steam's Workshop: find mods and collections on sp-mod.com, subscribe, and keep your install up to date.</value>
+    <value>A mod manager for SPT that looks and works like Steam's Workshop: find mods on sp-mod.com, subscribe, and keep your install up to date.</value>
     <comment>About page: what the app is, under its name.</comment>
   </data>
   <data name="About_VersionFormat" xml:space="preserve">
@@ -9526,8 +9278,12 @@ See Dependencies and Conflicts.</value>
     <value>Picture behind each subscribed mod</value>
     <comment>Options card heading. On Subscribed items, each mod's card has that mod's own picture, blurred, behind it.</comment>
   </data>
+  <data name="Item_PictureOnSite" xml:space="preserve">
+    <value>Picture on sp-mod.com</value>
+    <comment>In a mod's description, in place of a picture that is kept on sp-mod.com and has no text of its own: SSPTMM doesn't load those.</comment>
+  </data>
   <data name="Options_CardPicturesSummary" xml:space="preserve">
-    <value>Each mod's own picture, out of focus, behind its card - as Steam draws its rows.</value>
+    <value>The colour of each mod's tile, out of focus, behind its card - as Steam draws its rows.</value>
     <comment>Options, Picture behind each subscribed mod: the line on show. The rest is behind the "?".</comment>
   </data>
   <data name="Options_CardPicturesDescription" xml:space="preserve">
@@ -9671,7 +9427,7 @@ See Dependencies and Conflicts.</value>
     <comment>Your collections with none: heading.</comment>
   </data>
   <data name="Collections_EmptyBody" xml:space="preserve">
-    <value>A collection is a set of mods at exact versions - yours, a friend's, or one from sp-mod.com. Create one from what you have installed, or add one a friend shared.</value>
+    <value>A collection is a set of mods at exact versions - yours or a friend's. Create one from what you have installed, or add one a friend shared.</value>
     <comment>Your collections with none: what a collection is and how to get one.</comment>
   </data>
   <data name="Collections_ChipUpdate" xml:space="preserve">

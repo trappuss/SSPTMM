@@ -7,6 +7,8 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using TCFModManager.App.Services;
 using TCFModManager.Core.Markup;
+using TCFModManager.Core.Services;
+using TCFModManager.App.Localization;
 
 namespace TCFModManager.App.Behaviors.Markup;
 
@@ -86,7 +88,9 @@ public sealed class MarkupRenderer
     /// <summary>The whole document, sized from <paramref name="baseSize"/> (the host's font size).</summary>
     public static FlowDocument Render(MarkupDocument document, double baseSize)
     {
-        var renderer = new MarkupRenderer(baseSize, SpModMarkup.Media(document));
+        var renderer = new MarkupRenderer(
+            baseSize,
+            [.. SpModMarkup.Media(document).Where(m => m.Kind == MarkupMediaKind.Video || !SitePictures.IsSites(m.Url))]);
         return renderer.Document(document.Blocks);
     }
 
@@ -542,6 +546,8 @@ public sealed class MarkupRenderer
 
     private FrameworkElement Picture(MarkupImage image, string? href)
     {
+        if (SitePictures.IsSites(image.Source)) return SitePicture(image, href);
+
         var picture = new RemotePicture { Url = image.Source, Cursor = Cursors.Hand };
         if (!string.IsNullOrWhiteSpace(image.Alt)) picture.ToolTip = image.Alt;
 
@@ -568,6 +574,32 @@ public sealed class MarkupRenderer
         };
 
         return host;
+    }
+
+    // Fork (1.5.1): a picture kept on sp-mod.com is not loaded (see SitePictures). Its alternative
+    // text stands in for it, or a line saying where it is; a link around it still works.
+    private static FrameworkElement SitePicture(MarkupImage image, string? href)
+    {
+        var label = new TextBlock
+        {
+            Text = string.IsNullOrWhiteSpace(image.Alt) ? Strings.Item_PictureOnSite : image.Alt,
+            FontStyle = FontStyles.Italic,
+            Foreground = LinkText,
+            TextWrapping = TextWrapping.Wrap,
+        };
+
+        if (href is not null && !(SitePictures.IsSites(href) && MarkupActions.IsPictureLink(href, image.Source)))
+        {
+            label.Cursor = Cursors.Hand;
+            label.ToolTip = href;
+            label.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                MarkupActions.OpenLink(href);
+            };
+        }
+
+        return label;
     }
 
     private static bool IsPicturesOnly(IReadOnlyList<MarkupInline> inlines)

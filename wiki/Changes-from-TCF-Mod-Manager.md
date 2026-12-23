@@ -45,12 +45,14 @@ Manager 1.19.0-beta does is still here, under Steam's names:
   Only, Description Only) and **Filter by Date**.
 - Each active filter shows as a chip; click it to remove that filter.
 - **Per page** of 10, 15, 30, 50 or **Infinite** (more loads as you scroll), remembered per page.
-- **Hover popups** with a slideshow of the mod's pictures, and **Quick View** with Subscribe and Add
+- **Hover popups** with a slideshow of the pictures in the mod's description (not those kept on
+  sp-mod.com), and **Quick View** with Subscribe and Add
   to Collection; the arrow keys step through the list.
 - Badges on every card for installed, update available and disabled.
 - **Item page** with Description, Comments, Change Notes and Versions tabs, a strip of pictures and
   videos, a full-size picture viewer and YouTube videos in the app. Descriptions show exactly as
-  written on sp-mod.com, including tables, code, warnings and animated GIFs.
+  written on sp-mod.com, including tables, code, warnings and animated GIFs - except pictures
+  kept on sp-mod.com, which show as text (from 1.5.1).
 - Required Items (ticked when installed), Required By and More By.
 - sp-mod.com's own details on the item page: the multiplayer-cheat warning, the "may change your
   profile" notice, VirusTotal scans, licence, plugin GUID, source links, Passed Verification and the
@@ -58,8 +60,8 @@ Manager 1.19.0-beta does is still here, under Steam's names:
 - A **Versions** tab on the item page: each version's SPT range, size, downloads, Fika status and
   requirements, with **Install this version** or **Switch to this version**. (TCF Mod Manager lists
   versions and installs older ones from its details view.)
-- **Comments**: sp-mod.com's comments, inside the app. Sign in once to reply or react.
-- **Authors' pages** (Workshop Items, Collections, Addons, followers) and **Follow authors**.
+- **Comments**: the mod's sp-mod.com page at its comments, inside the app. Sign in once to reply or react.
+- **Authors' pages** (Workshop Items, Addons) and **Follow authors**.
 
 ![Item page](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/04-item.png)
 
@@ -111,13 +113,8 @@ Manager 1.19.0-beta does is still here, under Steam's names:
 
 ![Your collections](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/08-your-collections.png)
 
-- **Public collections from sp-mod.com**: browse, search (also by who made them), filter by SPT
-  version and sort six ways.
-- A collection's page shows each item's note from its author, the version each mod gets on your SPT,
-  and how much of it you already have.
-- **Subscribe to all** at the newest version for your SPT, or for the collection's SPT, with **Add
-  Only** or **Overwrite My Subscriptions** shown before anything changes. **Update all (N)**.
-- **Favorite** public collections; Favorites marks the ones that changed since you last looked.
+- **Subscribe to all**, with **Add Only** or **Overwrite My Subscriptions** shown before anything
+  changes. **Update all (N)**.
 - **Your collections** (TCF Mod Manager's mod lists) as a grid of cards, with **Add from code**,
   **Follow a shared file**, **Add to Collection** and **Save to Collection** added to saving what's
   installed and importing list files.
@@ -171,7 +168,8 @@ Manager 1.19.0-beta does is still here, under Steam's names:
 
 - No telemetry. Every server SSPTMM talks to, what it sends and every file it writes are listed in
   [Files and network](Files-and-Network).
-- The `Referer` that sp-mod.com's picture server needs is sent only to sp-mod.com.
+- No picture is loaded from sp-mod.com, which keeps them for its own website: mods show a coloured
+  tile instead (from 1.5.1).
 - Closing SSPTMM with update notifications off removes its Windows notification registration.
 
 ## Fixed compared with TCF Mod Manager 1.19.0-beta

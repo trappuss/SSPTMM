@@ -6141,7 +6141,7 @@
     <value>Моды для Single Player Tarkov</value>
   </data>
   <data name="Workshop_BannerBody" xml:space="preserve">
-    <value>Находите моды, аддоны и коллекции и добавляйте их в свою установку SPT одним нажатием кнопки.</value>
+    <value>Находите моды и аддоны и добавляйте их в свою установку SPT одним нажатием кнопки.</value>
   </data>
   <data name="Workshop_SptVersionHeader" xml:space="preserve">
     <value>ВЕРСИЯ SPT</value>
@@ -6376,9 +6376,6 @@
   </data>
   <data name="Item_ProfileNoticeMore" xml:space="preserve">
     <value>Подробнее.</value>
-  </data>
-  <data name="Item_CommentsNone" xml:space="preserve">
-    <value>У этого предмета нет раздела комментариев на sp-mod.com.</value>
   </data>
   <data name="Subscribe_RequiredTitle" xml:space="preserve">
     <value>Дополнительные необходимые предметы</value>
@@ -7075,15 +7072,6 @@
   <data name="Workshop_BrowseCollectionsHeader" xml:space="preserve">
     <value>КОЛЛЕКЦИИ</value>
   </data>
-  <data name="Collections_Title" xml:space="preserve">
-    <value>Обзор коллекций</value>
-  </data>
-  <data name="Collections_BrowsingTitle" xml:space="preserve">
-    <value>Просмотр: Коллекции</value>
-  </data>
-  <data name="Collections_Breadcrumb" xml:space="preserve">
-    <value>Коллекции</value>
-  </data>
   <data name="Collections_ByFormat" xml:space="preserve">
     <value>Автор: {0}</value>
   </data>
@@ -7096,173 +7084,17 @@
   <data name="Collections_Contains_many" xml:space="preserve">
     <value>Содержит {0:N0} предметов</value>
   </data>
-  <data name="Collections_AllSptVersions" xml:space="preserve">
-    <value>Все версии SPT</value>
-  </data>
-  <data name="Collections_SortMostRecent" xml:space="preserve">
-    <value>Последние</value>
-  </data>
-  <data name="Collections_SearchPlaceholder" xml:space="preserve">
-    <value>Поиск коллекций или их авторов, или вставьте ссылку</value>
-  </data>
-  <data name="Collections_RefreshToolTip" xml:space="preserve">
-    <value>Заново загрузить коллекции с sp-mod.com</value>
-  </data>
-  <data name="Collections_SptFilterToolTip" xml:space="preserve">
-    <value>Только коллекции для этой версии SPT</value>
-  </data>
-  <data name="Collections_SidebarNote" xml:space="preserve">
-    <value>Коллекции - это публичные списки модов на sp-mod.com. Подписка на коллекцию устанавливает каждый предмет в версии для вашей версии SPT; предметы без такой версии пропускаются и перечисляются заранее.</value>
-  </data>
-  <data name="Collections_Loading" xml:space="preserve">
-    <value>Загрузка коллекций с sp-mod.com...</value>
-  </data>
-  <data name="Collections_NoMatches" xml:space="preserve">
-    <value>Ни одна коллекция не подходит под ваши фильтры.</value>
-  </data>
-  <data name="Collections_LoadFailedFormat" xml:space="preserve">
-    <value>Не удалось загрузить коллекции с sp-mod.com: {0}</value>
-  </data>
   <data name="Collection_ViewOnSite" xml:space="preserve">
     <value>Открыть на sp-mod.com</value>
   </data>
   <data name="Collection_ViewOnSiteToolTip" xml:space="preserve">
     <value>Открыть страницу этой коллекции на sp-mod.com</value>
   </data>
-  <data name="Collection_Loading" xml:space="preserve">
-    <value>Загрузка коллекции с sp-mod.com...</value>
-  </data>
   <data name="Collection_TryAgain" xml:space="preserve">
     <value>Повторить</value>
   </data>
-  <data name="Collection_PublicGone" xml:space="preserve">
-    <value>Этой коллекции больше нет на sp-mod.com, или она не публичная.</value>
-  </data>
-  <data name="Collection_PublicLoadFailedFormat" xml:space="preserve">
-    <value>Не удалось загрузить коллекцию с sp-mod.com: {0}</value>
-  </data>
   <data name="Collection_ListAuthorToolTip" xml:space="preserve">
     <value>Открыть страницу автора в Мастерской</value>
-  </data>
-  <data name="Collection_ForSptFormat" xml:space="preserve">
-    <value>Для SPT {0}</value>
-  </data>
-  <data name="Collection_NotInCatalogNote" xml:space="preserve">
-    <value>Пока нет в копии каталога sp-mod.com в этом приложении - нажмите, чтобы открыть на sp-mod.com, или обновите каталог в параметрах поиска «Обзора».</value>
-  </data>
-  <data name="Collection_AddonForFormat" xml:space="preserve">
-    <value>Аддон для {0} - «Подписаться на все» установит его вместе с модом.</value>
-  </data>
-  <data name="Collection_NoVersionForSptFormat" xml:space="preserve">
-    <value>Нет версии для SPT {0}</value>
-  </data>
-  <data name="Collection_UpdateToFormat" xml:space="preserve">
-    <value>Установлена {0} - для SPT {2} нужна версия {1}</value>
-  </data>
-  <data name="Collection_InstalledVersionFormat" xml:space="preserve">
-    <value>Установлена {0}</value>
-  </data>
-  <data name="Collection_VersionForSptFormat" xml:space="preserve">
-    <value>{0} для SPT {1}</value>
-  </data>
-  <data name="Collection_SummarySubscribedFormat" xml:space="preserve">
-    <value>В подписках {0:N0} из {1:N0} модов</value>
-  </data>
-  <data name="Collection_SummaryChecking" xml:space="preserve">
-    <value>поиск версии каждого предмета для вашей версии SPT...</value>
-  </data>
-  <data name="Collection_SummaryUpdates_one" xml:space="preserve">
-    <value>{0:N0} можно обновить</value>
-  </data>
-  <data name="Collection_SummaryUpdates_few" xml:space="preserve">
-    <value>{0:N0} можно обновить</value>
-  </data>
-  <data name="Collection_SummaryUpdates_many" xml:space="preserve">
-    <value>{0:N0} можно обновить</value>
-  </data>
-  <data name="Collection_SummaryNoVersion_one" xml:space="preserve">
-    <value>у {0:N0} нет версии для SPT {1}</value>
-  </data>
-  <data name="Collection_SummaryNoVersion_few" xml:space="preserve">
-    <value>у {0:N0} нет версии для SPT {1}</value>
-  </data>
-  <data name="Collection_SummaryNoVersion_many" xml:space="preserve">
-    <value>у {0:N0} нет версии для SPT {1}</value>
-  </data>
-  <data name="Collection_SummaryGone_one" xml:space="preserve">
-    <value>{0:N0} больше нет на sp-mod.com</value>
-  </data>
-  <data name="Collection_SummaryGone_few" xml:space="preserve">
-    <value>{0:N0} больше нет на sp-mod.com</value>
-  </data>
-  <data name="Collection_SummaryGone_many" xml:space="preserve">
-    <value>{0:N0} больше нет на sp-mod.com</value>
-  </data>
-  <data name="Collection_WhichVersionsTitle" xml:space="preserve">
-    <value>Какие версии?</value>
-  </data>
-  <data name="Collection_WhichVersionsBodyFormat" xml:space="preserve">
-    <value>Эта коллекция создана для SPT {0}, а в этой установке SPT {1}. Подписаться на версию каждого предмета для SPT {1} (предметы без неё будут пропущены) или на его версию для SPT {0}, как было у автора коллекции?</value>
-  </data>
-  <data name="Collection_VersionsForYoursFormat" xml:space="preserve">
-    <value>Для моей SPT ({0})</value>
-  </data>
-  <data name="Collection_VersionsForListFormat" xml:space="preserve">
-    <value>Для SPT коллекции ({0})</value>
-  </data>
-  <data name="Collection_FindingVersionsFormat" xml:space="preserve">
-    <value>Поиск версии каждого предмета для SPT {0}...</value>
-  </data>
-  <data name="Collection_LeftOut_one" xml:space="preserve">
-    <value>{0:N0} предмет будет пропущен:</value>
-  </data>
-  <data name="Collection_LeftOut_few" xml:space="preserve">
-    <value>{0:N0} предмета будут пропущены:</value>
-  </data>
-  <data name="Collection_LeftOut_many" xml:space="preserve">
-    <value>{0:N0} предметов будут пропущены:</value>
-  </data>
-  <data name="Collection_LeftOutItemFormat" xml:space="preserve">
-    <value>{0} - {1}</value>
-  </data>
-  <data name="Collection_AndMore_one" xml:space="preserve">
-    <value>и ещё {0:N0}</value>
-  </data>
-  <data name="Collection_AndMore_few" xml:space="preserve">
-    <value>и ещё {0:N0}</value>
-  </data>
-  <data name="Collection_AndMore_many" xml:space="preserve">
-    <value>и ещё {0:N0}</value>
-  </data>
-  <data name="Collection_SkipNoVersionFormat" xml:space="preserve">
-    <value>нет версии для SPT {0}</value>
-  </data>
-  <data name="Collection_SkipNotChecked" xml:space="preserve">
-    <value>не удалось узнать версию у sp-mod.com</value>
-  </data>
-  <data name="Collection_ShowMore" xml:space="preserve">
-    <value>Показать больше</value>
-  </data>
-  <data name="Collection_ShowLess" xml:space="preserve">
-    <value>Свернуть</value>
-  </data>
-  <data name="Collection_NothingToSubscribeFormat" xml:space="preserve">
-    <value>Ни на один предмет из этой коллекции нельзя подписаться для SPT {0} - причины перечислены ниже.</value>
-  </data>
-  <data name="Collections_SortOldest" xml:space="preserve">
-    <value>Сначала старые</value>
-  </data>
-  <data name="Collections_SortMostItems" xml:space="preserve">
-    <value>Больше всего предметов</value>
-  </data>
-  <data name="Collections_SortFewestItems" xml:space="preserve">
-    <value>Меньше всего предметов</value>
-  </data>
-  <data name="Collections_ReadingFormat" xml:space="preserve">
-    <value>Чтение коллекций с sp-mod.com... {0:N0} из {1:N0}</value>
-  </data>
-  <data name="Collections_MoreItemsFormat" xml:space="preserve">
-    <value>+{0:N0}</value>
   </data>
   <data name="Options_TabsBackgroundHeader" xml:space="preserve">
     <value>Вкладки и фон</value>
@@ -7324,35 +7156,11 @@
   <data name="Author_WorkshopItems" xml:space="preserve">
     <value>Предметы Мастерской</value>
   </data>
-  <data name="Author_TabCollections" xml:space="preserve">
-    <value>Коллекции</value>
-  </data>
-  <data name="Author_Followers" xml:space="preserve">
-    <value>Подписчики</value>
-  </data>
-  <data name="Author_MemberSinceFormat" xml:space="preserve">
-    <value>Участник с {0:d MMM yyyy}</value>
-  </data>
-  <data name="Author_Staff" xml:space="preserve">
-    <value>Персонал</value>
-  </data>
   <data name="Author_ShowingFormat" xml:space="preserve">
     <value>Записи {0}-{1} из {2}</value>
   </data>
   <data name="Author_NoItemsFormat" xml:space="preserve">
     <value>В каталоге нет предметов автора {0}.</value>
-  </data>
-  <data name="Author_NoCollections" xml:space="preserve">
-    <value>Нет публичных коллекций.</value>
-  </data>
-  <data name="Author_Reading" xml:space="preserve">
-    <value>Чтение страницы автора на sp-mod.com...</value>
-  </data>
-  <data name="Author_PageNotFound" xml:space="preserve">
-    <value>Страница автора на sp-mod.com не найдена.</value>
-  </data>
-  <data name="Author_PageFailedFormat" xml:space="preserve">
-    <value>Не удалось прочитать страницу автора на sp-mod.com: {0}</value>
   </data>
   <data name="Author_NoPage" xml:space="preserve">
     <value>Страница этого автора на sp-mod.com здесь неизвестна, поэтому показаны только его предметы.</value>
@@ -7391,7 +7199,7 @@
     <value>В избранном</value>
   </data>
   <data name="Collection_FavoriteToolTip" xml:space="preserve">
-    <value>Хранить эту коллекцию в разделе Ваши предметы &gt; Избранное, где видно, когда автор её меняет</value>
+    <value>Оставить эту коллекцию здесь или убрать её</value>
   </data>
   <data name="Favorites_Title" xml:space="preserve">
     <value>Избранное</value>
@@ -7402,17 +7210,8 @@
   <data name="Favorites_Browse" xml:space="preserve">
     <value>Обзор коллекций</value>
   </data>
-  <data name="Favorites_Checking" xml:space="preserve">
-    <value>Проверка каждой коллекции на sp-mod.com на изменения...</value>
-  </data>
   <data name="Favorites_Empty" xml:space="preserve">
-    <value>В избранном пока пусто. Добавьте коллекцию в избранное с её страницы или из быстрого просмотра, и она будет храниться здесь.</value>
-  </data>
-  <data name="Favorites_Changed" xml:space="preserve">
-    <value>Изменена с тех пор, как вы открывали её в последний раз</value>
-  </data>
-  <data name="Favorites_CouldNotCheck" xml:space="preserve">
-    <value>Сейчас проверить не удалось</value>
+    <value>В избранном пусто. Здесь перечислены коллекции, добавленные в избранное в SSPTMM 1.5.0 или более ранних версиях.</value>
   </data>
   <data name="App_DataProblemTitle" xml:space="preserve">
     <value>Файл данных требует внимания</value>
@@ -8020,7 +7819,7 @@
     <value>О программе</value>
   </data>
   <data name="About_Description" xml:space="preserve">
-    <value>Менеджер модов для SPT, который выглядит и работает как Мастерская Steam: находите моды и коллекции на sp-mod.com, подписывайтесь и держите установку в актуальном состоянии.</value>
+    <value>Менеджер модов для SPT, который выглядит и работает как Мастерская Steam: находите моды на sp-mod.com, подписывайтесь и держите установку в актуальном состоянии.</value>
   </data>
   <data name="About_VersionFormat" xml:space="preserve">
     <value>Версия {0}</value>
@@ -8124,8 +7923,11 @@
   <data name="Options_CardPicturesHeader" xml:space="preserve">
     <value>Картинка за каждым модом в подписках</value>
   </data>
+  <data name="Item_PictureOnSite" xml:space="preserve">
+    <value>Картинка на sp-mod.com</value>
+  </data>
   <data name="Options_CardPicturesSummary" xml:space="preserve">
-    <value>Собственная картинка каждого мода, размытая, за его карточкой - как Steam рисует свои строки.</value>
+    <value>Цвет плитки каждого мода, размытый, за его карточкой - как Steam рисует свои строки.</value>
   </data>
   <data name="Options_CardPicturesDescription" xml:space="preserve">
     <value>В «Ваших подписках», в видах «Карточки» и «Список». Если выключить, карточки будут простыми - стоит попробовать, если страница медленно прокручивается. Вступает в силу при следующем открытии страницы.</value>
@@ -8233,7 +8035,7 @@
     <value>Коллекций пока нет</value>
   </data>
   <data name="Collections_EmptyBody" xml:space="preserve">
-    <value>Коллекция - это набор модов в точных версиях: ваш, друга или с sp-mod.com. Создайте коллекцию из того, что у вас установлено, или добавьте ту, которой поделился друг.</value>
+    <value>Коллекция - это набор модов в точных версиях: ваш или друга. Создайте коллекцию из того, что у вас установлено, или добавьте ту, которой поделился друг.</value>
   </data>
   <data name="Collections_ChipUpdate" xml:space="preserve">
     <value>Обновление</value>

@@ -138,6 +138,16 @@ public partial class App : Application
         // is gone, so its own log is the only record of it) and clears out the staged files.
         AppUpdateInstaller.SweepAfterStartup();
 
+        // Fork (1.5.1): the index of sp-mod.com's public lists, which older versions kept.
+        try
+        {
+            System.IO.File.Delete(System.IO.Path.Combine(AppPaths.DataDirectory, "collections_index.json"));
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            AppLog.Debug("Collections", $"old list index not deleted: {ex.Message}");
+        }
+
         // Removed mods whose time is up under Keep removed mods are deleted from the install's holding
         // folder (D27) - off the UI thread, since a large held mod takes a moment to delete.
         var pruneInstall = SptInstallationService.ToGameRoot(new SettingsService().Load().SptInstallPath);

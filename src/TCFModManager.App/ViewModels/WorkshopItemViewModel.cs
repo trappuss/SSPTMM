@@ -187,10 +187,12 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
 
         // The screenshot strip: the mod's own picture first, then every picture and video in its
         // description, in the order they appear there.
-        if (!string.IsNullOrWhiteSpace(Mod.Thumbnail))
+        if (SitePictures.Loadable(Mod.Thumbnail) is not null)
             Gallery.Add(new MarkupMedia(MarkupMediaKind.Image, Mod.Thumbnail!, Mod.Thumbnail!, Mod.Name, null));
         foreach (var media in SpModMarkup.Media(SpModMarkup.Parse(DescriptionHtml)))
         {
+            // Fork (1.5.1): not the ones kept on sp-mod.com, which are not loaded here.
+            if (SitePictures.IsSites(media.Kind == MarkupMediaKind.Image ? media.Url : media.Thumbnail)) continue;
             if (!Gallery.Any(g => string.Equals(g.Url, media.Url, StringComparison.OrdinalIgnoreCase))) Gallery.Add(media);
         }
 
@@ -457,11 +459,32 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
 
     public bool HasGallery => Gallery.Count > 1;
 
+    // Fork (1.5.1): something for the big preview to show.
+    public bool HasMedia => SelectedMedia is not null;
+
+    // The square at the head of the right-hand column. With no preview beside it, a tile alone
+    // would only hold the panel open.
+    public bool ShowsCover => !string.IsNullOrWhiteSpace(Thumbnail) && HasMedia;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedIsVideo))]
+    [NotifyPropertyChangedFor(nameof(HasMedia))]
+    [NotifyPropertyChangedFor(nameof(ShowsCover))]
     private MarkupMedia? _selectedMedia;
 
     public bool SelectedIsVideo => SelectedMedia?.Kind == MarkupMediaKind.Video;
+
+    // Fork (1.5.1): a description's picture that would not load leaves the strip, and the next one
+    // takes its place in the preview. A video stays: it plays without its still.
+    public void PictureFailed(string? address)
+    {
+        if (SelectedMedia is not { Kind: MarkupMediaKind.Image } media || media.Thumbnail != address) return;
+
+        var at = Gallery.IndexOf(media);
+        Gallery.Remove(media);
+        SelectedMedia = Gallery.Count == 0 ? null : Gallery[Math.Clamp(at, 0, Gallery.Count - 1)];
+        OnPropertyChanged(nameof(HasGallery));
+    }
 
     [RelayCommand]
     private void SelectMedia(MarkupMedia? media)
@@ -481,7 +504,8 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
     [RelayCommand]
     private void OpenCover()
     {
-        if (Thumbnail is { Length: > 0 } cover) AppServices.MediaViewer.Show(Gallery, cover);
+        if (SitePictures.Loadable(Thumbnail) is { } cover) AppServices.MediaViewer.Show(Gallery, cover);
+        else OpenSelectedMedia();
     }
 
     // ------------------------------------------------------------------ related items

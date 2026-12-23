@@ -20,6 +20,13 @@ public partial class QuickViewOverlay : UserControl
     public QuickViewOverlay()
     {
         InitializeComponent();
+
+        // Later, not from inside the binding that set the address.
+        PreviewPicture.Failed += (_, _) =>
+        {
+            var address = PreviewPicture.Url;
+            Dispatcher.BeginInvoke(() => _watched?.PictureFailed(address));
+        };
     }
 
     public bool IsOpen => _viewModel is not null;
@@ -99,7 +106,7 @@ public partial class QuickViewOverlay : UserControl
     private void SyncPreviewStretch()
     {
         var item = _watched;
-        var first = item?.SelectedMedia is { } media && ReferenceEquals(item.Gallery.FirstOrDefault(), media);
+        var first = item?.SelectedMedia is { } media && media.Url == item.Mod.Thumbnail;
         PreviewPicture.StretchDirection = first || item?.SelectedIsVideo == true
             ? StretchDirection.Both
             : StretchDirection.DownOnly;

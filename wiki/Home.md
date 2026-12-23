@@ -4,10 +4,13 @@
 
 SSPTMM is a Windows app for finding, installing and keeping track of
 [SPT](https://sp-tarkov.com) (Single Player Tarkov) mods. It looks and works like Steam's Workshop.
-Mods and collections come from [sp-mod.com](https://sp-mod.com); nothing needs an account or an API
+Mods come from [sp-mod.com](https://sp-mod.com); nothing needs an account or an API
 key.
 
-![Browse](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/03c-browse-hover.png)
+![Workshop Home](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/31-mod-tiles.png)
+
+*Some pictures in this wiki are from before 1.5.1 and show mods' own artwork. From 1.5.1 mods have a
+coloured tile instead, as above.*
 
 ## Where to start
 
@@ -23,7 +26,7 @@ key.
 | [Workshop](Workshop) | Home, Browse, item pages, authors - finding mods. |
 | [Subscribing and downloads](Subscribing-and-Downloads) | What happens when you press Subscribe, the downloads bar, Download only, Install from file. |
 | [Subscribed items](Subscribed-Items) | Everything in your SPT install: update, enable, disable, pin, group, unsubscribe. |
-| [Collections](Collections) | sp-mod.com's public collections, your own, and sharing them. |
+| [Collections](Collections) | Your own lists of mods, and sharing them. |
 | [Tools](Tools) | Configs, Dependencies and Conflicts, Diagnose logs, Mod footprint, Server map. |
 | [Diagnose logs](Diagnose-Logs) | What went wrong in SPT's logs, and which mod it came from. |
 | [Options](Options) | Every setting, card by card. |

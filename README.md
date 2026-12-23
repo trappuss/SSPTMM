@@ -3,10 +3,13 @@
 # SSPTMM - Steamified SPT Mod Manager
 
 A Windows app for finding, installing and keeping track of [SPT](https://sp-tarkov.com) (Single
-Player Tarkov) mods, laid out and styled like Steam's Workshop. Mods and collections come from
+Player Tarkov) mods, laid out and styled like Steam's Workshop. Mods come from
 [sp-mod.com](https://sp-mod.com); nothing needs an account or an API key.
 
-![Browse](docs/images/03c-browse-hover.png)
+![Workshop Home](docs/images/31-mod-tiles.png)
+
+*Some pictures further down are from before 1.5.1 and show mods' own artwork. From 1.5.1 mods have a
+coloured tile instead, as above.*
 
 **[Download the latest release](https://github.com/trappuss/SSPTMM/releases/latest)** ·
 **[Wiki](https://github.com/trappuss/SSPTMM/wiki)** ·
@@ -26,7 +29,7 @@ Player Tarkov) mods, laid out and styled like Steam's Workshop. Mods and collect
   for troubleshooting), pin, spot re-uploads, and a warning before removing a mod that changes your
   profile. Right-click a mod to rename it, add a note, skip an update, or go back to the version an
   update replaced; with several picked, the menu acts on them all.
-- **Collections** - public collections from sp-mod.com, your own collections, and sharing them with
+- **Collections** - your own collections of mods, and sharing them with
   friends by code, file or shared folder.
 - **Play** - start the server and the game, read the server log, close the game, and open the tools
   your mods installed (SVM's Greed, give-ui...). Before you launch it warns about conflicts and about
@@ -47,7 +50,7 @@ Player Tarkov) mods, laid out and styled like Steam's Workshop. Mods and collect
 | | |
 |---|---|
 | ![Workshop Home](docs/images/02b-workshop-home.png) | ![Item page](docs/images/04-item.png) |
-| ![Subscribed items](docs/images/07-subscribed-cards.png) | ![Collection](docs/images/06b-collection-items.png) |
+| ![Subscribed items](docs/images/07-subscribed-cards.png) | ![Collection](docs/images/08b-your-collection.png) |
 | ![Your collections](docs/images/08-your-collections.png) | ![Diagnose logs](docs/images/11-diagnose.png) |
 | ![Hosting Fika on the Play page](docs/images/21-fika-host.png) | ![Join from an invite](docs/images/24-join-invite.png) |
 
@@ -152,8 +155,7 @@ folder. **Open** starts it in the right folder, and the folder button opens the 
 
 ### Collections you can share
 
-- **Browse sp-mod.com's public collections** inside the app.
-- **Subscribe to all** of a collection, at the versions for your SPT or the collection's.
+- **Subscribe to all** of a collection, at the versions it lists.
 - **Make your own** from the mods you have installed.
 - **Share with friends in three ways:**
   - a **share code**: one line of text that fits in a Discord message;
@@ -221,9 +223,9 @@ with a **Diagnose logs** button.
 
 ### A Steam Workshop to browse
 
-- **Browsing:** hover previews with each mod's pictures, Quick View, authors' pages, and following
+- **Browsing:** hover previews, Quick View, authors' pages, and following
   authors.
-- **Item pages:** sp-mod.com's comments, change notes for every version, and YouTube videos, all
+- **Item pages:** the mod's sp-mod.com page with its comments, change notes for every version, and YouTube videos, all
   inside the app.
 - **Badges:** every card shows whether you have the mod, it needs an update, or it's disabled.
 - **Addons:** addons sit among the mods on their own cards, marked with a puzzle piece and the mod

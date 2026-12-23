@@ -44,7 +44,14 @@ public partial class WorkshopItemView : UserControl
     {
         InitializeComponent();
 
-        _commentsView = new SpModComments(Scroll, CommentsHost, CommentsOff, CommentsFallback,
+        // Later, not from inside the binding that set the address.
+        PreviewPicture.Failed += (_, _) =>
+        {
+            var address = PreviewPicture.Url;
+            Dispatcher.BeginInvoke(() => _viewModel?.PictureFailed(address));
+        };
+
+        _commentsView = new SpModComments(Scroll, CommentsHost, CommentsFallback,
             () => _viewModel is { IsCommentsShown: true } shown ? shown.CommentsUrl : null);
 
         Scroll.ScrollChanged += (_, e) =>
@@ -211,7 +218,7 @@ public partial class WorkshopItemView : UserControl
     private void SyncPreviewStretch()
     {
         var media = _viewModel?.SelectedMedia;
-        var first = _viewModel is not null && media is not null && ReferenceEquals(_viewModel.Gallery.FirstOrDefault(), media);
+        var first = _viewModel is not null && media is not null && media.Url == _viewModel.Mod.Thumbnail;
         PreviewPicture.StretchDirection = first || _viewModel?.SelectedIsVideo == true
             ? StretchDirection.Both
             : StretchDirection.DownOnly;

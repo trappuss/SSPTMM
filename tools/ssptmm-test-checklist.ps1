@@ -22,7 +22,7 @@ $steps = @(
 
     @{ Section = 'Workshop' }
     'Workshop > Browse: filter by your SPT version, search for a mod, change the sort. The results make sense.'
-    'Hover a card (its pictures slide by), open Quick View (magnifier), open an item page. The Description, Comments, Change Notes and Versions tabs all show.'
+    'Hover a card (its coloured tile, or pictures from other sites if its description has any), open Quick View (magnifier), open an item page. The Description, Comments, Change Notes and Versions tabs all show.'
     'Search the Workshop for SSPTMM and for TCF Mod Manager. Neither appears as a mod you can subscribe to.'
 
     @{ Section = 'Subscribe' }
@@ -39,7 +39,7 @@ $steps = @(
     'Update: if an installed mod has an update, update it (S if none has). The new version is installed.'
 
     @{ Section = 'Collections' }
-    'Collections > Browse: open a public collection and use Subscribe to all on a small one. Its items install at versions for your SPT.'
+    'Browse > Collections opens sp-mod.com''s public lists in your browser.'
     'Your collections > Create from installed mods. Open it, Share with friends > Copy share code. Add from code with that code gives the same list.'
 
     @{ Section = 'Play' }

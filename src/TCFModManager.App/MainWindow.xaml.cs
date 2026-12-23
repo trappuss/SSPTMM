@@ -199,7 +199,6 @@ public partial class MainWindow : FluentWindow
         AppNavigation.CloseItemPageRequested += (_, _) =>
         {
             _quickView?.Close();
-            _collectionQuickView?.Close();
             // Forgotten first, so no page closing brings another back.
             _under.Clear();
             // On the way to another page: closing these is not going back to the one under them.
@@ -303,14 +302,7 @@ public partial class MainWindow : FluentWindow
 
         AppServices.QuickView.Requested += (_, request) =>
         {
-            _collectionQuickView?.Close();
             QuickView.Show(request);
-        };
-
-        AppServices.CollectionQuickView.Requested += (_, request) =>
-        {
-            _quickView?.Close();
-            CollectionQuickView.Show(request);
         };
 
         // A collection opened from anywhere opens as its Workshop page, over the page it came from.
@@ -365,7 +357,6 @@ public partial class MainWindow : FluentWindow
     private void Cover(FrameworkElement next)
     {
         _quickView?.Close();
-        _collectionQuickView?.Close();
         _under.Remove(next);
 
         if (TopPage is not { } top || ReferenceEquals(top, next)) return;
@@ -398,7 +389,7 @@ public partial class MainWindow : FluentWindow
     // False when it opened nothing: a list deleted since the link was drawn leaves the page as it was.
     private bool OpenCollection(CollectionRequest request)
     {
-        if (!request.IsPublic && (request.ListId is not { } listId || AppServices.ModLists.Find(listId) is null)) return false;
+        if (AppServices.ModLists.Find(request.ListId) is null) return false;
 
         Cover(CollectionPage);
         _opened[CollectionPage] = request;
@@ -710,12 +701,10 @@ public partial class MainWindow : FluentWindow
     {
         ModDetailsRequest { Mod.Name: { Length: > 0 } name } => name,
         AuthorRequest { Name: { Length: > 0 } name } => name,
-        CollectionRequest { ListId: { } id } when AppServices.ModLists.Find(id) is { } list => list.Name,
-        CollectionRequest { PublicSlug: { Length: > 0 } slug } => slug.Replace('-', ' '),
+        CollectionRequest { ListId: var id } when AppServices.ModLists.Find(id) is { } list => list.Name,
         _ => place.Page.Name switch
         {
             nameof(WorkshopHomePage) => Strings.Options_HomeWorkshop,
-            nameof(CollectionsBrowsePage) => Strings.Collections_Title,
             nameof(YourCollectionsPage) => Strings.Workshop_YourCollections,
             nameof(FavoriteCollectionsPage) => Strings.Favorites_Title,
             nameof(FollowedAuthorsPage) => Strings.FollowedAuthors_Title,

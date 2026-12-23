@@ -441,7 +441,6 @@
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:PlayPage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:WorkshopHomePage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:BrowsePage}" />
-                <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:CollectionsBrowsePage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:InstalledPage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:ModListsPage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:YourCollectionsPage}" />
@@ -523,9 +522,6 @@
         <!-- Steam's Quick View, over the pages and under the title bar; the update dialog and the
              picture viewer it can open go over it. -->
         <Border x:Name="QuickViewHost" Grid.Row="1" Grid.RowSpan="4" />
-
-        <!-- A collection's Quick View, the same way. -->
-        <Border x:Name="CollectionQuickViewHost" Grid.Row="1" Grid.RowSpan="4" />
 
         <!-- Host presenter for content dialogs, over everything but the picture viewer. -->
         <ContentPresenter

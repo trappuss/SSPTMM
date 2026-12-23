@@ -232,7 +232,7 @@
 
                             <StackPanel Grid.Column="0">
                                 <!-- The chosen picture or video, 636x358 on black; a click opens it full size. -->
-                                <Grid Height="358" Background="Black" ClipToBounds="True" Cursor="Hand" MouseLeftButtonUp="Preview_MouseLeftButtonUp">
+                                <Grid Height="358" Background="Black" ClipToBounds="True" Cursor="Hand" MouseLeftButtonUp="Preview_MouseLeftButtonUp" Visibility="{Binding HasMedia, Converter={StaticResource TrueToVisible}}">
                                     <markup:RemotePicture
                                         x:Name="PreviewPicture"
                                         LimitToNaturalSize="False"
@@ -349,7 +349,7 @@
                                     ClipToBounds="True"
                                     Cursor="Hand"
                                     MouseLeftButtonUp="Cover_MouseLeftButtonUp"
-                                    Visibility="{Binding Thumbnail, Converter={StaticResource NullToCollapsed}}">
+                                    Visibility="{Binding ShowsCover, Converter={StaticResource TrueToVisible}}">
                                     <Image Stretch="UniformToFill" behaviors:ThumbnailLoader.DecodeWidth="268" behaviors:ThumbnailLoader.Source="{Binding Thumbnail}" />
                                 </Grid>
                                 <TextBlock Margin="0,0,0,6" TextWrapping="Wrap" Visibility="{Binding Category, Converter={StaticResource NullToCollapsed}}">
@@ -1078,13 +1078,12 @@
                 </StackPanel>
 
                 <!-- ============================================================ Comments tab -->
-                <!-- sp-mod.com's own comments, embedded (see WorkshopItemView.xaml.cs). The page
+                <!-- the mod's sp-mod.com page, at its comments (see WorkshopItemView.xaml.cs). The page
                      does not scroll on this tab: the comments fill the space under the tabs and
                      scroll themselves. -->
                 <StackPanel x:Name="CommentsTab" Visibility="{Binding IsCommentsShown, Converter={StaticResource TrueToVisible}}">
                     <TextBlock Margin="0,0,0,8" FontSize="12" Foreground="{StaticResource SteamTextDim}" Text="{loc:Str Item_CommentsSignIn}" Visibility="{Binding Visibility, ElementName=CommentsHost}" />
                     <Border x:Name="CommentsHost" Background="{look:Brush #1B2838}" />
-                    <TextBlock x:Name="CommentsOff" Margin="0,20,0,0" HorizontalAlignment="Center" Foreground="{StaticResource SteamText}" Text="{loc:Str Item_CommentsNone}" Visibility="Collapsed" />
                     <StackPanel x:Name="CommentsFallback" Margin="0,20,0,0" HorizontalAlignment="Center" Visibility="Collapsed">
                         <TextBlock MaxWidth="520" Foreground="{StaticResource SteamText}" TextAlignment="Center" TextWrapping="Wrap" Text="{loc:Str Item_CommentsUnavailable}" />
                         <Button Margin="0,12,0,0" HorizontalAlignment="Center" Style="{StaticResource SteamBlueButton}" Content="{loc:Str Item_CommentsOpen}" Click="OpenComments_Click" />

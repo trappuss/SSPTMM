@@ -44,7 +44,9 @@ the other Workshop pages.
 
 ### On a card
 
-- **Hover** for Steam's popup: pictures, teaser, dates, SPT version, tags.
+- Each mod has a coloured tile, the same one every time: from 1.5.1 SSPTMM loads no pictures from
+  sp-mod.com, which keeps them for its own website.
+- **Hover** for Steam's popup: pictures from other sites, teaser, dates, SPT version, tags.
 - The **+** subscribes; the **magnifier** opens **Quick View** (arrow keys step through the list).
 - A badge shows when you have it installed, it has an update, or it is disabled.
 - **Right-click** for Open, Quick View, Subscribe, Download only, Add to Collection, Copy link, View
@@ -58,7 +60,9 @@ the other Workshop pages.
 
 - **Description** exactly as its author wrote it on sp-mod.com - tabs, tables, code, warnings,
   animated GIFs and videos - with the pictures in a strip and a full-size viewer.
-- **Comments** - sp-mod.com's own comments, inside the app (sign in once there to post).
+  A picture kept on sp-mod.com shows as its text; **View mod page** opens the page with all of them.
+- **Comments** - the mod's page on sp-mod.com, at its comments, inside the app (sign in once there to
+  post).
 - **Change Notes** - every version's notes. **Versions** - each version's SPT range (green when it
   runs on yours), size, downloads, Fika status and requirements, with **Install this version** /
   **Switch to this version**.
@@ -81,6 +85,7 @@ were opened.
 
 ## Authors
 
-Click an author's name for their page: Workshop Items, Collections and Addons (an addon opens its
-mod's page at the Addons tab), followers and member-since date. **Follow** them; **Authors you follow** (Your Items) lists them, and Home shows
+Click an author's name for their page: Workshop Items and Addons (an addon opens its mod's page at
+the Addons tab). **View on sp-mod.com** has the rest, such as their collections. **Follow** them;
+**Authors you follow** (Your Items) lists them, and Home shows
 what they posted recently. Follows are kept on this PC.

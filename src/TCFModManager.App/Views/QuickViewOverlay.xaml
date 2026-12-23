@@ -155,12 +155,22 @@
                         <!-- The pictures. -->
                         <StackPanel Grid.Column="0">
                             <Grid Height="308" Background="Black" ClipToBounds="True">
-                                <!-- The listing's own picture until the details arrive. -->
+                                <!-- The listing's own picture until the details arrive, and when they
+                                     bring nothing else to show. -->
                                 <Image
                                     Stretch="Uniform"
                                     behaviors:ThumbnailLoader.DecodeWidth="547"
-                                    behaviors:ThumbnailLoader.Source="{Binding Listing.Thumbnail}"
-                                    Visibility="{Binding HasItem, Converter={StaticResource FalseToVisible}}" />
+                                    behaviors:ThumbnailLoader.Source="{Binding Listing.Thumbnail}">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Item.HasMedia}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
                                 <!-- The chosen picture or video; a click opens it full size. -->
                                 <markup:RemotePicture
                                     x:Name="PreviewPicture"

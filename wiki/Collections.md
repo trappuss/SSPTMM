@@ -1,28 +1,6 @@
 # Collections
 
-Collections are lists of mods: public ones from sp-mod.com, and your own.
-
-## Public collections (Workshop > Browse ▾ > Collections: Most Recent)
-
-![Collections](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/05-collections-browse.png)
-
-- Search them (by name or by who made them, or paste a link), filter by SPT version, sort them.
-- A collection's page shows its description, each item with the author's note and the version it
-  gets on your SPT, and how much of it you already have.
-
-| A collection | Its items |
-|---|---|
-| ![A collection](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/06-collection.png) | ![Its items](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/06b-collection-items.png) |
-
-- **Subscribe to all** installs each item at its newest version for your SPT. A collection made for
-  another SPT asks **For My SPT** or **For the Collection's SPT**. You see what will change first,
-  with **Add Only** or **Overwrite My Subscriptions**.
-- **Unsubscribe from all** sets the items aside (disables them) or removes them.
-- **Update all**, there when any of its items you have installed has an update, updates them to the
-  version for your SPT. The arrow beside it, or a right-click on it, lists them so you can update
-  some and not others, as in [Subscribed items](Subscribed-Items).
-- **Save to Collection** makes your own copy. **Favorite** keeps it on Your Items > Favorites, which
-  marks the ones that changed since you last looked.
+Collections are lists of mods, each at an exact version: your own, and the ones friends share.
 
 ## Your collections (the Collections tab)
 
@@ -124,3 +102,23 @@ shouldn't have (interface mods, for example) to players only.
 - The copy is refused while the game runs from that folder, and when its `BepInEx`, `plugins` or
   `patchers` folder is a link to another folder: SSPTMM doesn't write through links. Some installers
   set the headless folder up with links; those folders have to be real folders for this to work.
+
+## A collection's page
+
+- **Subscribe to all** installs the collection's mods. You see what will change first, with
+  **Add Only** or **Overwrite My Subscriptions**.
+- **Unsubscribe from all** sets the items aside (disables them) or removes them.
+- **Update all**, there when any of its items you have installed has an update, updates them to the
+  version for your SPT. The arrow beside it, or a right-click on it, lists them so you can update
+  some and not others, as in [Subscribed items](Subscribed-Items).
+- **Save to Collection** makes a copy under a new name.
+
+## Public collections on sp-mod.com
+
+**Browse ▾ > Collections** opens sp-mod.com's public lists in your browser. SSPTMM can't show or
+subscribe to them itself: they are only on the website, which sp-mod.com's terms don't allow programs
+to read, and its API doesn't have them.
+
+One you subscribed to in 1.5.0 or older stays under Your collections as it was then, with **View on
+sp-mod.com** for what its author has changed since. Collections you favorited then are under
+**Your Items ▾ > Favorites**.

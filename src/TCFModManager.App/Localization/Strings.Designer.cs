@@ -1418,7 +1418,6 @@ internal static class Strings
     internal static string Item_ProfileNoticeLead => LocalizationService.Get("Item_ProfileNoticeLead");
     internal static string Item_ProfileNotice => LocalizationService.Get("Item_ProfileNotice");
     internal static string Item_ProfileNoticeMore => LocalizationService.Get("Item_ProfileNoticeMore");
-    internal static string Item_CommentsNone => LocalizationService.Get("Item_CommentsNone");
     internal static string Subscribe_RequiredTitle => LocalizationService.Get("Subscribe_RequiredTitle");
     internal static string Subscribe_RequiredIntroFormat => LocalizationService.Get("Subscribe_RequiredIntroFormat");
     internal static string Subscribe_RequiredClickNote => LocalizationService.Get("Subscribe_RequiredClickNote");
@@ -1637,63 +1636,13 @@ internal static class Strings
     internal static string Options_DownloadsSizeFormat => LocalizationService.Get("Options_DownloadsSizeFormat");
     internal static string Workshop_BrowseModsHeader => LocalizationService.Get("Workshop_BrowseModsHeader");
     internal static string Workshop_BrowseCollectionsHeader => LocalizationService.Get("Workshop_BrowseCollectionsHeader");
-    internal static string Collections_Title => LocalizationService.Get("Collections_Title");
-    internal static string Collections_BrowsingTitle => LocalizationService.Get("Collections_BrowsingTitle");
-    internal static string Collections_Breadcrumb => LocalizationService.Get("Collections_Breadcrumb");
     internal static string Collections_ByFormat => LocalizationService.Get("Collections_ByFormat");
     internal static string Collections_Contains(int count, params object?[] values) =>
         LocalizationService.Plural("Collections_Contains", count, values);
-    internal static string Collections_AllSptVersions => LocalizationService.Get("Collections_AllSptVersions");
-    internal static string Collections_SortMostRecent => LocalizationService.Get("Collections_SortMostRecent");
-    internal static string Collections_SearchPlaceholder => LocalizationService.Get("Collections_SearchPlaceholder");
-    internal static string Collections_RefreshToolTip => LocalizationService.Get("Collections_RefreshToolTip");
-    internal static string Collections_SptFilterToolTip => LocalizationService.Get("Collections_SptFilterToolTip");
-    internal static string Collections_SidebarNote => LocalizationService.Get("Collections_SidebarNote");
-    internal static string Collections_Loading => LocalizationService.Get("Collections_Loading");
-    internal static string Collections_NoMatches => LocalizationService.Get("Collections_NoMatches");
-    internal static string Collections_LoadFailedFormat => LocalizationService.Get("Collections_LoadFailedFormat");
     internal static string Collection_ViewOnSite => LocalizationService.Get("Collection_ViewOnSite");
     internal static string Collection_ViewOnSiteToolTip => LocalizationService.Get("Collection_ViewOnSiteToolTip");
-    internal static string Collection_Loading => LocalizationService.Get("Collection_Loading");
     internal static string Collection_TryAgain => LocalizationService.Get("Collection_TryAgain");
-    internal static string Collection_PublicGone => LocalizationService.Get("Collection_PublicGone");
-    internal static string Collection_PublicLoadFailedFormat => LocalizationService.Get("Collection_PublicLoadFailedFormat");
     internal static string Collection_ListAuthorToolTip => LocalizationService.Get("Collection_ListAuthorToolTip");
-    internal static string Collection_ForSptFormat => LocalizationService.Get("Collection_ForSptFormat");
-    internal static string Collection_NotInCatalogNote => LocalizationService.Get("Collection_NotInCatalogNote");
-    internal static string Collection_AddonForFormat => LocalizationService.Get("Collection_AddonForFormat");
-    internal static string Collection_NoVersionForSptFormat => LocalizationService.Get("Collection_NoVersionForSptFormat");
-    internal static string Collection_UpdateToFormat => LocalizationService.Get("Collection_UpdateToFormat");
-    internal static string Collection_InstalledVersionFormat => LocalizationService.Get("Collection_InstalledVersionFormat");
-    internal static string Collection_VersionForSptFormat => LocalizationService.Get("Collection_VersionForSptFormat");
-    internal static string Collection_SummarySubscribedFormat => LocalizationService.Get("Collection_SummarySubscribedFormat");
-    internal static string Collection_SummaryChecking => LocalizationService.Get("Collection_SummaryChecking");
-    internal static string Collection_SummaryUpdates(int count, params object?[] values) =>
-        LocalizationService.Plural("Collection_SummaryUpdates", count, values);
-    internal static string Collection_SummaryNoVersion(int count, params object?[] values) =>
-        LocalizationService.Plural("Collection_SummaryNoVersion", count, values);
-    internal static string Collection_SummaryGone(int count, params object?[] values) =>
-        LocalizationService.Plural("Collection_SummaryGone", count, values);
-    internal static string Collection_WhichVersionsTitle => LocalizationService.Get("Collection_WhichVersionsTitle");
-    internal static string Collection_WhichVersionsBodyFormat => LocalizationService.Get("Collection_WhichVersionsBodyFormat");
-    internal static string Collection_VersionsForYoursFormat => LocalizationService.Get("Collection_VersionsForYoursFormat");
-    internal static string Collection_VersionsForListFormat => LocalizationService.Get("Collection_VersionsForListFormat");
-    internal static string Collection_FindingVersionsFormat => LocalizationService.Get("Collection_FindingVersionsFormat");
-    internal static string Collection_LeftOut(int count, params object?[] values) =>
-        LocalizationService.Plural("Collection_LeftOut", count, values);
-    internal static string Collection_LeftOutItemFormat => LocalizationService.Get("Collection_LeftOutItemFormat");
-    internal static string Collection_AndMore(int count, params object?[] values) =>
-        LocalizationService.Plural("Collection_AndMore", count, values);
-    internal static string Collection_SkipNoVersionFormat => LocalizationService.Get("Collection_SkipNoVersionFormat");
-    internal static string Collection_SkipNotChecked => LocalizationService.Get("Collection_SkipNotChecked");
-    internal static string Collection_ShowMore => LocalizationService.Get("Collection_ShowMore");
-    internal static string Collection_ShowLess => LocalizationService.Get("Collection_ShowLess");
-    internal static string Collection_NothingToSubscribeFormat => LocalizationService.Get("Collection_NothingToSubscribeFormat");
-    internal static string Collections_SortOldest => LocalizationService.Get("Collections_SortOldest");
-    internal static string Collections_SortMostItems => LocalizationService.Get("Collections_SortMostItems");
-    internal static string Collections_SortFewestItems => LocalizationService.Get("Collections_SortFewestItems");
-    internal static string Collections_ReadingFormat => LocalizationService.Get("Collections_ReadingFormat");
-    internal static string Collections_MoreItemsFormat => LocalizationService.Get("Collections_MoreItemsFormat");
     internal static string Options_TabsBackgroundHeader => LocalizationService.Get("Options_TabsBackgroundHeader");
     internal static string Options_TabsBackgroundDescription => LocalizationService.Get("Options_TabsBackgroundDescription");
     internal static string Options_SubscribedTabOn => LocalizationService.Get("Options_SubscribedTabOn");
@@ -1714,16 +1663,8 @@ internal static class Strings
     internal static string Collection_AssembledBy => LocalizationService.Get("Collection_AssembledBy");
     internal static string Collection_ItemsLabel => LocalizationService.Get("Collection_ItemsLabel");
     internal static string Author_WorkshopItems => LocalizationService.Get("Author_WorkshopItems");
-    internal static string Author_TabCollections => LocalizationService.Get("Author_TabCollections");
-    internal static string Author_Followers => LocalizationService.Get("Author_Followers");
-    internal static string Author_MemberSinceFormat => LocalizationService.Get("Author_MemberSinceFormat");
-    internal static string Author_Staff => LocalizationService.Get("Author_Staff");
     internal static string Author_ShowingFormat => LocalizationService.Get("Author_ShowingFormat");
     internal static string Author_NoItemsFormat => LocalizationService.Get("Author_NoItemsFormat");
-    internal static string Author_NoCollections => LocalizationService.Get("Author_NoCollections");
-    internal static string Author_Reading => LocalizationService.Get("Author_Reading");
-    internal static string Author_PageNotFound => LocalizationService.Get("Author_PageNotFound");
-    internal static string Author_PageFailedFormat => LocalizationService.Get("Author_PageFailedFormat");
     internal static string Author_NoPage => LocalizationService.Get("Author_NoPage");
     internal static string Author_SubscribedToolTip => LocalizationService.Get("Author_SubscribedToolTip");
     internal static string Author_CollectionByFormat => LocalizationService.Get("Author_CollectionByFormat");
@@ -1740,10 +1681,7 @@ internal static class Strings
     internal static string Favorites_Title => LocalizationService.Get("Favorites_Title");
     internal static string Favorites_Header => LocalizationService.Get("Favorites_Header");
     internal static string Favorites_Browse => LocalizationService.Get("Favorites_Browse");
-    internal static string Favorites_Checking => LocalizationService.Get("Favorites_Checking");
     internal static string Favorites_Empty => LocalizationService.Get("Favorites_Empty");
-    internal static string Favorites_Changed => LocalizationService.Get("Favorites_Changed");
-    internal static string Favorites_CouldNotCheck => LocalizationService.Get("Favorites_CouldNotCheck");
     internal static string App_DataProblemTitle => LocalizationService.Get("App_DataProblemTitle");
     internal static string App_DataDamagedFormat => LocalizationService.Get("App_DataDamagedFormat");
     internal static string App_DataNotKept => LocalizationService.Get("App_DataNotKept");
@@ -2534,6 +2472,7 @@ internal static class Strings
     internal static string Options_SectionPlay => LocalizationService.Get("Options_SectionPlay");
     internal static string Options_SectionLook => LocalizationService.Get("Options_SectionLook");
     internal static string Options_CardPicturesHeader => LocalizationService.Get("Options_CardPicturesHeader");
+    internal static string Item_PictureOnSite => LocalizationService.Get("Item_PictureOnSite");
     internal static string Options_CardPicturesSummary => LocalizationService.Get("Options_CardPicturesSummary");
     internal static string Options_CardPicturesDescription => LocalizationService.Get("Options_CardPicturesDescription");
     internal static string Options_ScrollingSummary => LocalizationService.Get("Options_ScrollingSummary");

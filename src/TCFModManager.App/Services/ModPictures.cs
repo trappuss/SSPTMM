@@ -31,7 +31,7 @@ public sealed class ModPictures
     private async Task<IReadOnlyList<string>> LoadAsync(Mod mod)
     {
         var pictures = new List<string>();
-        if (!string.IsNullOrWhiteSpace(mod.Thumbnail)) pictures.Add(mod.Thumbnail);
+        if (SitePictures.Loadable(mod.Thumbnail) is { } own) pictures.Add(own);
 
         try
         {
@@ -40,7 +40,7 @@ public sealed class ModPictures
             {
                 var document = SpModMarkup.Parse(details.Description);
                 pictures.AddRange(SpModMarkup.Media(document)
-                    .Where(m => m.Kind == MarkupMediaKind.Image)
+                    .Where(m => m.Kind == MarkupMediaKind.Image && !SitePictures.IsSites(m.Url))
                     .Select(m => m.Url));
             }
         }

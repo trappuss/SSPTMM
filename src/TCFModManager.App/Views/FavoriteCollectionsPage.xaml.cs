@@ -15,27 +15,13 @@ public partial class FavoriteCollectionsPage : Page
         DataContext = ViewModel;
     }
 
-    // Read afresh each time the page is opened: collections are favorited from other pages, and
-    // their authors change them.
-    private async void Page_Loaded(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await ViewModel.RefreshAsync();
-        }
-        catch (Exception ex)
-        {
-            // An event handler has nowhere to throw to; the list stays as it was.
-            Core.Services.AppLog.Warn("Workshop", $"favorites page: {ex.Message}");
-        }
-    }
-
-    private void Page_Unloaded(object sender, RoutedEventArgs e) => ViewModel.Stop();
+    // Read afresh each time the page is opened: one taken out last time is gone now.
+    private void Page_Loaded(object sender, RoutedEventArgs e) => ViewModel.Refresh();
 
     // A row opens its collection; the Favorite button in it does not.
     private void Row_Click(object sender, MouseButtonEventArgs e)
     {
-        if ((sender as FrameworkElement)?.Tag is not FavoriteCollectionRow row) return;
+        if ((sender as FrameworkElement)?.DataContext is not FavoriteCollectionRow row) return;
         if (e.OriginalSource is DependencyObject source && FindButton(source) is not null) return;
 
         e.Handled = true;
