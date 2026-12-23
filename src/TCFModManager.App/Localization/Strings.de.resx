@@ -3210,7 +3210,7 @@ Sicher dein Profil, bevor du fortfährst, wenn es dir wichtig ist.</value>
     <value>In SSPTMM zeigen</value>
   </data>
   <data name="WorkshopSite_NoWebView" xml:space="preserve">
-    <value>Diese Seite braucht die WebView2-Laufzeit von Microsoft, die auf diesem PC fehlt. Mods findest und abonnierst du weiterhin unter Workshop.</value>
+    <value>Diese Seite braucht die WebView2-Runtime von Microsoft, die auf diesem PC fehlt. Mods findest und abonnierst du weiterhin unter Workshop.</value>
   </data>
   <data name="Nav_Workshop" xml:space="preserve">
     <value>Workshop</value>
@@ -10084,5 +10084,14 @@ Mit Nein behält diese Gruppe ihren alten Namen.</value>
   </data>
   <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
     <value>{0} (installiert) hat für SPT {1} eine andere Datei - hol sie nach dem Wechsel erneut.</value>
+  </data>
+  <data name="WorkshopNotice_Title" xml:space="preserve">
+    <value>Mod-Bilder und öffentliche Kollektionen haben sich geändert</value>
+  </data>
+  <data name="WorkshopNotice_Changed" xml:space="preserve">
+    <value>Seit Version 1.5.1 kann SSPTMM keine Bilder mehr von der Forge (sp-mod.com) laden und keine öffentlichen Kollektionen mehr von ihren Webseiten holen, weil die Forge das nicht erlaubt. Mods zeigen statt ihres Bildes eine farbige Kachel, und öffentliche Kollektionen öffnen sich auf der Website der Forge. Kollektionen, die du erstellt oder schon abonniert hast, bleiben hier.</value>
+  </data>
+  <data name="WorkshopNotice_Still" xml:space="preserve">
+    <value>Mods durchsuchen, abonnieren und aktualisieren kannst du wie bisher. Für Bilder und öffentliche Kollektionen in SSPTMM probiere Workshop (Experimentell) aus: Dort siehst du die Website der Forge selbst.</value>
   </data>
 </root>

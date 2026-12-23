@@ -168,8 +168,8 @@ Manager 1.19.0-beta does is still here, under Steam's names:
 
 - No telemetry. Every server SSPTMM talks to, what it sends and every file it writes are listed in
   [Files and network](Files-and-Network).
-- No picture is loaded from sp-mod.com, which keeps them for its own website: mods show a coloured
-  tile instead (from 1.5.1).
+- SSPTMM itself loads no picture from sp-mod.com, which keeps them for its own website: mods show a coloured
+  tile instead (from 1.5.1). The website shown in Workshop (Experimental) and Comments loads its own.
 - Closing SSPTMM with update notifications off removes its Windows notification registration.
 
 ## Fixed compared with TCF Mod Manager 1.19.0-beta

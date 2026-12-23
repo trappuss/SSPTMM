@@ -3010,7 +3010,12 @@ colour and corner variables and lays `.mod-list-component` out as tiles; `site.j
 - The script looks only at the addresses of mod links. It makes no requests and reads no text.
 - `WorkshopSite` (Core) is all a page can ask for: which of these mod numbers are subscribed to, or
   subscribe to, update or open one. Files come from the API's catalog, never from an address on the page.
-- Messages are taken only from `https://sp-mod.com`, and only a real click sends one that does anything.
+- Messages are taken only from `https://sp-mod.com`, and only with the key SSPTMM's script was given: the
+  site's own scripts can send messages too, and get no answer. The script subscribes only on a real click.
+  Its answers are readable by any script on the page.
+- One click listener on the document. The site's `wire:navigate` restores a page from its HTML on Back, which
+  drops a button's own listeners.
+- The page is suspended while its tab is not showing, and told what changed on coming back.
 - Other sites and the site's own downloads open in the browser. Discord's sign-in is the exception.
 - A web view is drawn over everything else in the window, so `PageCovers` hides it while something is open over it.
 - The class names come from the site's public templates (SP-Tushonka/forge). HUNCH: the tile sizes.

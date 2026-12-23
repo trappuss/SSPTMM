@@ -47,8 +47,9 @@ public static class WorkshopSite
     /// <summary>True where the page's buttons are listened to: the site itself, over https.</summary>
     public static bool IsTrusted(string? url) => Page(url) is not null;
 
-    /// <summary>What a page's message asks for; null for anything not exactly that.</summary>
-    public static WorkshopSiteRequest? Parse(string? json)
+    /// <summary>What a page's message asks for; null for anything not exactly that, or without
+    /// <paramref name="key"/>, which only SSPTMM's own script on the page has.</summary>
+    public static WorkshopSiteRequest? Parse(string? json, string key)
     {
         if (string.IsNullOrEmpty(json) || json.Length > 16_384) return null;
 
@@ -57,6 +58,7 @@ public static class WorkshopSite
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("key", out var given) || given.ValueKind != JsonValueKind.String || given.GetString() != key
                 || !root.TryGetProperty("action", out var name) || name.ValueKind != JsonValueKind.String
                 || !root.TryGetProperty("ids", out var list) || list.ValueKind != JsonValueKind.Array)
             {

@@ -12,6 +12,10 @@ public sealed class AppSettings
     // or hidden by hand. It does not come back either way.
     public bool GettingStartedDone { get; set; }
 
+    // Fork (1.5.2): the Workshop's notice about pictures and public collections was closed. It
+    // does not come back.
+    public bool WorkshopNoticeClosed { get; set; }
+
     //
     // Fork (SSPTMM): sharing collections with friends (see the App's CollectionSharing).
     //

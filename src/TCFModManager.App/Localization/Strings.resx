@@ -12533,4 +12533,13 @@ No keeps this group under its old name.</value>
   <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
     <value>{0} (installed) has another file for SPT {1} - get it again after moving.</value>
   </data>
+  <data name="WorkshopNotice_Title" xml:space="preserve">
+    <value>Mod pictures and public collections have changed</value>
+  </data>
+  <data name="WorkshopNotice_Changed" xml:space="preserve">
+    <value>As of version 1.5.1, SSPTMM can no longer load pictures from the Forge (sp-mod.com) or collect public collections from its web pages, because the Forge doesn't allow it. Mods show a coloured tile instead of their picture, and public collections open on the Forge's website. Collections you made or already subscribed to stay here.</value>
+  </data>
+  <data name="WorkshopNotice_Still" xml:space="preserve">
+    <value>You can still browse, subscribe to and update mods as before. For pictures and public collections inside SSPTMM, try Workshop (Experimental), which shows the Forge's own website.</value>
+  </data>
 </root>

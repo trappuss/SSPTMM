@@ -129,6 +129,8 @@
         HorizontalScrollBarVisibility="Disabled"
         VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,16,24,24">
+            <!-- Fork (1.5.2): why mods have no pictures here, until closed. -->
+            <views:WorkshopNotice />
             <views:WorkshopBanner />
             <views:WorkshopSubNav />
 

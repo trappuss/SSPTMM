@@ -115,9 +115,11 @@ shouldn't have (interface mods, for example) to players only.
 
 ## Public collections on sp-mod.com
 
-**Browse ▾ > Collections** opens sp-mod.com's public lists in your browser. SSPTMM can't show or
-subscribe to them itself: they are only on the website, which sp-mod.com's terms don't allow programs
-to read, and its API doesn't have them.
+**Browse ▾ > Collections** opens sp-mod.com's public lists in your browser. They are only on the
+website: sp-mod.com's API doesn't have them, and its terms don't allow programs to collect them from its pages.
+
+From 1.5.2, **[Workshop (Experimental)](Workshop#workshop-experimental) > Collections** shows that website inside
+SSPTMM. You subscribe to a collection's mods there one at a time.
 
 One you subscribed to in 1.5.0 or older stays under Your collections as it was then, with **View on
 sp-mod.com** for what its author has changed since. Collections you favorited then are under

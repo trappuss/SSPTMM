@@ -1,0 +1,36 @@
+<!--
+    Fork (1.5.2): what changed about pictures and public collections, over the Workshop's Home and
+    Browse until it is closed. Laid out as GettingStartedPanel is.
+-->
+<UserControl
+    x:Class="TCFModManager.App.Views.WorkshopNotice"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="clr-namespace:TCFModManager.App.Localization"
+    Loaded="Notice_Loaded"
+    IsVisibleChanged="Notice_IsVisibleChanged">
+    <Border x:Name="Panel" Margin="0,0,0,16" Padding="16" Background="#66000000" CornerRadius="7" Visibility="Collapsed">
+        <DockPanel>
+            <Button
+                DockPanel.Dock="Right"
+                Margin="16,0,0,0"
+                VerticalAlignment="Top"
+                Style="{StaticResource SteamGeneralButton}"
+                Content="{loc:Str Common_Close}"
+                Click="Close_Click" />
+            <StackPanel>
+                <TextBlock FontFamily="{StaticResource SteamFontMedium}" FontWeight="Medium" FontSize="20" Foreground="{StaticResource SteamWhite}" TextWrapping="Wrap" Text="{loc:Str WorkshopNotice_Title}" />
+                <TextBlock Margin="0,6,0,0" FontSize="15" Foreground="{StaticResource SteamText}" TextWrapping="Wrap" Text="{loc:Str WorkshopNotice_Changed}" />
+                <TextBlock Margin="0,8,0,0" FontSize="15" Foreground="{StaticResource SteamText}" TextWrapping="Wrap" Text="{loc:Str WorkshopNotice_Still}" />
+                <Button
+                    Margin="0,14,0,0"
+                    MinHeight="30"
+                    Padding="14,0"
+                    HorizontalAlignment="Left"
+                    Style="{StaticResource SteamBlueButton}"
+                    Content="{loc:Str Nav_WorkshopSite}"
+                    Click="Open_Click" />
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

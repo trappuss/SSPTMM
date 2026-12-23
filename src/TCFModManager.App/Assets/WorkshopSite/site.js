@@ -6,6 +6,12 @@
   const host = window.chrome?.webview;
   if (!host) return;
 
+  // Taken before any of the page's own scripts run. The key goes with each message and is nowhere the
+  // page can read it, so SSPTMM knows this script's messages from the page's.
+  const key = /*KEY*/'';
+  const post = host.postMessage.bind(host);
+  const send = (action, ids) => post({ key, action, ids });
+
   const words = /*WORDS*/{};
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(/*CSS*/'');
@@ -37,19 +43,23 @@
     for (let from = 0; from < ids.length; from += 500) {
       const some = ids.slice(from, from + 500);
       some.forEach((id) => asked.add(id));
-      host.postMessage({ action: 'states', ids: some });
+      send('states', some);
     }
   };
 
-  const clicked = (event) => {
+  // Listened for on the document: going back, the site puts a page together again from its text, and
+  // a button that listened for itself would come back deaf.
+  document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('button.ssptmm') : null;
+    if (!button) return;
     event.preventDefault();
-    event.stopPropagation();
-    const id = Number(event.currentTarget.dataset.mod);
-    const action = { none: 'subscribe', update: 'update', subscribed: 'open' }[event.currentTarget.dataset.state];
+    event.stopImmediatePropagation();
+    const id = Number(button.dataset.mod);
+    const action = { none: 'subscribe', update: 'update', subscribed: 'open' }[button.dataset.state];
     if (!event.isTrusted || !id || !action) return;
     if (action === 'subscribe') { states.set(id, 'busy'); drawAll(); }
-    host.postMessage({ action, ids: [id] });
-  };
+    send(action, [id]);
+  }, true);
 
   const put = (parent, before, id, kind) => {
     if (!parent || !id) return;
@@ -59,7 +69,6 @@
       button.type = 'button';
       button.className = 'ssptmm ' + kind;
       button.dataset.ssptmm = kind;
-      button.addEventListener('click', clicked);
       parent.insertBefore(button, before);
     }
     if (button.dataset.mod !== String(id)) { button.dataset.mod = String(id); delete button.dataset.state; }
@@ -98,6 +107,12 @@
     if (data?.kind === 'states') {
       for (const [id, state] of Object.entries(data.states)) { states.set(Number(id), state); asked.delete(Number(id)); }
       drawAll();
+    } else if (data?.kind === 'failed') {
+      // The catalog could not be loaded: asked again in a minute, when SSPTMM tries it again.
+      for (const id of data.ids) asked.delete(id);
+      setTimeout(later, 60_000);
+    } else if (data?.kind === 'look') {
+      sheet.replaceSync(data.css);
     } else if (data?.kind === 'changed') {
       // Something was subscribed or removed. The buttons stay as they are until the answer comes.
       const shown = new Set([...document.querySelectorAll('button.ssptmm')].map((button) => Number(button.dataset.mod)));

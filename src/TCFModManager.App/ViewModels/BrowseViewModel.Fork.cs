@@ -8,8 +8,24 @@ public partial class BrowseViewModel
     // been opened, when every collection would otherwise read "0 installed". Once built it is kept
     // current by Browse's own refreshes (after installs, removals and moves).
     //
-    public Task EnsureInstalledIndexAsync() =>
-        _installedByGuid.Count == 0 && _installedByName.Count == 0 ? RefreshInstalledIndexAsync() : Task.CompletedTask;
+    // One scan for all who ask during it, and the newest one waited for: an older one that is
+    // overtaken ends without filling the index.
+    //
+    public async Task EnsureInstalledIndexAsync()
+    {
+        if (_installedByGuid.Count > 0 || _installedByName.Count > 0) return;
+
+        if (_newestIndex is not { IsCompleted: false }) _ = RefreshInstalledIndexAsync();
+        Task waited;
+        do
+        {
+            waited = _newestIndex!;
+            await waited;
+        }
+        while (waited != _newestIndex);
+    }
+
+    private Task? _newestIndex;
 
     //
     // Download only: the mod's file saved to the download folder and not installed, whatever Monitor

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using TCFModManager.App.Localization;
@@ -27,6 +28,8 @@ public partial class WorkshopSitePage : Page
     private WebView2? _browser;
     private Task? _starting;
     private string? _scriptId;
+    private DateTime _startedAt;
+    private readonly string _key = Guid.NewGuid().ToString("N"); // what the script's messages carry
     private string _address = WorkshopSite.Mods;
 
     public WorkshopSitePage()
@@ -36,12 +39,15 @@ public partial class WorkshopSitePage : Page
         // One page for as long as the app runs (its navigation entry keeps it), so nothing to undo.
         AppServices.Browse.InstalledIndexChanged += (_, _) => TellChanged();
         InstalledViewModel.ModsMoved += (_, _) => TellChanged();
+        AppServices.HeldBack.Changed += (_, _) => TellChanged();
         Look.AppLook.Changed += async (_, _) => await RestyleAsync();
         PageCovers.Changed += (_, _) => ShowBrowser();
         SyncStrip();
     }
 
-    private async void Page_Loaded(object sender, RoutedEventArgs e)
+    private async void Page_Loaded(object sender, RoutedEventArgs e) => await OpenAsync();
+
+    private async Task OpenAsync()
     {
         try
         {
@@ -50,14 +56,87 @@ public partial class WorkshopSitePage : Page
         }
         catch (Exception ex)
         {
-            // An event handler has nowhere to throw to.
             AppLog.Warn("WorkshopSite", $"the page could not be opened: {ex.Message}");
             ShowFallback();
         }
     }
 
+    // The site is only running while its tab is open: left, it is paused, and back on it, it is told
+    // what changed meanwhile.
+    private void Page_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        // Later, once the web view itself knows it is hidden: one that is showing cannot be paused.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, async () =>
+        {
+            try
+            {
+                if (Core is not { } core) return;
+
+                if (!IsVisible)
+                {
+                    await core.TrySuspendAsync();
+                    if (!IsVisible) return;
+                }
+
+                if (core.IsSuspended) core.Resume();
+                Tell(new { kind = "look", css = BuildCss() });
+                Tell(new { kind = "changed" });
+            }
+            catch (Exception ex)
+            {
+                AppLog.Debug("WorkshopSite", $"the page could not be paused or resumed: {ex.Message}");
+            }
+        });
+    }
+
+    // Null too when the web view's process has ended: asking for it then throws.
+    private CoreWebView2? Core
+    {
+        get
+        {
+            try
+            {
+                return _browser?.CoreWebView2;
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or COMException)
+            {
+                return null;
+            }
+        }
+    }
+
+    private void OnProcessFailed(CoreWebView2ProcessFailedKind kind)
+    {
+        AppLog.Warn("WorkshopSite", $"the web view stopped: {kind}");
+        if (kind == CoreWebView2ProcessFailedKind.RenderProcessExited)
+        {
+            if (DateTime.UtcNow - _startedAt < TimeSpan.FromSeconds(10)) return;
+
+            _startedAt = DateTime.UtcNow;
+            Core?.Reload();
+            return;
+        }
+
+        if (kind != CoreWebView2ProcessFailedKind.BrowserProcessExited) return;
+
+        // Later: a web view cannot be thrown away from inside its own event. One that stops as soon
+        // as it starts is left for Reload, or the next visit, to start again.
+        Dispatcher.BeginInvoke(async () =>
+        {
+            var old = _browser;
+            _browser = null;
+            _starting = null;
+            _scriptId = null;
+            BrowserHost.Child = null;
+            old?.Dispose();
+            SyncStrip();
+            if (IsVisible && DateTime.UtcNow - _startedAt > TimeSpan.FromSeconds(10)) await OpenAsync();
+        });
+    }
+
     private async Task StartAsync()
     {
+        _startedAt = DateTime.UtcNow;
         if (!WebViews.IsAvailable)
         {
             ShowFallback();
@@ -95,6 +174,7 @@ public partial class WorkshopSitePage : Page
         };
         core.HistoryChanged += (_, _) => SyncStrip();
         core.WebMessageReceived += async (_, e) => await AnswerAsync(e);
+        core.ProcessFailed += (_, e) => OnProcessFailed(e.ProcessFailedKind);
 
         _scriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(BuildScript());
         core.Navigate(_address);
@@ -111,9 +191,11 @@ public partial class WorkshopSitePage : Page
 
     private async Task AnswerAsync(CoreWebView2WebMessageReceivedEventArgs e)
     {
+        WorkshopSiteRequest? request = null;
         try
         {
-            if (!WorkshopSite.IsTrusted(e.Source) || WorkshopSite.Parse(e.WebMessageAsJson) is not { } request) return;
+            request = WorkshopSite.IsTrusted(e.Source) ? WorkshopSite.Parse(e.WebMessageAsJson, _key) : null;
+            if (request is null) return;
 
             await AppServices.ModCache.EnsureLoadedAsync();
             await AppServices.Browse.EnsureInstalledIndexAsync();
@@ -143,6 +225,10 @@ public partial class WorkshopSitePage : Page
         {
             AppLog.Warn("WorkshopSite", $"a button on the page: {ex.Message}");
             MessageText.Text = ex.Message;
+
+            // Answered all the same, or the page would wait for ever.
+            if (request is { Action: WorkshopSiteAction.States }) Tell(new { kind = "failed", ids = request.ModIds });
+            else if (request is not null) TellStates(request.ModIds);
         }
     }
 
@@ -178,12 +264,13 @@ public partial class WorkshopSitePage : Page
 
     private void TellChanged() => Dispatcher.BeginInvoke(() => Tell(new { kind = "changed" }));
 
-    // Only to sp-mod.com's own pages: which mods are installed is nobody else's business.
+    // Only to sp-mod.com's own pages: which mods are installed is nobody else's business. Not to one
+    // that is paused either; it is told on coming back.
     private void Tell(object message)
     {
         try
         {
-            if (_browser?.CoreWebView2 is { } core && WorkshopSite.IsTrusted(core.Source))
+            if (IsVisible && Core is { IsSuspended: false } core && WorkshopSite.IsTrusted(core.Source))
                 core.PostWebMessageAsJson(JsonSerializer.Serialize(message));
         }
         catch (Exception ex) when (ex is InvalidOperationException or COMException)
@@ -194,13 +281,14 @@ public partial class WorkshopSitePage : Page
 
     // ------------------------------------------------------------------ the look
 
-    private static string BuildScript()
+    private static string BuildCss() => Regex.Replace(Asset("site.css"), "#([0-9A-Fa-f]{6})\\b", match =>
     {
-        var css = Regex.Replace(Asset("site.css"), "#([0-9A-Fa-f]{6})\\b", match =>
-        {
-            var color = Look.AppLook.ColorFor(0xFF000000 | Convert.ToUInt32(match.Groups[1].Value, 16));
-            return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
-        });
+        var color = Look.AppLook.ColorFor(0xFF000000 | Convert.ToUInt32(match.Groups[1].Value, 16));
+        return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+    });
+
+    private string BuildScript()
+    {
         var words = new Dictionary<string, string>
         {
             ["none"] = "+ " + Strings.Item_Subscribe,
@@ -211,7 +299,8 @@ public partial class WorkshopSitePage : Page
 
         return Asset("site.js")
             .Replace("/*WORDS*/{}", JsonSerializer.Serialize(words), StringComparison.Ordinal)
-            .Replace("/*CSS*/''", JsonSerializer.Serialize(css), StringComparison.Ordinal);
+            .Replace("/*KEY*/''", JsonSerializer.Serialize(_key), StringComparison.Ordinal)
+            .Replace("/*CSS*/''", JsonSerializer.Serialize(BuildCss()), StringComparison.Ordinal);
     }
 
     private static string Asset(string name)
@@ -222,29 +311,44 @@ public partial class WorkshopSitePage : Page
         return reader.ReadToEnd();
     }
 
+    // The page open now is told, not loaded again: that would ask the site for it once per colour
+    // tried. The script changes for the pages after it, once more if the look did meanwhile.
     private async Task RestyleAsync()
     {
+        Tell(new { kind = "look", css = BuildCss() });
+        _restyle = true;
+        if (_restyling) return;
+
+        _restyling = true;
         try
         {
-            if (_browser?.CoreWebView2 is not { } core || _scriptId is not { } old) return;
-
-            _browser.DefaultBackgroundColor = Look.AppLook.DrawingColorFor(0xFF1B2838);
-            _scriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(BuildScript());
-            core.RemoveScriptToExecuteOnDocumentCreated(old);
-            core.Reload();
+            while (_restyle && Core is { } core && _scriptId is { } old)
+            {
+                _restyle = false;
+                _browser!.DefaultBackgroundColor = Look.AppLook.DrawingColorFor(0xFF1B2838);
+                _scriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(BuildScript());
+                core.RemoveScriptToExecuteOnDocumentCreated(old);
+            }
         }
         catch (Exception ex)
         {
             AppLog.Warn("WorkshopSite", $"the page could not be restyled: {ex.Message}");
         }
+        finally
+        {
+            _restyling = false;
+        }
     }
+
+    private bool _restyle;
+    private bool _restyling;
 
     // ------------------------------------------------------------------ the strip
 
     private void SyncStrip()
     {
-        BackButton.IsEnabled = _browser?.CoreWebView2?.CanGoBack == true;
-        ForwardButton.IsEnabled = _browser?.CoreWebView2?.CanGoForward == true;
+        BackButton.IsEnabled = Core?.CanGoBack == true;
+        ForwardButton.IsEnabled = Core?.CanGoForward == true;
         var path = Uri.TryCreate(_address, UriKind.Absolute, out var uri) ? uri.AbsolutePath : string.Empty;
         ItemsTab.IsChecked = path == "/mods" || path.StartsWith("/mod/", StringComparison.Ordinal);
         ListsTab.IsChecked = path == "/lists" || path.StartsWith("/list/", StringComparison.Ordinal);
@@ -253,15 +357,21 @@ public partial class WorkshopSitePage : Page
 
     private void Go(string address)
     {
-        _browser?.CoreWebView2?.Navigate(address);
+        _address = address;
+        if (Core is { } core) core.Navigate(address);
+        else _ = OpenAsync();
         SyncStrip();
     }
 
-    private void Back_Click(object sender, RoutedEventArgs e) => _browser?.CoreWebView2?.GoBack();
+    private void Back_Click(object sender, RoutedEventArgs e) => Core?.GoBack();
 
-    private void Forward_Click(object sender, RoutedEventArgs e) => _browser?.CoreWebView2?.GoForward();
+    private void Forward_Click(object sender, RoutedEventArgs e) => Core?.GoForward();
 
-    private void Reload_Click(object sender, RoutedEventArgs e) => _browser?.CoreWebView2?.Reload();
+    private void Reload_Click(object sender, RoutedEventArgs e)
+    {
+        if (Core is { } core) core.Reload();
+        else _ = OpenAsync();
+    }
 
     private void Items_Click(object sender, RoutedEventArgs e) => Go(WorkshopSite.Mods);
 

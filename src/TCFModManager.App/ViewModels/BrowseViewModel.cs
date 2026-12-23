@@ -151,6 +151,7 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
         {
             _details.Clear(); // Fork (1.4.9): a page opened now shows the new version
             await RefreshInstalledIndexAsync();
+            InstalledIndexChanged?.Invoke(this, EventArgs.Empty); // Fork (1.5.2): what has an update changed too
             if (!HasLoadedResults) return;
 
             var page = CurrentPage;
@@ -946,7 +947,9 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
     /// <summary>Scans the configured SPT install folder and matches it against the cached catalog to drive the
     /// install/update status dot on Browse's cards. Best-effort: no install path or nothing found just means
     /// no dot shows, not an error.</summary>
-    private async Task RefreshInstalledIndexAsync()
+    private Task RefreshInstalledIndexAsync() => _newestIndex = BuildInstalledIndexAsync();
+
+    private async Task BuildInstalledIndexAsync()
     {
         var generation = ++_indexGeneration;
         var installPath = AppServices.SptEnvironment.InstallPath;

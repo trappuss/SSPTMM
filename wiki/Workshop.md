@@ -101,6 +101,9 @@ pictures. Search, comments, public collections and signing in work as on the web
 - **Subscribed** opens the mod's page in SSPTMM, where you can unsubscribe. **Update** opens the update window.
 - Over the page: back, forward, reload, **Items**, **Collections**, **Show in SSPTMM** and **Open in browser**.
 
+To place its buttons, SSPTMM reads the mod numbers in the page's links and tells the page which of those
+mods you have. [Files and network](Files-and-Network) has the details.
+
 If sp-mod.com changes its pages, a button or colour can go missing until SSPTMM is updated. The
 **Workshop** tab keeps working. The tab needs Microsoft's WebView2, which comes with Windows 11 and
 current Windows 10.

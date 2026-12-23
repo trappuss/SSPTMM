@@ -41,33 +41,41 @@ public class ForkWorkshopSiteTests
     [Fact]
     public void A_click_names_one_mod()
     {
-        var request = WorkshopSite.Parse("""{"action":"subscribe","ids":[791]}""");
+        var request = WorkshopSite.Parse("""{"key":"k","action":"subscribe","ids":[791]}""", "k");
         Assert.Equal(WorkshopSiteAction.Subscribe, request!.Action);
         Assert.Equal([791], request.ModIds);
 
-        Assert.Equal([1, 2], WorkshopSite.Parse("""{"action":"states","ids":[1,2,2]}""")!.ModIds);
+        Assert.Equal([1, 2], WorkshopSite.Parse("""{"key":"k","action":"states","ids":[1,2,2]}""", "k")!.ModIds);
     }
 
     [Theory]
-    [InlineData("""{"action":"subscribe","ids":[1,2]}""")]
-    [InlineData("""{"action":"subscribe","ids":[]}""")]
-    [InlineData("""{"action":"subscribe","ids":["1"]}""")]
-    [InlineData("""{"action":"subscribe","ids":[-1]}""")]
-    [InlineData("""{"action":"subscribe","ids":[1.5]}""")]
-    [InlineData("""{"action":"unsubscribe","ids":[1]}""")]
-    [InlineData("""{"action":"install","url":"https://evil.example/x.zip"}""")]
+    [InlineData("""{"key":"k","action":"subscribe","ids":[1,2]}""")]
+    [InlineData("""{"key":"k","action":"subscribe","ids":[]}""")]
+    [InlineData("""{"key":"k","action":"subscribe","ids":["1"]}""")]
+    [InlineData("""{"key":"k","action":"subscribe","ids":[-1]}""")]
+    [InlineData("""{"key":"k","action":"subscribe","ids":[1.5]}""")]
+    [InlineData("""{"key":"k","action":"unsubscribe","ids":[1]}""")]
+    [InlineData("""{"key":"k","action":"install","url":"https://evil.example/x.zip"}""")]
     [InlineData("""["subscribe",1]""")]
-    [InlineData("""{"action":""")]
+    [InlineData("""{"key":"k","action":""")]
     [InlineData("")]
     [InlineData(null)]
-    public void Anything_else_is_ignored(string? json) => Assert.Null(WorkshopSite.Parse(json));
+    public void Anything_else_is_ignored(string? json) => Assert.Null(WorkshopSite.Parse(json, "k"));
+
+    // The site's own scripts can send messages too. Without the key they get no answer.
+    [Theory]
+    [InlineData("""{"action":"subscribe","ids":[791]}""")]
+    [InlineData("""{"key":"","action":"subscribe","ids":[791]}""")]
+    [InlineData("""{"key":1,"action":"states","ids":[791]}""")]
+    [InlineData("""{"key":"K","action":"states","ids":[791]}""")]
+    public void Only_the_script_with_the_key_is_answered(string json) => Assert.Null(WorkshopSite.Parse(json, "k"));
 
     [Fact]
     public void Too_many_mods_at_once_are_ignored()
     {
-        static string Asking(int count) => $$"""{"action":"states","ids":[{{string.Join(',', Enumerable.Range(1, count))}}]}""";
-        Assert.NotNull(WorkshopSite.Parse(Asking(WorkshopSite.MostIds)));
-        Assert.Null(WorkshopSite.Parse(Asking(WorkshopSite.MostIds + 1)));
+        static string Asking(int count) => $$"""{"key":"k","action":"states","ids":[{{string.Join(',', Enumerable.Range(1, count))}}]}""";
+        Assert.NotNull(WorkshopSite.Parse(Asking(WorkshopSite.MostIds), "k"));
+        Assert.Null(WorkshopSite.Parse(Asking(WorkshopSite.MostIds + 1), "k"));
     }
 
     // The script requests nothing and reads no text off a page: sp-mod.com's terms allow no scraping.
@@ -86,6 +94,7 @@ public class ForkWorkshopSiteTests
     {
         Assert.Single(Regex.Matches(Asset("site.js"), Regex.Escape("/*WORDS*/{}")));
         Assert.Single(Regex.Matches(Asset("site.js"), Regex.Escape("/*CSS*/''")));
+        Assert.Single(Regex.Matches(Asset("site.js"), Regex.Escape("/*KEY*/''")));
     }
 
     private static string Asset(string name)

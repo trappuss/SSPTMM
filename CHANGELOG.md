@@ -14,7 +14,11 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
   - **Show in SSPTMM**, over a mod's page, opens the same mod's page in SSPTMM.
   - It is experimental: if sp-mod.com changes its pages, a button or colour can go missing until SSPTMM is updated. The **Workshop** tab doesn't depend on those pages.
   - Public collections are subscribed to one mod at a time.
-  - The site gets the numbers of the mods on the page that you have, so that the buttons can show it, and nothing else from SSPTMM.
+  - To place its buttons, SSPTMM reads the mod numbers in the page's links, and nothing else on it. For those mods it tells the page which you have and which have an update, so the site itself could see that too.
+  - The page is paused while you are on another tab.
+- **A notice on Workshop** says why mods have no pictures there and where public collections went, with a button to the new tab. **Close** hides it for good.
+
+![The notice over Workshop Home](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.5.2/docs/images/32-workshop-notice.png)
 
 # SSPTMM 1.5.1
 

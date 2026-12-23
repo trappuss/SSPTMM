@@ -225,6 +225,7 @@
         <StackPanel Margin="24,16,24,24">
             <!-- Fork: the first-run checklist, until it is done or hidden. -->
             <views:GettingStartedPanel />
+            <views:WorkshopNotice />
             <views:WorkshopBanner />
             <views:WorkshopSubNav />
 

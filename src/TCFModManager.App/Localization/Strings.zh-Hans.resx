@@ -9656,4 +9656,13 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Upgrade_OtherBuildFormat" xml:space="preserve">
     <value>{0}（已安装）有适用于 SPT {1} 的另一个文件，升级后请重新获取。</value>
   </data>
+  <data name="WorkshopNotice_Title" xml:space="preserve">
+    <value>模组图片和公开合集有变化</value>
+  </data>
+  <data name="WorkshopNotice_Changed" xml:space="preserve">
+    <value>从 1.5.1 版起，SSPTMM 不能再从 Forge（sp-mod.com）加载图片，也不能再从其网页获取公开合集，因为 Forge 不允许这样做。模组改为显示彩色方块，公开合集会在 Forge 网站上打开。你自己创建或已订阅的合集仍保留在这里。</value>
+  </data>
+  <data name="WorkshopNotice_Still" xml:space="preserve">
+    <value>你仍可像以前一样浏览、订阅和更新模组。如果想在 SSPTMM 中查看图片和公开合集，请试试“创意工坊（实验性）”，它显示的是 Forge 网站本身。</value>
+  </data>
 </root>

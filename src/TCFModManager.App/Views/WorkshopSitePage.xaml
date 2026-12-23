@@ -12,7 +12,8 @@
     ScrollViewer.CanContentScroll="False"
     Title="{loc:Str Nav_WorkshopSite}"
     FontFamily="{StaticResource SteamFont}"
-    Loaded="Page_Loaded">
+    Loaded="Page_Loaded"
+    IsVisibleChanged="Page_IsVisibleChanged">
     <DockPanel>
         <Border DockPanel.Dock="Top" Height="47" Background="{StaticResource SteamSubNavStrip}">
             <DockPanel Margin="12,0" LastChildFill="True">
