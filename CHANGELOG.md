@@ -1,10 +1,14 @@
 # SSPTMM 1.5.2
 
-A new tab, **Workshop (Experimental)**: sp-mod.com itself inside SSPTMM, with mods' own pictures, in SSPTMM's look.
+SSPTMM now keeps to sp-mod.com's rules: no pictures from its servers, as sp-mod.com asked, and no reading of its web pages to collect what they say, which its terms don't allow. Finding, subscribing to and updating mods work as before.
+
+A new tab, **Workshop (Experimental)**, shows sp-mod.com itself inside SSPTMM, with mods' own pictures, in SSPTMM's look.
 
 ## Updating
 
 From 1.3.0 or later: Help > About > **Install update**. From an older version: close SSPTMM, download `SSPTMM-1.5.2-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are.
+
+Please update: versions before this one still send sp-mod.com the requests it asked to stop.
 
 ## New
 
@@ -25,23 +29,13 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 
 ![The notice over Workshop Home](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.5.2/docs/images/32-workshop-notice.png)
 
-# SSPTMM 1.5.1
-
-SSPTMM now keeps to sp-mod.com's rules: no pictures from its servers, as sp-mod.com asked, and no reading of its web pages, which its terms don't allow. Finding, subscribing to and updating mods work as before.
-
-## Updating
-
-From 1.3.0 or later: Help > About > **Install update**. From an older version: close SSPTMM, download `SSPTMM-1.5.1-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are.
-
-Please update: versions before this one still do both.
-
 ## Changed
 
 - **No more pictures from sp-mod.com.** sp-mod.com keeps its pictures for its own website and doesn't offer them to other programs. Earlier versions got them by sending a `Referer` that said the request came from sp-mod.com. That code is gone, and SSPTMM doesn't ask sp-mod.com for pictures any more.
   - Mods and addons show a coloured tile instead, the same colour for the same mod every time. Your collections show their mods' tiles. Authors and favorited collections show an icon.
   - In a mod's description, a picture kept on sp-mod.com is replaced by its text. **View mod page** shows the page with its pictures. YouTube videos and pictures on other sites show as before.
 
-  ![Workshop Home with a coloured tile for each mod](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.5.1/docs/images/31-mod-tiles.png)
+  ![Workshop Home with a coloured tile for each mod](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.5.2/docs/images/31-mod-tiles.png)
 
 - **Public collections open on sp-mod.com.** sp-mod.com's API, the part it offers to other programs, doesn't have them, so SSPTMM read them from the website. Now **Browse > Collections** opens them in your browser, and you can't subscribe to one inside SSPTMM any more.
   - Your own collections and the ones friends share work as before.

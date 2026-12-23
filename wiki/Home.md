@@ -9,7 +9,7 @@ key.
 
 ![Workshop Home](https://raw.githubusercontent.com/trappuss/SSPTMM/main/docs/images/31-mod-tiles.png)
 
-*Some pictures in this wiki are from before 1.5.1 and show mods' own artwork. From 1.5.1 mods have a
+*Some pictures in this wiki are from before 1.5.2 and show mods' own artwork. From 1.5.2 mods have a
 coloured tile instead, as above.*
 
 ## Where to start

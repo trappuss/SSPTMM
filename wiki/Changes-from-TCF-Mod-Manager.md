@@ -52,7 +52,7 @@ Manager 1.19.0-beta does is still here, under Steam's names:
 - **Item page** with Description, Comments, Change Notes and Versions tabs, a strip of pictures and
   videos, a full-size picture viewer and YouTube videos in the app. Descriptions show exactly as
   written on sp-mod.com, including tables, code, warnings and animated GIFs - except pictures
-  kept on sp-mod.com, which show as text (from 1.5.1).
+  kept on sp-mod.com, which show as text (from 1.5.2).
 - Required Items (ticked when installed), Required By and More By.
 - sp-mod.com's own details on the item page: the multiplayer-cheat warning, the "may change your
   profile" notice, VirusTotal scans, licence, plugin GUID, source links, Passed Verification and the
@@ -169,7 +169,7 @@ Manager 1.19.0-beta does is still here, under Steam's names:
 - No telemetry. Every server SSPTMM talks to, what it sends and every file it writes are listed in
   [Files and network](Files-and-Network).
 - SSPTMM itself loads no picture from sp-mod.com, which keeps them for its own website: mods show a coloured
-  tile instead (from 1.5.1). The website shown in Workshop (Experimental) and Comments loads its own.
+  tile instead (from 1.5.2). The website shown in Workshop (Experimental) and Comments loads its own.
 - Closing SSPTMM with update notifications off removes its Windows notification registration.
 
 ## Fixed compared with TCF Mod Manager 1.19.0-beta

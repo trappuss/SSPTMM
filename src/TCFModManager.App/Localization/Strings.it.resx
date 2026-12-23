@@ -10089,7 +10089,7 @@ No mantiene questo gruppo con il suo vecchio nome.</value>
     <value>Le immagini dei mod e le collezioni pubbliche sono cambiate</value>
   </data>
   <data name="WorkshopNotice_Changed" xml:space="preserve">
-    <value>Dalla versione 1.5.1, SSPTMM non può più caricare le immagini dal Forge (sp-mod.com) né raccogliere le collezioni pubbliche dalle sue pagine web, perché il Forge non lo consente. I mod mostrano un riquadro colorato al posto dell'immagine e le collezioni pubbliche si aprono sul sito del Forge. Le collezioni che hai creato o che avevi già sottoscritto restano qui.</value>
+    <value>Dalla versione 1.5.2, SSPTMM non può più caricare le immagini dal Forge (sp-mod.com) né raccogliere le collezioni pubbliche dalle sue pagine web, perché il Forge non lo consente. I mod mostrano un riquadro colorato al posto dell'immagine e le collezioni pubbliche si aprono sul sito del Forge. Le collezioni che hai creato o che avevi già sottoscritto restano qui.</value>
   </data>
   <data name="WorkshopNotice_Still" xml:space="preserve">
     <value>Puoi ancora sfogliare, sottoscrivere e aggiornare i mod come prima. Per le immagini e le collezioni pubbliche dentro SSPTMM, prova Workshop (sperimentale), che mostra il sito del Forge.</value>

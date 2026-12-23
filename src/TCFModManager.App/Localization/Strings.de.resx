@@ -10089,7 +10089,7 @@ Mit Nein behält diese Gruppe ihren alten Namen.</value>
     <value>Mod-Bilder und öffentliche Kollektionen haben sich geändert</value>
   </data>
   <data name="WorkshopNotice_Changed" xml:space="preserve">
-    <value>Seit Version 1.5.1 kann SSPTMM keine Bilder mehr von der Forge (sp-mod.com) laden und keine öffentlichen Kollektionen mehr von ihren Webseiten holen, weil die Forge das nicht erlaubt. Mods zeigen statt ihres Bildes eine farbige Kachel, und öffentliche Kollektionen öffnen sich auf der Website der Forge. Kollektionen, die du erstellt oder schon abonniert hast, bleiben hier.</value>
+    <value>Seit Version 1.5.2 kann SSPTMM keine Bilder mehr von der Forge (sp-mod.com) laden und keine öffentlichen Kollektionen mehr von ihren Webseiten holen, weil die Forge das nicht erlaubt. Mods zeigen statt ihres Bildes eine farbige Kachel, und öffentliche Kollektionen öffnen sich auf der Website der Forge. Kollektionen, die du erstellt oder schon abonniert hast, bleiben hier.</value>
   </data>
   <data name="WorkshopNotice_Still" xml:space="preserve">
     <value>Mods durchsuchen, abonnieren und aktualisieren kannst du wie bisher. Für Bilder und öffentliche Kollektionen in SSPTMM probiere Workshop (Experimentell) aus: Dort siehst du die Website der Forge selbst.</value>

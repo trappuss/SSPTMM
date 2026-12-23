@@ -44,7 +44,7 @@ the other Workshop pages.
 
 ### On a card
 
-- Each mod has a coloured tile, the same one every time: from 1.5.1 SSPTMM loads no pictures from
+- Each mod has a coloured tile, the same one every time: from 1.5.2 SSPTMM loads no pictures from
   sp-mod.com, which keeps them for its own website.
 - **Hover** for Steam's popup: pictures from other sites, teaser, dates, SPT version, tags.
 - The **+** subscribes; the **magnifier** opens **Quick View** (arrow keys step through the list).

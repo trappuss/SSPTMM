@@ -8,7 +8,7 @@ Player Tarkov) mods, laid out and styled like Steam's Workshop. Mods come from
 
 ![Workshop Home](docs/images/31-mod-tiles.png)
 
-*Some pictures further down are from before 1.5.1 and show mods' own artwork. From 1.5.1 mods have a
+*Some pictures further down are from before 1.5.2 and show mods' own artwork. From 1.5.2 mods have a
 coloured tile instead, as above.*
 
 **[Download the latest release](https://github.com/trappuss/SSPTMM/releases/latest)** ·
