@@ -43,9 +43,9 @@ public class ForkWorkshopSiteTests
     {
         var request = WorkshopSite.Parse("""{"key":"k","action":"subscribe","ids":[791]}""", "k");
         Assert.Equal(WorkshopSiteAction.Subscribe, request!.Action);
-        Assert.Equal([791], request.ModIds);
+        Assert.Equal([791], request.Ids);
 
-        Assert.Equal([1, 2], WorkshopSite.Parse("""{"key":"k","action":"states","ids":[1,2,2]}""", "k")!.ModIds);
+        Assert.Equal([1, 2], WorkshopSite.Parse("""{"key":"k","action":"states","ids":[1,2,2]}""", "k")!.Ids);
     }
 
     [Theory]
@@ -54,7 +54,13 @@ public class ForkWorkshopSiteTests
     [InlineData("""{"key":"k","action":"subscribe","ids":["1"]}""")]
     [InlineData("""{"key":"k","action":"subscribe","ids":[-1]}""")]
     [InlineData("""{"key":"k","action":"subscribe","ids":[1.5]}""")]
-    [InlineData("""{"key":"k","action":"unsubscribe","ids":[1]}""")]
+    [InlineData("""{"key":"k","action":"remove","ids":[1]}""")]
+    [InlineData("""{"key":"k","action":"unsubscribe","ids":[1,2]}""")]
+    [InlineData("""{"key":"k","action":"unsubscribe","of":"addon","ids":[1]}""")]
+    [InlineData("""{"key":"k","action":"version","ids":[1]}""")]
+    [InlineData("""{"key":"k","action":"version","ids":[1,2,3]}""")]
+    [InlineData("""{"key":"k","action":"away","ids":[1]}""")]
+    [InlineData("""{"key":"k","action":"quick","ids":[]}""")]
     [InlineData("""{"key":"k","action":"install","url":"https://evil.example/x.zip"}""")]
     [InlineData("""["subscribe",1]""")]
     [InlineData("""{"key":"k","action":""")]
@@ -69,6 +75,36 @@ public class ForkWorkshopSiteTests
     [InlineData("""{"key":1,"action":"states","ids":[791]}""")]
     [InlineData("""{"key":"K","action":"states","ids":[791]}""")]
     public void Only_the_script_with_the_key_is_answered(string json) => Assert.Null(WorkshopSite.Parse(json, "k"));
+
+    [Fact]
+    public void A_version_is_the_mods_number_then_its_own()
+    {
+        // Counted apart on the site, so the two can be the same number.
+        Assert.Equal([7, 7], WorkshopSite.Parse("""{"key":"k","action":"version","ids":[7,7]}""", "k")!.Ids);
+        Assert.Equal([3, 1, 2, 3], WorkshopSite.Parse("""{"key":"k","action":"quick","ids":[3,1,2,3]}""", "k")!.Ids);
+        Assert.Equal(WorkshopSiteAction.Away, WorkshopSite.Parse("""{"key":"k","action":"away","ids":[]}""", "k")!.Action);
+    }
+
+    [Fact]
+    public void Addons_are_told_from_mods()
+    {
+        Assert.True(WorkshopSite.Parse("""{"key":"k","action":"subscribe","of":"addon","ids":[5]}""", "k")!.OfAddons);
+        Assert.False(WorkshopSite.Parse("""{"key":"k","action":"subscribe","of":"mod","ids":[5]}""", "k")!.OfAddons);
+        Assert.Equal(12, WorkshopSite.AddonIdOf("https://sp-mod.com/addon/12/x"));
+        Assert.Equal(9, WorkshopSite.AuthorIdOf("https://sp-mod.com/user/9/someone"));
+        Assert.Null(WorkshopSite.AuthorIdOf("https://sp-mod.com/mod/9/x"));
+    }
+
+    [Theory]
+    [InlineData(null, null, "https://sp-mod.com/mods")]
+    [InlineData("created", null, "https://sp-mod.com/mods?order=created")]
+    [InlineData("endorsed", "4.1.6", "https://sp-mod.com/mods?order=endorsed&versions%5B0%5D=4.1.6")]
+    [InlineData("endorsed", "4.1.6&x=1", "https://sp-mod.com/mods?order=endorsed")]
+    public void Browse_asks_for_the_mods_of_your_SPT(string? order, string? spt, string address)
+    {
+        Assert.Equal(address, WorkshopSite.ModsFor(order, spt));
+        Assert.True(WorkshopSite.ShowsHere(address));
+    }
 
     [Fact]
     public void Too_many_mods_at_once_are_ignored()

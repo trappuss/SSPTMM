@@ -22,7 +22,7 @@ nav[aria-label="Main navigation"] { background: #171A21 !important; border-color
 nav[aria-label="Main navigation"] > div.overflow-hidden:first-child { display: none; }
 
 /* Mods as the Workshop's tiles: the picture on top, the name and author under it. */
-[class*="2xl:grid-cols-3"]:has(.mod-list-component) {
+.grid:has(> div > .mod-list-component, > .mod-list-component) {
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 18px 16px !important;
 }
 .mod-list-component > a { border-radius: 0; box-shadow: none !important; filter: none !important; }
@@ -51,12 +51,79 @@ nav[aria-label="Main navigation"] > div.overflow-hidden:first-child { display: n
 .ssptmm[data-state="busy"] { opacity: .6; cursor: default; }
 .ssptmm:not([data-state]), .ssptmm[data-state=""], .ssptmm[data-state="hidden"] { display: none !important; }
 
-/* On a tile it comes up under the pointer, as Quick View does; one you have is always marked. */
-.ssptmm-card { position: absolute; top: 8px; right: 8px; z-index: 5; opacity: 0; box-shadow: 0 0 6px rgba(0, 0, 0, .7); }
-.mod-list-component:hover > .ssptmm-card, .ssptmm-card:focus-visible,
+/* On a tile it comes up under the pointer, as on the Workshop's; one you have is always marked. */
+.ssptmm-card, .ssptmm-quick { position: absolute; top: 8px; z-index: 5; opacity: 0; box-shadow: 0 0 6px rgba(0, 0, 0, .7); }
+.ssptmm-card { right: 8px; }
+/* Under the site's own menu, on a mod you may edit: the site leaves room for it beside the name. */
+.mod-list-component:has(h3.pr-10) > .ssptmm-card { top: 48px; }
+.ssptmm.ssptmm-quick { left: 8px; width: 28px; padding: 0; font: 14px/28px "Segoe Fluent Icons", "Segoe MDL2 Assets"; color: #C7D5E0; background: #1F3A50; }
+.ssptmm.ssptmm-quick:hover { color: #FFFFFF; background: #2A4F6D; }
+.mod-list-component:hover > .ssptmm, .ssptmm-card:focus-visible, .ssptmm-quick:focus-visible,
 .ssptmm-card[data-state="subscribed"], .ssptmm-card[data-state="update"] { opacity: 1; }
-@media (hover: none) { .ssptmm-card { opacity: 1; } }
+@media (hover: none) { .ssptmm-card, .ssptmm-quick { opacity: 1; } }
+.ssptmm-addon { position: absolute; right: 12px; bottom: 8px; z-index: 5; }
+.addon-list-component:has(> .ssptmm-addon:not([data-state=""], [data-state="hidden"])) > .group { padding-bottom: 32px; }
 .ssptmm-row { flex-shrink: 0; align-self: center; }
-.ssptmm-page { display: block; width: 100%; height: 48px; line-height: 48px; font-size: 18px; }
-.ssptmm-page.ssptmm-wide { display: none; }
-@media (min-width: 1024px) { .ssptmm-page { display: none; } .ssptmm-page.ssptmm-wide { display: block; } }
+.ssptmm-version { display: block; width: fit-content; margin-top: 12px; }
+.ssptmm-version[data-word="installed"] { color: #8F98A0; background: none; padding: 0; cursor: default; }
+
+/* On a mod's own page: Subscribe, and under it what the item page offers beside it. */
+.ssptmm-box { display: flex; flex-wrap: wrap; gap: 6px; }
+.ssptmm-box.ssptmm-wide { display: none; }
+@media (min-width: 1024px) { .ssptmm-box { display: none; } .ssptmm-box.ssptmm-wide { display: flex; } }
+.ssptmm-page { flex: 1 0 100%; height: 48px; line-height: 48px; font-size: 18px; }
+.ssptmm:is(.ssptmm-remove, .ssptmm-download, .ssptmm-collect) { flex: 1 0 auto; color: #C7D5E0; background: #1F3A50; }
+.ssptmm:is(.ssptmm-remove, .ssptmm-download, .ssptmm-collect):hover { color: #FFFFFF; background: #2A4F6D; }
+.ssptmm-remove:is([data-state="none"], [data-state="busy"]) { display: none; }
+
+/* What a mod is, over its picture while the pointer is on it. */
+.mod-list-component > a { position: relative; }
+.mod-list-component:hover > a > div:nth-child(2) {
+  display: block; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; padding: 44px 10px 10px; overflow: hidden;
+  display: flex; align-items: flex-end; pointer-events: none; background: linear-gradient(transparent 30%, rgba(0, 0, 0, .9));
+}
+.mod-list-component:hover > a > div:nth-child(2) p { font-size: 12px; line-height: 16px; color: #DFE3E6; max-height: 96px; overflow: hidden; }
+
+/*
+  Mods, laid out as Browse: the filters always open at the left, the mods beside them. The site's
+  filter panel is the same one its Filters button opens. Only in a window wide enough for both.
+*/
+@media (min-width: 1024px) {
+  div:has(> section[aria-labelledby="filter-heading"]) {
+    display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr auto; column-gap: 24px;
+    padding: 20px 0 !important; background: none; box-shadow: none; overflow: visible;
+  }
+  div:has(> section[aria-labelledby="filter-heading"]) > * { grid-column: 2; min-width: 0; }
+  div:has(> section[aria-labelledby="filter-heading"]) > h1 { grid-area: 1 / 1 / 2 / 3; font-size: 24px; font-weight: 300; }
+  div:has(> section[aria-labelledby="filter-heading"]) > h1 + p { display: none; }
+  section[aria-labelledby="filter-heading"] { display: contents; }
+  section[aria-labelledby="filter-heading"] > div { grid-column: 1 / 3; min-width: 0; }
+  section[aria-labelledby="filter-heading"] > div:nth-of-type(1) { grid-row: 2; }
+  section[aria-labelledby="filter-heading"] > div:nth-of-type(2):not(#disclosure-1) { grid-row: 3; }
+  section[aria-labelledby="filter-heading"] > #disclosure-1 {
+    display: block !important; grid-area: 4 / 1 / 7 / 2; align-self: start; margin-top: 16px; padding: 14px 12px; border: 0;
+    opacity: 1 !important; transform: none !important; background: rgba(0, 0, 0, .2);
+  }
+  #disclosure-1 > div { display: flex; flex-direction: column; gap: 20px; padding: 0; }
+  #disclosure-1 legend { font-size: 12px; text-transform: uppercase; }
+  section[aria-labelledby="filter-heading"] > div:nth-of-type(1) > div > div:first-child { display: none; }
+  section[aria-labelledby="filter-heading"] + div { grid-row: 4; margin-top: 16px; }
+  section[aria-labelledby="filter-heading"] ~ div:has(.mod-list-component),
+  section[aria-labelledby="filter-heading"] ~ div[wire\:loading\.grid],
+  section[aria-labelledby="filter-heading"] ~ div[wire\:loading\.remove] { grid-row: 5; margin-block: 16px; }
+  section[aria-labelledby="filter-heading"] ~ div:last-child { grid-row: 6; }
+  [data-test="mod-grid"] { margin-block: 0; }
+}
+
+/* A mod's page as the Workshop's item page: a narrower column, plain tabs, a large light name. */
+main:has(nav[aria-label="Tabs"]) .max-w-page { max-width: 1160px; }
+main:has(nav[aria-label="Tabs"]) h2.text-3xl { font-size: 28px; font-weight: 300; }
+main nav[aria-label="Tabs"] { gap: 18px; padding: 0; background: none; box-shadow: none; }
+main nav[aria-label="Tabs"] .tab {
+  flex: none; padding: 6px 0; border-radius: 0; color: #DFE3E6; background: none; box-shadow: none; border-bottom: 3px solid transparent;
+}
+main nav[aria-label="Tabs"] .tab:hover { color: #FFFFFF; }
+main nav[aria-label="Tabs"] .tab[aria-selected="true"] { color: #FFFFFF; border-bottom-color: #67C1F5; }
+
+/* The front page's banner, no taller than the Workshop's. */
+main div:has(> video) { padding-block: 40px !important; }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -13,14 +14,15 @@ using TCFModManager.App.Services;
 using TCFModManager.App.ViewModels;
 using TCFModManager.Core.Models;
 using TCFModManager.Core.Services;
+using TCFModManager.Core.SpModApi;
 
 namespace TCFModManager.App.Views;
 
 //
 // Fork (1.5.2): Workshop (Experimental) - sp-mod.com itself, opened as any browser opens it, with a
 // stylesheet and a script of SSPTMM's on it (Assets\WorkshopSite). The site loads its own pages and
-// pictures; SSPTMM requests nothing from it here and reads nothing off it but the mod numbers in its
-// links, which is what its buttons need. Subscribing goes through the API's catalog like everywhere
+// pictures; SSPTMM requests nothing from it here and reads nothing off it but the numbers of the mods,
+// addons and versions shown, which is what its buttons need. Subscribing goes through the API's catalog like everywhere
 // else - see WorkshopSite in Core for what a page may ask.
 //
 public partial class WorkshopSitePage : Page
@@ -30,7 +32,9 @@ public partial class WorkshopSitePage : Page
     private string? _scriptId;
     private DateTime _startedAt;
     private readonly string _key = Guid.NewGuid().ToString("N"); // what the script's messages carry
-    private string _address = WorkshopSite.Mods;
+    private string _address = WorkshopSite.ModsFor(null, AppServices.SptEnvironment.InstalledVersion);
+    private ContextMenu? _menu;
+    private readonly HashSet<(bool OfAddons, int Id)> _acting = []; // clicked, and not done yet
 
     public WorkshopSitePage()
     {
@@ -42,6 +46,9 @@ public partial class WorkshopSitePage : Page
         AppServices.HeldBack.Changed += (_, _) => TellChanged();
         Look.AppLook.Changed += async (_, _) => await RestyleAsync();
         PageCovers.Changed += (_, _) => ShowBrowser();
+        AppServices.Followed.Changed += (_, _) => SyncStrip();
+        AppServices.Addons.AddonsChanged += (_, _) => SyncStrip();
+        SubNav.SiteGo = Go;
         SyncStrip();
     }
 
@@ -74,6 +81,7 @@ public partial class WorkshopSitePage : Page
 
                 if (!IsVisible)
                 {
+                    CloseMenu();
                     await core.TrySuspendAsync();
                     if (!IsVisible) return;
                 }
@@ -173,6 +181,7 @@ public partial class WorkshopSitePage : Page
             SyncStrip();
         };
         core.HistoryChanged += (_, _) => SyncStrip();
+        core.ContextMenuRequested += (_, e) => OnContextMenu(e);
         core.WebMessageReceived += async (_, e) => await AnswerAsync(e);
         core.ProcessFailed += (_, e) => OnProcessFailed(e.ProcessFailedKind);
 
@@ -192,43 +201,90 @@ public partial class WorkshopSitePage : Page
     private async Task AnswerAsync(CoreWebView2WebMessageReceivedEventArgs e)
     {
         WorkshopSiteRequest? request = null;
+        var acting = false;
         try
         {
             request = WorkshopSite.IsTrusted(e.Source) ? WorkshopSite.Parse(e.WebMessageAsJson, _key) : null;
             if (request is null) return;
 
-            await AppServices.ModCache.EnsureLoadedAsync();
-            await AppServices.Browse.EnsureInstalledIndexAsync();
-
-            if (request.Action == WorkshopSiteAction.States)
+            if (request.Action == WorkshopSiteAction.Away)
             {
-                TellStates(request.ModIds);
+                CloseMenu();
                 return;
             }
 
-            var id = request.ModIds[0];
-            if (Find(id) is { } mod)
+            await AppServices.ModCache.EnsureLoadedAsync();
+            if (request.OfAddons) await AppServices.Addons.EnsureLoadedAsync();
+            await AppServices.Browse.EnsureInstalledIndexAsync();
+            SyncStrip(); // an author's name comes from what was just loaded
+
+            if (request.Action == WorkshopSiteAction.States)
             {
-                var said = request.Action switch
-                {
-                    WorkshopSiteAction.Subscribe when !ModActions.IsSubscribed(mod) => await SubscribeAsync(mod, WorkshopSite.ModIdOf(e.Source) == id),
-                    WorkshopSiteAction.Update => await UpdateAsync(mod),
-                    WorkshopSiteAction.Open => await ModActions.OpenAsync(mod),
-                    _ => null,
-                };
-                if (!string.IsNullOrWhiteSpace(said)) MessageText.Text = said;
+                TellStates(request);
+                return;
             }
 
-            TellStates([id]);
+            // One thing at a time for each: asking what a mod needs takes a while, and a second click
+            // meanwhile would ask all of it again.
+            var id = request.Ids[0];
+            if (!_acting.Add((request.OfAddons, id))) return;
+            acting = true;
+
+            MessageText.Text = request.Action is WorkshopSiteAction.DownloadOnly or WorkshopSiteAction.InstallVersion && Find(id) is { } asked
+                ? LocalizationService.Text(Strings.Browse_CheckingRequirementsFormat, asked.Name)
+                : string.Empty;
+            var said = request.OfAddons ? await ActOnAddonAsync(request.Action, id)
+                : Find(id) is { } mod ? await ActAsync(request, mod, WorkshopSite.ModIdOf(e.Source) == id)
+                : null;
+            MessageText.Text = said ?? string.Empty;
+
+            TellStates(new(WorkshopSiteAction.States, [id], request.OfAddons));
         }
         catch (Exception ex)
         {
             AppLog.Warn("WorkshopSite", $"a button on the page: {ex.Message}");
-            MessageText.Text = ex.Message;
+            MessageText.Text = ex switch
+            {
+                SpModApiException api => ApiProblems.Describe(api),
+                HttpRequestException http => ApiProblems.Describe(http),
+                _ => ex.Message,
+            };
 
             // Answered all the same, or the page would wait for ever.
-            if (request is { Action: WorkshopSiteAction.States }) Tell(new { kind = "failed", ids = request.ModIds });
-            else if (request is not null) TellStates(request.ModIds);
+            if (request is { Action: WorkshopSiteAction.States }) Tell(new { kind = "failed", of = Of(request), ids = request.Ids });
+            else if (request is { Ids.Count: > 0 }) TellStates(new(WorkshopSiteAction.States, [request.Ids[0]], request.OfAddons));
+        }
+        finally
+        {
+            if (acting) _acting.Remove((request!.OfAddons, request.Ids[0]));
+        }
+    }
+
+    private static async Task<string?> ActAsync(WorkshopSiteRequest request, Mod mod, bool onItsPage)
+    {
+        switch (request.Action)
+        {
+            case WorkshopSiteAction.Subscribe when !ModActions.IsSubscribed(mod):
+                return await SubscribeAsync(mod, onItsPage);
+            case WorkshopSiteAction.Unsubscribe:
+                return await ModActions.UnsubscribeAsync(mod);
+            case WorkshopSiteAction.Update:
+                await ModActions.UpdateAsync(mod);
+                return null;
+            case WorkshopSiteAction.Open:
+                return await ModActions.OpenAsync(mod);
+            case WorkshopSiteAction.Quick:
+                AppServices.QuickView.Show(mod, request.Ids.Skip(1).Distinct().Select(Find).OfType<Mod>().ToList());
+                return null;
+            case WorkshopSiteAction.DownloadOnly:
+                await AppServices.Browse.DownloadOnlyAsync(mod, onItsPage);
+                return AppServices.Browse.StatusMessage;
+            case WorkshopSiteAction.AddToCollection:
+                return ModActions.AddToCollection(mod);
+            case WorkshopSiteAction.InstallVersion:
+                return await InstallVersionAsync(mod, request.Ids[1]);
+            default:
+                return null;
         }
     }
 
@@ -241,25 +297,107 @@ public partial class WorkshopSitePage : Page
         return AppServices.Browse.StatusMessage;
     }
 
-    private static async Task<string?> UpdateAsync(Mod mod)
+    // As the item page's Versions tab does: the update dialog, which lists every version, for a mod
+    // that is installed already.
+    private static async Task<string?> InstallVersionAsync(Mod mod, int versionId)
     {
-        await ModActions.UpdateAsync(mod);
-        return null;
+        if (ModActions.IsSubscribed(mod))
+        {
+            await ModActions.UpdateAsync(mod);
+            return null;
+        }
+
+        var answer = await AppServices.SpModApi.GetModVersionsAsync(
+            mod.Id.ToString(CultureInfo.InvariantCulture),
+            new ModVersionsQuery { FilterId = versionId.ToString(CultureInfo.InvariantCulture), Include = "dependencies" });
+        if (answer.Data.FirstOrDefault(v => v.Id == versionId) is not { } version)
+            return LocalizationService.Text(Strings.Browse_NoVersionFormat, mod.Name);
+
+        await AppServices.Browse.InstallVersionAsync(mod, version);
+        return AppServices.Browse.StatusMessage;
+    }
+
+    private static async Task<string?> ActOnAddonAsync(WorkshopSiteAction action, int id)
+    {
+        if (AppServices.Addons.ById(id) is not { ModId: { } parentId } addon || Find(parentId) is not { } parent) return null;
+
+        return action == WorkshopSiteAction.Subscribe && !AppServices.Browse.IsAddonInstalled(id)
+            ? AppServices.Browse.SubscribeAddon(addon, parent)
+            : await AppServices.Browse.OpenAddonAsync(addon, parent);
     }
 
     private static Mod? Find(int id) => AppServices.Browse.Catalog.FirstOrDefault(m => m.Id == id);
 
-    // "hidden" for one the catalog does not have: this app's own listing, or one taken down.
-    private void TellStates(IReadOnlyList<int> ids)
-    {
-        var states = ids.ToDictionary(Key, _ => "hidden");
-        var wanted = ids.ToHashSet();
-        foreach (var mod in AppServices.Browse.Catalog.Where(m => wanted.Contains(m.Id)))
-            states[Key(mod.Id)] = ModActions.CanUpdate(mod) ? "update" : ModActions.IsSubscribed(mod) ? "subscribed" : "none";
+    private static string Of(WorkshopSiteRequest request) => request.OfAddons ? "addon" : "mod";
 
-        Tell(new { kind = "states", states });
+    // "hidden" for one the catalog does not have: this app's own listing, or one taken down. have is
+    // the version installed of each mod, for the Versions tab.
+    private void TellStates(WorkshopSiteRequest request)
+    {
+        var states = request.Ids.ToDictionary(Key, _ => "hidden");
+        var have = new Dictionary<string, int>();
+        var wanted = request.Ids.ToHashSet();
+        if (request.OfAddons)
+        {
+            foreach (var addon in AppServices.Addons.AllAddons.Where(a => wanted.Contains(a.Id) && a.ModId is { } parent && Find(parent) is not null))
+                states[Key(addon.Id)] = AppServices.Browse.IsAddonInstalled(addon.Id) ? "subscribed" : "none";
+        }
+        else
+        {
+            foreach (var mod in AppServices.Browse.Catalog.Where(m => wanted.Contains(m.Id)))
+            {
+                states[Key(mod.Id)] = ModActions.CanUpdate(mod) ? "update" : ModActions.IsSubscribed(mod) ? "subscribed" : "none";
+                if (AppServices.Browse.InstalledMatchFor(mod)?.InstalledVersion is { } installed
+                    && mod.Versions?.FirstOrDefault(v => string.Equals(v.Version, installed, StringComparison.OrdinalIgnoreCase)) is { } version)
+                {
+                    have[Key(mod.Id)] = version.Id;
+                }
+            }
+        }
+
+        Tell(new { kind = "states", of = Of(request), states, have });
 
         static string Key(int id) => id.ToString(CultureInfo.InvariantCulture);
+    }
+
+    // ------------------------------------------------------------------ the right-click menu
+
+    // SSPTMM's own menu on a link to a mod, or on a mod's own page; the web view's everywhere else, and
+    // where there is text or a picture to copy or a box to type in.
+    private void OnContextMenu(CoreWebView2ContextMenuRequestedEventArgs e)
+    {
+        try
+        {
+            var target = e.ContextMenuTarget;
+            if (!WorkshopSite.IsTrusted(target.PageUri) || target.IsEditable || target.HasSelection) return;
+
+            var id = target.HasLinkUri ? WorkshopSite.ModIdOf(target.LinkUri)
+                : target.Kind == CoreWebView2ContextMenuTargetKind.Page ? WorkshopSite.ModIdOf(target.PageUri) : null;
+            if (id is not { } wanted || Find(wanted) is not { } mod || _browser is not { } browser) return;
+
+            e.Handled = true;
+
+            // Later: a menu cannot be opened from inside the web view's own event.
+            Dispatcher.BeginInvoke(() =>
+            {
+                CloseMenu();
+                _menu = Behaviors.ModContextMenu.For(mod, browser, said => MessageText.Text = said);
+                _menu.IsOpen = true;
+                Tell(new { kind = "menu" });
+            });
+        }
+        catch (Exception ex)
+        {
+            AppLog.Debug("WorkshopSite", $"no menu: {ex.Message}");
+        }
+    }
+
+    // A click on the page is another process's, so the menu never hears of it by itself: the script
+    // says so (Away).
+    private void CloseMenu()
+    {
+        if (_menu is { } menu) menu.IsOpen = false;
+        _menu = null;
     }
 
     private void TellChanged() => Dispatcher.BeginInvoke(() => Tell(new { kind = "changed" }));
@@ -295,6 +433,13 @@ public partial class WorkshopSitePage : Page
             ["busy"] = "...",
             ["subscribed"] = "\u2713 " + Strings.Item_Subscribed,
             ["update"] = Strings.ModUpdate_Update,
+            ["remove"] = Strings.Item_Unsubscribe,
+            ["quick"] = Strings.Menu_QuickView,
+            ["download"] = Strings.Item_DownloadOnly,
+            ["collect"] = Strings.Menu_AddToCollection,
+            ["version"] = Strings.Item_VersionInstall,
+            ["switch"] = Strings.Item_VersionSwitch,
+            ["installed"] = "\u2713 " + Strings.Item_VersionInstalled,
         };
 
         return Asset("site.js")
@@ -350,9 +495,25 @@ public partial class WorkshopSitePage : Page
         BackButton.IsEnabled = Core?.CanGoBack == true;
         ForwardButton.IsEnabled = Core?.CanGoForward == true;
         var path = Uri.TryCreate(_address, UriKind.Absolute, out var uri) ? uri.AbsolutePath : string.Empty;
-        ItemsTab.IsChecked = path == "/mods" || path.StartsWith("/mod/", StringComparison.Ordinal);
-        ListsTab.IsChecked = path == "/lists" || path.StartsWith("/list/", StringComparison.Ordinal);
-        ShowHereButton.Visibility = WorkshopSite.ModIdOf(_address) is null ? Visibility.Collapsed : Visibility.Visible;
+        SubNav.ShowSitePath(path);
+
+        var author = Author();
+        ShowHereButton.Visibility = author is not null || WorkshopSite.ModIdOf(_address) is not null || WorkshopSite.AddonIdOf(_address) is not null
+            ? Visibility.Visible : Visibility.Collapsed;
+        FollowButton.Visibility = author is null ? Visibility.Collapsed : Visibility.Visible;
+        if (author is { Name: { } name } who)
+            FollowText.Text = LocalizationService.Text(AppServices.Followed.IsFollowing(who.Id) ? Strings.Workshop_UnfollowFormat : Strings.Workshop_FollowFormat, name);
+    }
+
+    // Whose page this is, when they have a mod or an addon in the catalog: their name is read there.
+    private Owner? Author() => WorkshopSite.AuthorIdOf(_address) is not { } id ? null
+        : (AppServices.Browse.Catalog.Select(m => m.Owner).FirstOrDefault(o => o?.Id == id)
+            ?? AppServices.Addons.AllAddons.Select(a => a.Owner).FirstOrDefault(o => o?.Id == id)) is { Name.Length: > 0 } owner ? owner : null;
+
+    private void Follow_Click(object sender, RoutedEventArgs e)
+    {
+        if (Author() is { } author) AppServices.Followed.Set(author.Id, author.Name, !AppServices.Followed.IsFollowing(author.Id));
+        SyncStrip();
     }
 
     private void Go(string address)
@@ -373,20 +534,27 @@ public partial class WorkshopSitePage : Page
         else _ = OpenAsync();
     }
 
-    private void Items_Click(object sender, RoutedEventArgs e) => Go(WorkshopSite.Mods);
-
-    private void Lists_Click(object sender, RoutedEventArgs e) => Go(WorkshopSite.Lists);
-
     private void Browser_Click(object sender, RoutedEventArgs e) => OpenOutside(_address);
 
     private async void ShowHere_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            if (WorkshopSite.ModIdOf(_address) is not { } id) return;
+            if (Author() is { Name: { } name } author)
+            {
+                ModActions.ShowAuthor(name, author.Id);
+                return;
+            }
 
             await AppServices.ModCache.EnsureLoadedAsync();
-            if (Find(id) is { } mod && await ModActions.OpenAsync(mod) is { } failed) MessageText.Text = failed;
+            if (WorkshopSite.AddonIdOf(_address) is { } addonId)
+            {
+                await AppServices.Addons.EnsureLoadedAsync();
+                if (await ActOnAddonAsync(WorkshopSiteAction.Open, addonId) is { } said) MessageText.Text = said;
+                return;
+            }
+
+            if (WorkshopSite.ModIdOf(_address) is { } id && Find(id) is { } mod && await ModActions.OpenAsync(mod) is { } failed) MessageText.Text = failed;
         }
         catch (Exception ex)
         {

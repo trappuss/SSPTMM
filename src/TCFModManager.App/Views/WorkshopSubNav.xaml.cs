@@ -56,9 +56,45 @@ public partial class WorkshopSubNav : UserControl
 
     private void Window_Deactivated(object? sender, EventArgs e) => CloseMenus();
 
+    //
+    // Fork (1.5.2): over Workshop (Experimental), the same strip goes about sp-mod.com instead: Home,
+    // the sort orders and Collections are addresses given to SiteGo. Your Items is SSPTMM's either way.
+    //
+    public Action<string>? SiteGo
+    {
+        get => _siteGo;
+        set
+        {
+            _siteGo = value;
+            Strip.Background = System.Windows.Media.Brushes.Transparent; // it lies on that page's own strip
+        }
+    }
+
+    private Action<string>? _siteGo;
+
+    private string _sitePath = string.Empty;
+
+    public void ShowSitePath(string path)
+    {
+        _sitePath = path;
+        SyncToPage(AppNavigation.Current);
+    }
+
+    private static string SiteMods(string? order) =>
+        Core.Services.WorkshopSite.ModsFor(order, AppServices.SptEnvironment.InstalledVersion);
+
     // Lights the entry for the page on screen. Your Items stands for every page in its menu.
     private void SyncToPage(Type? pageType)
     {
+        if (SiteGo is not null)
+        {
+            HomeTab.IsChecked = _sitePath == "/";
+            BrowseTab.IsChecked = _sitePath is "/mods" or "/lists"
+                || new[] { "/mod/", "/addon/", "/list/" }.Any(p => _sitePath.StartsWith(p, StringComparison.Ordinal));
+            YourItemsTab.IsChecked = false;
+            return;
+        }
+
         HomeTab.IsChecked = pageType == typeof(WorkshopHomePage);
         BrowseTab.IsChecked = pageType == typeof(BrowsePage);
         YourItemsTab.IsChecked = pageType == typeof(InstalledPage) || pageType == typeof(ModListsPage) || pageType == typeof(YourCollectionsPage)
@@ -106,12 +142,24 @@ public partial class WorkshopSubNav : UserControl
 
     // ------------------------------------------------------------------ the entries
 
-    private void HomeTab_Click(object sender, RoutedEventArgs e) => Go(typeof(WorkshopHomePage));
+    private void HomeTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (!GoOnSite(Core.Services.WorkshopSite.Home)) Go(typeof(WorkshopHomePage));
+    }
+
+    private bool GoOnSite(string address)
+    {
+        if (SiteGo is not { } go) return false;
+
+        go(address);
+        SyncToPage(AppNavigation.Current); // the click itself toggled the button
+        return true;
+    }
 
     private void BrowseTab_Click(object sender, RoutedEventArgs e)
     {
         CloseMenus();
-        Go(typeof(BrowsePage));
+        if (!GoOnSite(SiteMods(null))) Go(typeof(BrowsePage));
     }
 
     // Browse > an items sort order: the items page, sorted that way.
@@ -119,7 +167,19 @@ public partial class WorkshopSubNav : UserControl
     {
         CloseMenus();
         if (sender is FrameworkElement { Tag: string tag } && Enum.TryParse<ModSortOrder>(tag, out var order))
+        {
+            if (GoOnSite(SiteMods(order switch
+                {
+                    ModSortOrder.Newest => "created",
+                    ModSortOrder.LastUpdated => "updated",
+                    _ => "endorsed",
+                })))
+            {
+                return;
+            }
+
             AppServices.Browse.ShowSortedBy(order);
+        }
 
         Go(typeof(BrowsePage));
     }
@@ -127,6 +187,8 @@ public partial class WorkshopSubNav : UserControl
     private void BrowseCollections_Click(object sender, RoutedEventArgs e)
     {
         CloseMenus();
+        if (GoOnSite(Core.Services.WorkshopSite.Lists)) return;
+
         // Fork (1.5.1): on sp-mod.com itself - its lists are not in its API.
         TCFModManager.App.Services.MarkupActions.OpenInBrowser(TCFModManager.Core.SpModLists.SpModListAddress.AllLists);
     }

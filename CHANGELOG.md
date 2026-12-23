@@ -9,12 +9,14 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 ## New
 
 - **Workshop (Experimental).** It opens the real sp-mod.com in a browser built into SSPTMM, so mods, authors and public collections are there with their pictures, comments and sign-in.
-  - Mods show as tiles, in SSPTMM's colours. They follow your accent colour and OLED black.
-  - **Subscribe** is on each mod's tile (point at it), on each mod in a collection, and on a mod's own page. It gets the file for your SPT version, as everywhere else in SSPTMM. A mod you have says **Subscribed**, or **Update** when there is a newer version.
-  - **Show in SSPTMM**, over a mod's page, opens the same mod's page in SSPTMM.
+  - It is laid out like the Workshop: **Home**, **Browse** and **Your Items** over the page, mods as tiles, and the site's filters open at the left. It follows your accent colour and OLED black, and Browse starts with the mods for your SPT version.
+  - **Subscribe** is on each mod's tile (point at it), on each mod and addon in a collection, and on their own pages. It gets the file for your SPT version, as everywhere else in SSPTMM. A mod you have says **Subscribed**, or **Update** when there is a newer version.
+  - **Quick View** is on a tile too, and right-clicking a mod opens SSPTMM's own menu.
+  - A mod's page also has **Unsubscribe**, **Download only** and **Add to Collection**, and its Versions tab has **Install this version**.
+  - **Show in SSPTMM**, over the page, opens the same mod, addon or author in SSPTMM. On an author's page there is **Follow** as well.
   - It is experimental: if sp-mod.com changes its pages, a button or colour can go missing until SSPTMM is updated. The **Workshop** tab doesn't depend on those pages.
   - Public collections are subscribed to one mod at a time.
-  - To place its buttons, SSPTMM reads the mod numbers in the page's links, and nothing else on it. For those mods it tells the page which you have and which have an update, so the site itself could see that too.
+  - To place its buttons, SSPTMM reads the numbers of the mods, addons and versions shown, and nothing else on the page. It tells the page which of the mods and addons you have, which version of each mod, and which have an update, so the site itself could see that too.
   - The page is paused while you are on another tab.
 - **A notice on Workshop** says why mods have no pictures there and where public collections went, with a button to the new tab. **Close** hides it for good.
 

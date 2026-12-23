@@ -139,6 +139,20 @@ public static class ModContextMenu
         menu.PlacementTarget = element;
     }
 
+    // Fork (1.5.2): the same menu for a mod that is not drawn by this app - one on sp-mod.com's page in
+    // Workshop (Experimental). At the pointer; what an action says goes to report.
+    public static ContextMenu For(Mod mod, FrameworkElement over, Action<string> report)
+    {
+        var menu = new ContextMenu
+        {
+            Style = MenuStyle(),
+            PlacementTarget = over,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint,
+        };
+        Fill(menu, mod, over, report: report);
+        return menu;
+    }
+
     // Fork (1.4.3): the toolbar's own commands for the picked mods, then Add to group.
     private static void FillPicked(ContextMenu menu, ViewModels.InstalledViewModel page, ViewModels.InstalledModCardViewModel card)
     {
@@ -265,18 +279,20 @@ public static class ModContextMenu
     //
     private static void Fill(
         ContextMenu menu, Mod mod, FrameworkElement source,
-        ViewModels.InstalledViewModel? page = null, ViewModels.InstalledModCardViewModel? card = null)
+        ViewModels.InstalledViewModel? page = null, ViewModels.InstalledModCardViewModel? card = null,
+        Action<string>? report = null)
     {
         void Report(string? message)
         {
             if (message is null) return;
-            if (HostOf(source) is { } host) host.ShowActionMessage(message);
+            if (report is not null) report(message);
+            else if (HostOf(source) is { } host) host.ShowActionMessage(message);
             else AppServices.Browse.StatusMessage = message;
         }
 
         menu.Items.Add(Item(Strings.Menu_Open, async () => Report(await ModActions.OpenAsync(mod))));
 
-        menu.Items.Add(Item(Strings.Menu_QuickView, () => AppServices.QuickView.Show(mod, SequenceAround(source))));
+        menu.Items.Add(Item(Strings.Menu_QuickView, () => AppServices.QuickView.Show(mod, report is null ? SequenceAround(source) : [mod])));
 
         menu.Items.Add(Rule());
 

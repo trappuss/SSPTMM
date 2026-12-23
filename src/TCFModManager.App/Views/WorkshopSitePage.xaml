@@ -1,13 +1,14 @@
 <!--
     Workshop (Experimental): sp-mod.com itself in a web view, in SSPTMM's colours and with its
-    Subscribe buttons - see WorkshopSitePage.xaml.cs. The strip over it is SSPTMM's own, drawn as the
-    Workshop's is.
+    Subscribe buttons - see WorkshopSitePage.xaml.cs. The strip over it is the Workshop's own,
+    going about the site instead (WorkshopSubNav.SiteGo).
 -->
 <Page
     x:Class="TCFModManager.App.Views.WorkshopSitePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:views="clr-namespace:TCFModManager.App.Views"
     xmlns:loc="clr-namespace:TCFModManager.App.Localization"
     ScrollViewer.CanContentScroll="False"
     Title="{loc:Str Nav_WorkshopSite}"
@@ -27,15 +28,13 @@
                     <Button Margin="0,0,8,0" Style="{StaticResource SteamNavArrow}" ToolTip="{loc:Str DataFiles_Reload}" AutomationProperties.Name="{loc:Str DataFiles_Reload}" Click="Reload_Click">
                         <ui:SymbolIcon Symbol="ArrowClockwise24" />
                     </Button>
-                    <ToggleButton x:Name="ItemsTab" Style="{StaticResource SteamSubNavItem}" Click="Items_Click">
-                        <TextBlock Text="{loc:Str Collection_ItemsLabel}" />
-                    </ToggleButton>
-                    <ToggleButton x:Name="ListsTab" Style="{StaticResource SteamSubNavItem}" Click="Lists_Click">
-                        <TextBlock Text="{loc:Str Nav_ModLists}" />
-                    </ToggleButton>
+                    <views:WorkshopSubNav x:Name="SubNav" Margin="-12,0,0,0" />
                 </StackPanel>
                 <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource SteamLinkButton}" Foreground="{StaticResource SteamTextDim}" Click="Browser_Click">
                     <TextBlock Text="{loc:Str Viewer_OpenInBrowser}" />
+                </Button>
+                <Button x:Name="FollowButton" DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center" Style="{StaticResource SteamButton}" Visibility="Collapsed" Click="Follow_Click">
+                    <TextBlock x:Name="FollowText" />
                 </Button>
                 <Button x:Name="ShowHereButton" DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center" Style="{StaticResource SteamButton}" Visibility="Collapsed" Click="ShowHere_Click">
                     <TextBlock Text="{loc:Str WorkshopSite_ShowHere}" />
