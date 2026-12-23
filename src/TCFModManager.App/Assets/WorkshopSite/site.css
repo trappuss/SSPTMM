@@ -1,0 +1,62 @@
+/*
+  sp-mod.com in SSPTMM's colours, for the Workshop (Experimental) tab. The site is built with
+  Tailwind, whose colours and corners are variables: setting those restyles every page, and a page
+  that changes keeps working. The colours are SSPTMM's own, written as in its theme; WorkshopSitePage
+  turns each into the one Options > Look has chosen.
+*/
+:root, .dark {
+  --color-gray-950: #16202D; --color-gray-900: #171A21; --color-gray-800: #1B2838; --color-gray-700: #2A3F5A;
+  --color-gray-600: #3D4F63; --color-gray-500: #6B7C8D; --color-gray-400: #8F98A0; --color-gray-300: #ACB2B8;
+  --color-gray-200: #C7D5E0; --color-gray-100: #DFE3E6;
+  --color-slate-950: #16202D; --color-slate-900: #171A21; --color-slate-800: #1B2838; --color-slate-700: #2A3F5A;
+  --color-slate-600: #3D4F63; --color-slate-500: #6B7C8D; --color-slate-400: #8F98A0; --color-slate-300: #ACB2B8;
+  --color-slate-200: #C7D5E0; --color-slate-100: #DFE3E6;
+  --color-cyan-700: #2A475E; --color-cyan-600: #3A6484; --color-cyan-500: #67C1F5; --color-cyan-400: #67C1F5;
+  --color-cyan-300: #A4D7F5; --color-cyan-200: #C6E6F8;
+  --radius-sm: 2px; --radius-md: 2px; --radius-lg: 2px; --radius-xl: 3px; --radius-2xl: 3px;
+  --font-sans: "Motiva Sans", Arial, Helvetica, sans-serif;
+}
+
+/* The site's own bar, flat and dark like Steam's: its links, search and sign-in stay. */
+nav[aria-label="Main navigation"] { background: #171A21 !important; border-color: #171A21 !important; }
+nav[aria-label="Main navigation"] > div.overflow-hidden:first-child { display: none; }
+
+/* Mods as the Workshop's tiles: the picture on top, the name and author under it. */
+[class*="2xl:grid-cols-3"]:has(.mod-list-component) {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 18px 16px !important;
+}
+.mod-list-component > a { border-radius: 0; box-shadow: none !important; filter: none !important; }
+.mod-list-component > a:hover { background: #213246 !important; }
+.mod-list-component > a > div:first-child { flex: 1; flex-direction: column; }
+.mod-list-component > a > div:first-child > div:first-child { margin: 0; border-radius: 0; }
+.mod-list-component > a > div:first-child > div:first-child > div:last-child { border-radius: 0; }
+.mod-list-component > a > div:first-child > div:first-child img,
+.mod-list-component > a > div:first-child > div:first-child > div:last-child > div { width: 100%; height: auto; aspect-ratio: 1; }
+.mod-list-component > a > div:first-child > div:last-child { flex: 1; justify-content: space-between; padding: 8px 10px 10px; }
+.mod-list-component > a h3 { font-size: 14px; padding-right: 0; }
+.mod-list-component > a h3 + p { font-size: 12px; font-style: normal; color: #8F98A0; }
+.mod-list-component > a > div:nth-child(2) { display: none; }
+
+/* SSPTMM's buttons. */
+.ssptmm {
+  all: unset; box-sizing: border-box; cursor: pointer; font: 13px/28px var(--font-sans); height: 28px;
+  padding: 0 10px; border-radius: 2px; text-align: center; white-space: nowrap; color: #D2E885;
+  background: linear-gradient(to right, #75B022 5%, #588A1B 95%);
+}
+.ssptmm:hover { color: #FFFFFF; background: linear-gradient(to right, #8ED629 5%, #6AA621 95%); }
+.ssptmm:focus-visible { outline: 2px solid #67C1F5; outline-offset: 1px; }
+.ssptmm[data-state="subscribed"] { color: #67C1F5; background: #1F3A50; }
+.ssptmm[data-state="subscribed"]:hover { color: #FFFFFF; background: #2A4F6D; }
+.ssptmm[data-state="update"] { color: #FFFFFF; background: linear-gradient(to right, #47BFFF 5%, #1A44C2 60%); }
+.ssptmm[data-state="busy"] { opacity: .6; cursor: default; }
+.ssptmm:not([data-state]), .ssptmm[data-state=""], .ssptmm[data-state="hidden"] { display: none !important; }
+
+/* On a tile it comes up under the pointer, as Quick View does; one you have is always marked. */
+.ssptmm-card { position: absolute; top: 8px; right: 8px; z-index: 5; opacity: 0; box-shadow: 0 0 6px rgba(0, 0, 0, .7); }
+.mod-list-component:hover > .ssptmm-card, .ssptmm-card:focus-visible,
+.ssptmm-card[data-state="subscribed"], .ssptmm-card[data-state="update"] { opacity: 1; }
+@media (hover: none) { .ssptmm-card { opacity: 1; } }
+.ssptmm-row { flex-shrink: 0; align-self: center; }
+.ssptmm-page { display: block; width: 100%; height: 48px; line-height: 48px; font-size: 18px; }
+.ssptmm-page.ssptmm-wide { display: none; }
+@media (min-width: 1024px) { .ssptmm-page { display: none; } .ssptmm-page.ssptmm-wide { display: block; } }

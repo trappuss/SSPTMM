@@ -1,0 +1,97 @@
+using System.Text.RegularExpressions;
+using TCFModManager.Core.Services;
+using Xunit;
+
+namespace TCFModManager.Core.Tests;
+
+// Fork (1.5.2): the Workshop (Experimental) tab - what its page may ask for, and what its script may do.
+public class ForkWorkshopSiteTests
+{
+    [Theory]
+    [InlineData("https://sp-mod.com/mod/791/sain", 791)]
+    [InlineData("https://sp-mod.com/mod/791/sain#comments", 791)]
+    [InlineData("https://sp-mod.com/mod/791", 791)]
+    [InlineData("https://sp-mod.com/mod/download/791/sain/1.0.0", null)]
+    [InlineData("https://sp-mod.com/mods", null)]
+    [InlineData("https://sp-mod.com/addon/12/x", null)]
+    [InlineData("https://sp-mod.com/mod/0/x", null)]
+    [InlineData("http://sp-mod.com/mod/791/sain", null)]
+    [InlineData("https://sp-mod.com.example/mod/791/sain", null)]
+    [InlineData("https://sp-mod.com@evil.example/mod/791/sain", null)]
+    [InlineData("nonsense", null)]
+    [InlineData(null, null)]
+    public void A_mods_page_is_known_by_its_address(string? url, int? id) => Assert.Equal(id, WorkshopSite.ModIdOf(url));
+
+    [Theory]
+    [InlineData("https://sp-mod.com/", true)]
+    [InlineData("https://sp-mod.com/login", true)]
+    [InlineData("https://sp-mod.com/mod/791/sain", true)]
+    [InlineData("https://discord.com/oauth2/authorize?client_id=1", true)]
+    [InlineData("https://discord.com/channels/1", false)]
+    [InlineData("https://sp-mod.com/mod/download/791/sain/1.0.0", false)]
+    [InlineData("https://sp-mod.com/addon/download/12/x/1.0.0", false)]
+    [InlineData("https://github.com/x/y", false)]
+    [InlineData("file:///C:/Windows/notepad.exe", false)]
+    [InlineData("steam://run/1", false)]
+    public void Only_the_sites_pages_open_in_the_tab(string url, bool here) => Assert.Equal(here, WorkshopSite.ShowsHere(url));
+
+    [Fact]
+    public void Discords_page_is_shown_but_not_listened_to() => Assert.False(WorkshopSite.IsTrusted("https://discord.com/login"));
+
+    [Fact]
+    public void A_click_names_one_mod()
+    {
+        var request = WorkshopSite.Parse("""{"action":"subscribe","ids":[791]}""");
+        Assert.Equal(WorkshopSiteAction.Subscribe, request!.Action);
+        Assert.Equal([791], request.ModIds);
+
+        Assert.Equal([1, 2], WorkshopSite.Parse("""{"action":"states","ids":[1,2,2]}""")!.ModIds);
+    }
+
+    [Theory]
+    [InlineData("""{"action":"subscribe","ids":[1,2]}""")]
+    [InlineData("""{"action":"subscribe","ids":[]}""")]
+    [InlineData("""{"action":"subscribe","ids":["1"]}""")]
+    [InlineData("""{"action":"subscribe","ids":[-1]}""")]
+    [InlineData("""{"action":"subscribe","ids":[1.5]}""")]
+    [InlineData("""{"action":"unsubscribe","ids":[1]}""")]
+    [InlineData("""{"action":"install","url":"https://evil.example/x.zip"}""")]
+    [InlineData("""["subscribe",1]""")]
+    [InlineData("""{"action":""")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void Anything_else_is_ignored(string? json) => Assert.Null(WorkshopSite.Parse(json));
+
+    [Fact]
+    public void Too_many_mods_at_once_are_ignored()
+    {
+        static string Asking(int count) => $$"""{"action":"states","ids":[{{string.Join(',', Enumerable.Range(1, count))}}]}""";
+        Assert.NotNull(WorkshopSite.Parse(Asking(WorkshopSite.MostIds)));
+        Assert.Null(WorkshopSite.Parse(Asking(WorkshopSite.MostIds + 1)));
+    }
+
+    // The script requests nothing and reads no text off a page: sp-mod.com's terms allow no scraping.
+    [Fact]
+    public void The_script_requests_nothing_and_reads_no_text()
+    {
+        var script = Asset("site.js");
+        Assert.DoesNotMatch(new Regex(@"fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|\bimport\b|\.src\s*=|cookie|localStorage", RegexOptions.IgnoreCase), script);
+        Assert.DoesNotMatch(new Regex(@"innerText|innerHTML|outerHTML|nodeValue|=\s*[\w.]+\.textContent|\$wire|Livewire", RegexOptions.IgnoreCase), script);
+        Assert.Contains("event.isTrusted", script);
+        Assert.DoesNotMatch(new Regex(@"url\s*\(|@import", RegexOptions.IgnoreCase), Asset("site.css"));
+    }
+
+    [Fact]
+    public void The_script_has_the_places_its_words_and_colours_go()
+    {
+        Assert.Single(Regex.Matches(Asset("site.js"), Regex.Escape("/*WORDS*/{}")));
+        Assert.Single(Regex.Matches(Asset("site.js"), Regex.Escape("/*CSS*/''")));
+    }
+
+    private static string Asset(string name)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "src", "TCFModManager.App"))) root = root.Parent;
+        return File.ReadAllText(Path.Combine(root!.FullName, "src", "TCFModManager.App", "Assets", "WorkshopSite", name));
+    }
+}

@@ -629,6 +629,7 @@ internal static class HelpCatalog
     {
         nameof(PlayPage) => Strings.Nav_Play,
         nameof(BrowsePage) => Strings.Nav_Browse,
+        nameof(WorkshopSitePage) => Strings.Nav_WorkshopSite,
         nameof(InstalledPage) => Strings.Nav_Installed,
         nameof(ModListsPage) => Strings.Nav_ModLists,
         nameof(YourCollectionsPage) => Strings.Nav_ModLists, // Fork (1.4.4): the Collections tab's page; was shown by its class name

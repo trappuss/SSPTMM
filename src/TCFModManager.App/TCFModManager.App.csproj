@@ -80,6 +80,10 @@
     <!-- The mascot, in the spot where Steam's Workshop banner shows the game's art. -->
     <Resource Include="Assets\WorkshopBanner.png" />
 
+    <!-- Workshop (Experimental): what restyles sp-mod.com's pages and puts Subscribe on them. -->
+    <EmbeddedResource Include="Assets\WorkshopSite\site.css" LogicalName="WorkshopSite.site.css" />
+    <EmbeddedResource Include="Assets\WorkshopSite\site.js" LogicalName="WorkshopSite.site.js" />
+
     <!-- Noto Sans, the next face in Steam's own font stack after Valve's licensed Motiva Sans.
          SIL Open Font License 1.1; the licence travels with the build next to the exe. -->
     <Resource Include="Themes\Fonts\*.ttf" />

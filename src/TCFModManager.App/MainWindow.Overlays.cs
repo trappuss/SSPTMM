@@ -29,7 +29,14 @@ public partial class MainWindow
 
     private AuthorView AuthorPage => _authorPage ??= MakeAuthorPage();
 
-    private QuickViewOverlay QuickView => _quickView ??= Placed(QuickViewHost, new QuickViewOverlay());
+    private QuickViewOverlay QuickView => _quickView ??= MakeQuickView();
+
+    private QuickViewOverlay MakeQuickView()
+    {
+        var view = Placed(QuickViewHost, new QuickViewOverlay());
+        PageCovers.Watch(view);
+        return view;
+    }
 
     private WorkshopItemView MakeItemPage()
     {

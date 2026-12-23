@@ -3203,6 +3203,15 @@ Sauvegardez votre profil avant de continuer si vous y tenez.</value>
   <data name="Nav_ServerMap" xml:space="preserve">
     <value>Carte du serveur</value>
   </data>
+  <data name="Nav_WorkshopSite" xml:space="preserve">
+    <value>Workshop (expérimental)</value>
+  </data>
+  <data name="WorkshopSite_ShowHere" xml:space="preserve">
+    <value>Afficher dans SSPTMM</value>
+  </data>
+  <data name="WorkshopSite_NoWebView" xml:space="preserve">
+    <value>Cette page a besoin du composant WebView2 de Microsoft, absent de ce PC. Vous pouvez toujours trouver des mods et vous y abonner dans Workshop.</value>
+  </data>
   <data name="Nav_Workshop" xml:space="preserve">
     <value>Workshop</value>
   </data>

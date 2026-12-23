@@ -1,3 +1,21 @@
+# SSPTMM 1.5.2
+
+A new tab, **Workshop (Experimental)**: sp-mod.com itself inside SSPTMM, with mods' own pictures, in SSPTMM's look.
+
+## Updating
+
+From 1.3.0 or later: Help > About > **Install update**. From an older version: close SSPTMM, download `SSPTMM-1.5.2-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are.
+
+## New
+
+- **Workshop (Experimental).** It opens the real sp-mod.com in a browser built into SSPTMM, so mods, authors and public collections are there with their pictures, comments and sign-in.
+  - Mods show as tiles, in SSPTMM's colours. They follow your accent colour and OLED black.
+  - **Subscribe** is on each mod's tile (point at it), on each mod in a collection, and on a mod's own page. It gets the file for your SPT version, as everywhere else in SSPTMM. A mod you have says **Subscribed**, or **Update** when there is a newer version.
+  - **Show in SSPTMM**, over a mod's page, opens the same mod's page in SSPTMM.
+  - It is experimental: if sp-mod.com changes its pages, a button or colour can go missing until SSPTMM is updated. The **Workshop** tab doesn't depend on those pages.
+  - Public collections are subscribed to one mod at a time.
+  - The site gets the numbers of the mods on the page that you have, so that the buttons can show it, and nothing else from SSPTMM.
+
 # SSPTMM 1.5.1
 
 SSPTMM now keeps to sp-mod.com's rules: no pictures from its servers, as sp-mod.com asked, and no reading of its web pages, which its terms don't allow. Finding, subscribing to and updating mods work as before.

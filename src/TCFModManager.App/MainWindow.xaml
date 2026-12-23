@@ -282,6 +282,10 @@
                     <ToggleButton Style="{StaticResource SteamHubTab}" Tag="{x:Type views:WorkshopHomePage}" Click="HubTab_Click">
                         <TextBlock Text="{loc:Str Nav_Workshop}" />
                     </ToggleButton>
+                    <!-- Fork (1.5.2): sp-mod.com itself, in this app's colours - see WorkshopSitePage. -->
+                    <ToggleButton Style="{StaticResource SteamHubTab}" Tag="{x:Type views:WorkshopSitePage}" Click="HubTab_Click">
+                        <TextBlock Text="{loc:Str Nav_WorkshopSite}" />
+                    </ToggleButton>
                     <!-- Straight to your mods and your collections, without going through Workshop >
                          Your Items. Either can be switched off in Options. -->
                     <ToggleButton
@@ -441,6 +445,7 @@
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:PlayPage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:WorkshopHomePage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:BrowsePage}" />
+                <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:WorkshopSitePage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:InstalledPage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:ModListsPage}" />
                 <ui:NavigationViewItem NavigationCacheMode="Required" TargetPageType="{x:Type views:YourCollectionsPage}" />
@@ -481,6 +486,7 @@
              literal rather than a theme brush on purpose: its job is to dim whatever is
              behind it, which a translucent black does correctly in either theme. -->
         <Border
+            x:Name="CatalogLoading"
             Grid.Row="0"
             Grid.RowSpan="6"
             Background="#AA000000"
@@ -531,7 +537,7 @@
 
         <!-- Full-size pictures and videos, over everything but the title bar - the update dialog
              too, since a picture in the changelog it shows opens here. -->
-        <views:MediaViewerOverlay Grid.Row="1" Grid.RowSpan="4" />
+        <views:MediaViewerOverlay x:Name="MediaViewer" Grid.Row="1" Grid.RowSpan="4" />
 
         <!-- Steam's backdrop behind its modal dialogs: the page at 80% black while a SteamDialog is
              open over it. -->

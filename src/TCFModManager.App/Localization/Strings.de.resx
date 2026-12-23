@@ -3203,6 +3203,15 @@ Sicher dein Profil, bevor du fortfährst, wenn es dir wichtig ist.</value>
   <data name="Nav_ServerMap" xml:space="preserve">
     <value>Server-Map</value>
   </data>
+  <data name="Nav_WorkshopSite" xml:space="preserve">
+    <value>Workshop (Experimentell)</value>
+  </data>
+  <data name="WorkshopSite_ShowHere" xml:space="preserve">
+    <value>In SSPTMM zeigen</value>
+  </data>
+  <data name="WorkshopSite_NoWebView" xml:space="preserve">
+    <value>Diese Seite braucht die WebView2-Laufzeit von Microsoft, die auf diesem PC fehlt. Mods findest und abonnierst du weiterhin unter Workshop.</value>
+  </data>
   <data name="Nav_Workshop" xml:space="preserve">
     <value>Workshop</value>
   </data>

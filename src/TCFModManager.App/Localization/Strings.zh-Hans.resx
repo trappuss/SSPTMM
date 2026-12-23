@@ -3781,6 +3781,15 @@
   <data name="Hub_ModSiteToolTip" xml:space="preserve">
     <value>在浏览器中打开 sp-mod.com</value>
   </data>
+  <data name="Nav_WorkshopSite" xml:space="preserve">
+    <value>创意工坊（实验性）</value>
+  </data>
+  <data name="WorkshopSite_ShowHere" xml:space="preserve">
+    <value>在 SSPTMM 中显示</value>
+  </data>
+  <data name="WorkshopSite_NoWebView" xml:space="preserve">
+    <value>此页面需要 Microsoft 的 WebView2 运行时，而这台电脑上没有。你仍然可以在创意工坊中查找和订阅模组。</value>
+  </data>
   <data name="Nav_Workshop" xml:space="preserve">
     <value>创意工坊</value>
   </data>

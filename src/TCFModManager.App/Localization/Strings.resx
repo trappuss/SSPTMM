@@ -4790,6 +4790,18 @@ This was written to:
     <value>Open sp-mod.com in your browser</value>
     <comment>Tooltip on the sp-mod.com button.</comment>
   </data>
+  <data name="Nav_WorkshopSite" xml:space="preserve">
+    <value>Workshop (Experimental)</value>
+    <comment>Hub tab, beside Workshop: sp-mod.com itself, shown inside the app in its colours.</comment>
+  </data>
+  <data name="WorkshopSite_ShowHere" xml:space="preserve">
+    <value>Show in SSPTMM</value>
+    <comment>Button over an sp-mod.com page: opens the same mod's page in this app.</comment>
+  </data>
+  <data name="WorkshopSite_NoWebView" xml:space="preserve">
+    <value>This page needs Microsoft's WebView2 runtime, which is not on this PC. Mods can still be found and subscribed to under Workshop.</value>
+    <comment>Shown instead of the page. WebView2 is a product name.</comment>
+  </data>
   <data name="Nav_Workshop" xml:space="preserve">
     <value>Workshop</value>
     <comment>Hub tab. Steam's word for the place mods are browsed and subscribed to.</comment>

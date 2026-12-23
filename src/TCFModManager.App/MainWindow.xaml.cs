@@ -164,6 +164,11 @@ public partial class MainWindow : FluentWindow
     {
         InitializeComponent();
 
+        // Fork (1.5.2): Workshop (Experimental)'s web view would be drawn over these.
+        PageCovers.Watch(CatalogLoading);
+        PageCovers.Watch(MediaViewer);
+        PageCovers.Watch(ModalDim);
+
         // Fork (1.4.3): Options > Look > Interface size, as saved.
         Behaviors.InterfaceScale.Attach(RootLayout);
         AppServices.DownloadQueue.QueueFinished += OnQueueFinished;
@@ -327,6 +332,7 @@ public partial class MainWindow : FluentWindow
         {
             var dialog = new ModUpdateContentDialog(RootContentDialogPresenter, mod);
             AppServices.ModUpdateOverlay.IsOpen = true;
+            PageCovers.Set(AppServices.ModUpdateOverlay, true);
             try
             {
                 await dialog.ShowAsync();
@@ -334,6 +340,7 @@ public partial class MainWindow : FluentWindow
             finally
             {
                 AppServices.ModUpdateOverlay.IsOpen = false;
+                PageCovers.Set(AppServices.ModUpdateOverlay, false);
             }
 
             return dialog.ViewModel.MadeChanges;

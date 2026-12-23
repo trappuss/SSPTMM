@@ -3383,6 +3383,15 @@
   <data name="Nav_ServerMap" xml:space="preserve">
     <value>Карта сервера</value>
   </data>
+  <data name="Nav_WorkshopSite" xml:space="preserve">
+    <value>Мастерская (эксперимент)</value>
+  </data>
+  <data name="WorkshopSite_ShowHere" xml:space="preserve">
+    <value>Показать в SSPTMM</value>
+  </data>
+  <data name="WorkshopSite_NoWebView" xml:space="preserve">
+    <value>Этой странице нужна среда выполнения Microsoft WebView2, которой нет на этом ПК. Находить моды и подписываться на них по-прежнему можно на вкладке мастерской.</value>
+  </data>
   <data name="Nav_Workshop" xml:space="preserve">
     <value>Мастерская</value>
   </data>

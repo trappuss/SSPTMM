@@ -89,3 +89,18 @@ Click an author's name for their page: Workshop Items and Addons (an addon opens
 the Addons tab). **View on sp-mod.com** has the rest, such as their collections. **Follow** them;
 **Authors you follow** (Your Items) lists them, and Home shows
 what they posted recently. Follows are kept on this PC.
+
+## Workshop (Experimental)
+
+From 1.5.2 this tab shows the real sp-mod.com inside SSPTMM, in SSPTMM's colours and with mods' own
+pictures. Search, comments, public collections and signing in work as on the website.
+
+- **Subscribe** is on a mod's tile when you point at it, beside each mod in a collection, and over
+  **Download** on a mod's page. It installs the file for your SPT version. The site's own **Download**
+  opens in your browser instead.
+- **Subscribed** opens the mod's page in SSPTMM, where you can unsubscribe. **Update** opens the update window.
+- Over the page: back, forward, reload, **Items**, **Collections**, **Show in SSPTMM** and **Open in browser**.
+
+If sp-mod.com changes its pages, a button or colour can go missing until SSPTMM is updated. The
+**Workshop** tab keeps working. The tab needs Microsoft's WebView2, which comes with Windows 11 and
+current Windows 10.

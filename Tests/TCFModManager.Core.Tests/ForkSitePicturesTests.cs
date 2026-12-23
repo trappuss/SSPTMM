@@ -40,11 +40,14 @@ public class ForkSitePicturesTests
     public void Nothing_sets_a_referrer() =>
         Assert.Empty(SourcesWith(@"Headers\s*\.\s*Referrer|""Referer"""));
 
-    // Its terms allow no reading of its website's pages, and no page shown here is changed: no script
-    // is run in one, and none of the site's own page requests are made.
+    // Its terms allow no reading of its website's pages. Only Workshop (Experimental) puts a script on
+    // one, to restyle it and add buttons - see ForkWorkshopSiteTests for what that may do.
     [Fact]
-    public void No_website_page_is_read_or_changed() =>
-        Assert.Empty(SourcesWith("ExecuteScript|AddScriptToExecute|AddHostObjectToScript|livewire|SpModListsClient"));
+    public void No_website_page_is_read_and_only_one_tab_changes_one()
+    {
+        Assert.Empty(SourcesWith("ExecuteScript|AddHostObjectToScript|livewire|SpModListsClient"));
+        Assert.Equal(["WorkshopSitePage.xaml.cs"], SourcesWith("AddScriptToExecute").Select(Path.GetFileName));
+    }
 
     private static List<string> SourcesWith(string pattern)
     {

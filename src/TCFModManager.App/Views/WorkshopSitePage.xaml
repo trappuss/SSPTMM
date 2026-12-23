@@ -1,0 +1,54 @@
+<!--
+    Workshop (Experimental): sp-mod.com itself in a web view, in SSPTMM's colours and with its
+    Subscribe buttons - see WorkshopSitePage.xaml.cs. The strip over it is SSPTMM's own, drawn as the
+    Workshop's is.
+-->
+<Page
+    x:Class="TCFModManager.App.Views.WorkshopSitePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:loc="clr-namespace:TCFModManager.App.Localization"
+    ScrollViewer.CanContentScroll="False"
+    Title="{loc:Str Nav_WorkshopSite}"
+    FontFamily="{StaticResource SteamFont}"
+    Loaded="Page_Loaded">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="47" Background="{StaticResource SteamSubNavStrip}">
+            <DockPanel Margin="12,0" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button x:Name="BackButton" IsEnabled="False" Style="{StaticResource SteamNavArrow}" ToolTip="{loc:Str Nav_Back}" AutomationProperties.Name="{loc:Str Nav_Back}" Click="Back_Click">
+                        <ui:SymbolIcon Symbol="ChevronLeft24" />
+                    </Button>
+                    <Button x:Name="ForwardButton" IsEnabled="False" Style="{StaticResource SteamNavArrow}" ToolTip="{loc:Str Nav_Forward}" AutomationProperties.Name="{loc:Str Nav_Forward}" Click="Forward_Click">
+                        <ui:SymbolIcon Symbol="ChevronRight24" />
+                    </Button>
+                    <Button Margin="0,0,8,0" Style="{StaticResource SteamNavArrow}" ToolTip="{loc:Str DataFiles_Reload}" AutomationProperties.Name="{loc:Str DataFiles_Reload}" Click="Reload_Click">
+                        <ui:SymbolIcon Symbol="ArrowClockwise24" />
+                    </Button>
+                    <ToggleButton x:Name="ItemsTab" Style="{StaticResource SteamSubNavItem}" Click="Items_Click">
+                        <TextBlock Text="{loc:Str Collection_ItemsLabel}" />
+                    </ToggleButton>
+                    <ToggleButton x:Name="ListsTab" Style="{StaticResource SteamSubNavItem}" Click="Lists_Click">
+                        <TextBlock Text="{loc:Str Nav_ModLists}" />
+                    </ToggleButton>
+                </StackPanel>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource SteamLinkButton}" Foreground="{StaticResource SteamTextDim}" Click="Browser_Click">
+                    <TextBlock Text="{loc:Str Viewer_OpenInBrowser}" />
+                </Button>
+                <Button x:Name="ShowHereButton" DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center" Style="{StaticResource SteamButton}" Visibility="Collapsed" Click="ShowHere_Click">
+                    <TextBlock Text="{loc:Str WorkshopSite_ShowHere}" />
+                </Button>
+                <TextBlock x:Name="MessageText" Margin="16,0" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource SteamTextBright}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <Grid>
+            <Border x:Name="BrowserHost" />
+            <StackPanel x:Name="Fallback" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="14" Foreground="{StaticResource SteamTextBright}" Text="{loc:Str WorkshopSite_NoWebView}" />
+                <Button Margin="0,16,0,0" HorizontalAlignment="Center" Style="{StaticResource SteamBlueButton}" Content="{loc:Str Viewer_OpenInBrowser}" Click="Browser_Click" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Page>

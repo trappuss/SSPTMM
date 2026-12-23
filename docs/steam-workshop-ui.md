@@ -3001,6 +3001,20 @@ From another mod manager (trappuss: "research it and see if there's anything cou
   - Seen on screen with stand-ins: the bar for a server that logs Critical and stops, its button
     opening Diagnose logs, no bar for a game ending with 0, the bar for one ending with 0xC0000005.
 
+## 1.5.2 - Workshop (Experimental)
+
+`WorkshopSitePage` shows sp-mod.com in a web view. `Assets/WorkshopSite/site.css` sets the site's Tailwind
+colour and corner variables and lays `.mod-list-component` out as tiles; `site.js` adds the buttons.
+
+- The site loads its own pages and pictures, as in any browser. SSPTMM requests none of them.
+- The script looks only at the addresses of mod links. It makes no requests and reads no text.
+- `WorkshopSite` (Core) is all a page can ask for: which of these mod numbers are subscribed to, or
+  subscribe to, update or open one. Files come from the API's catalog, never from an address on the page.
+- Messages are taken only from `https://sp-mod.com`, and only a real click sends one that does anything.
+- Other sites and the site's own downloads open in the browser. Discord's sign-in is the exception.
+- A web view is drawn over everything else in the window, so `PageCovers` hides it while something is open over it.
+- The class names come from the site's public templates (SP-Tushonka/forge). HUNCH: the tile sizes.
+
 ## 1.5.1 - sp-mod.com's rules
 
 sp-mod.com keeps its pictures for its own website, and its terms rule out reading the website's pages
