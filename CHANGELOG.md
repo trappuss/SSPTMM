@@ -10,7 +10,7 @@ If you use one SSPTMM for two SPT folders, don't go back to 1.4.13 or older afte
 
 ## New
 
-- **SPT 5.0 (experimental).** Install SPT 5.0 in a folder of its own and choose that folder under Options > **SPT Install Folder**. SSPTMM recognises it, leaves SPT's own files alone, and offers the mods made for 5.0. Help > Getting started has the steps. It has been checked against SPT 5.0's own files, but not yet with many real 5.0 mods, so please report what doesn't work.
+- **SPT 5.0 (experimental).** Install SPT 5.0 in a folder of its own and choose that folder under Options > **SPT Install Folder**. SSPTMM recognises it, leaves SPT's own files alone, and offers the mods made for 5.0. Help > Getting started has the steps. It has been checked against SPT 5.0's own files and by installing one real 5.0 server mod, but not by playing, so please report what doesn't work.
   - Nothing made for SPT 4.1 or older works on 5.0. That is how SPT 5.0 is made, not something SSPTMM can change.
   - SSPTMM can't start the game on 5.0 yet. Use **Open launcher** on Play.
   - There is no Server Map mod for 5.0 yet.
