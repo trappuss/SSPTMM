@@ -129,7 +129,8 @@ public partial class MainWindow : FluentWindow
             refresh.Execute(null);
         }
         else if (page && ctrl && key == Key.V
-                 && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox)
+                 && Keyboard.FocusedElement is not (System.Windows.Controls.Primitives.TextBoxBase or System.Windows.Controls.PasswordBox
+                     or Microsoft.Web.WebView2.Wpf.WebView2) // a page of its own, with its own boxes to paste into
                  && ModLinkOnClipboard() is { } link)
         {
             MarkupActions.OpenLink(link);
@@ -669,8 +670,17 @@ public partial class MainWindow : FluentWindow
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var alt = Keyboard.Modifiers == ModifierKeys.Alt;
 
-        if (key == Key.BrowserBack || (alt && key == Key.Left)) GoBack();
-        else if (key == Key.BrowserForward || (alt && key == Key.Right)) GoForward();
+        // Fork (1.5.2): inside Workshop (Experimental) first, as in the browser it is.
+        var site = !Blocked && TopPage is null && AppNavigation.Current == typeof(Views.WorkshopSitePage) ? Views.WorkshopSitePage.Showing : null;
+
+        if (key == Key.BrowserBack || (alt && key == Key.Left))
+        {
+            if (site?.GoBack() != true) GoBack();
+        }
+        else if (key == Key.BrowserForward || (alt && key == Key.Right))
+        {
+            if (site?.GoForward() != true) GoForward();
+        }
         else if (key == Key.BrowserHome || (alt && key == Key.Home)) GoHome();
         else return false;
 

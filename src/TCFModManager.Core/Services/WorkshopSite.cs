@@ -18,6 +18,9 @@ public enum WorkshopSiteAction
     DownloadOnly,
     AddToCollection,
 
+    /// <summary>What the catalog says of one mod, for the card beside its tile.</summary>
+    About,
+
     /// <summary>One version of a mod: the mod's number, then the version's.</summary>
     InstallVersion,
 
@@ -65,9 +68,21 @@ public static class WorkshopSite
     /// version when it is known; the site starts with its newest otherwise.</summary>
     public static string ModsFor(string? order, string? sptVersion)
     {
-        var query = new List<string>();
+        // The most mods the site's own box offers short of 50: fewer pages asked for while scrolling.
+        var query = new List<string> { "perPage=24" };
         if (order is not null) query.Add("order=" + Uri.EscapeDataString(order));
         if (sptVersion is not null && PlainVersion.IsMatch(sptVersion)) query.Add("versions%5B0%5D=" + sptVersion);
+        return Mods + "?" + string.Join('&', query);
+    }
+
+    /// <summary>The site's list of mods with the filters <paramref name="url"/> has, from its first
+    /// page; null for any other address.</summary>
+    public static string? ListOf(string? url)
+    {
+        if (Page(url) is not { AbsolutePath: "/mods" } uri) return null;
+
+        var query = uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Where(part => !part.StartsWith("page=", StringComparison.Ordinal)).ToList();
         return query.Count == 0 ? Mods : Mods + "?" + string.Join('&', query);
     }
 
@@ -107,6 +122,7 @@ public static class WorkshopSite
                 "quick" => WorkshopSiteAction.Quick,
                 "download" => WorkshopSiteAction.DownloadOnly,
                 "collect" => WorkshopSiteAction.AddToCollection,
+                "about" => WorkshopSiteAction.About,
                 "version" => WorkshopSiteAction.InstallVersion,
                 "away" => WorkshopSiteAction.Away,
                 _ => null,

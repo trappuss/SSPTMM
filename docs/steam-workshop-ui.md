@@ -3022,8 +3022,17 @@ colour and corner variables and lays `.mod-list-component` out as tiles; `site.j
 - The strip is `WorkshopSubNav` with `SiteGo` set. The right-click menu is `ModContextMenu.For`, opened from
   the web view's own menu event; a click on the page does not reach it, so the script says so (`away`).
 - The mods page's filters are the site's own panel, kept open by the stylesheet (from 1024 px).
+- Lists without pages: near the end of one, a scroll presses the site's own Next button, once, and the next
+  press waits for another scroll after the answer. Nothing is fetched by the script. The tiles shown are
+  copied into a box of SSPTMM's own, the last child beside the site's grid: Livewire takes it out on every
+  update, and the MutationObserver puts it back before the page is drawn. `history.pushState` is replaced for
+  that one press, so the page's number stays out of the address and Back leaves the list.
+- A filter changed further down presses page 1 first: Livewire sends both in one request, and the site
+  itself does not go back to page 1 for a search, a category or an order.
+- What the hover card and the lines under Subscribe say comes from the API's catalog (`about`).
 - No Subscribe to all: that would collect a list from its page, which the terms rule out.
-- The class names come from the site's public templates (SP-Tushonka/forge). HUNCH: the tile sizes.
+- The class names come from the site's public templates (SP-Tushonka/forge). HUNCH: the tile sizes,
+  1,200 px as near the end, 1,000 tiles as the most, and 15 seconds before Show more is offered.
 
 ## 1.5.1 - sp-mod.com's rules
 

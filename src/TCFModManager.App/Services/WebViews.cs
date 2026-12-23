@@ -23,7 +23,7 @@ public static class WebViews
     {
         get
         {
-            if (_available is { } known) return known;
+            if (_available == true) return true; // a missing one can be installed meanwhile
 
             try
             {
@@ -40,7 +40,7 @@ public static class WebViews
     }
 
     private static Task<CoreWebView2Environment> EnvironmentAsync() =>
-        _environment ??= CoreWebView2Environment.CreateAsync(
+        _environment is { IsFaulted: false } started ? started : _environment = CoreWebView2Environment.CreateAsync(
             browserExecutableFolder: null,
             userDataFolder: Path.Combine(AppPaths.DataDirectory, "WebView2"));
 

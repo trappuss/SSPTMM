@@ -76,13 +76,57 @@ nav[aria-label="Main navigation"] > div.overflow-hidden:first-child { display: n
 .ssptmm:is(.ssptmm-remove, .ssptmm-download, .ssptmm-collect):hover { color: #FFFFFF; background: #2A4F6D; }
 .ssptmm-remove:is([data-state="none"], [data-state="busy"]) { display: none; }
 
-/* What a mod is, over its picture while the pointer is on it. */
-.mod-list-component > a { position: relative; }
-.mod-list-component:hover > a > div:nth-child(2) {
-  display: block; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; padding: 44px 10px 10px; overflow: hidden;
-  display: flex; align-items: flex-end; pointer-events: none; background: linear-gradient(transparent 30%, rgba(0, 0, 0, .9));
+/* A tile rises a little under the pointer, and the site's own marks on it are not in the way. */
+.mod-list-component { transition: transform .15s; }
+.mod-list-component:hover { transform: translateY(-5px); }
+/* The strip it rose from still counts as the tile, or it would sink and rise under a still pointer. */
+.mod-list-component:hover::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 6px; }
+.mod-list-component .ribbon { pointer-events: none; }
+
+/* What a mod is, beside its tile: SSPTMM's own card, as on the Workshop. */
+.ssptmm-about {
+  position: fixed; z-index: 60; width: 270px; padding: 8px; pointer-events: none; font: 13px/19px var(--font-sans);
+  color: #ACB2B8; background: #344352; box-shadow: 0 0 12px #000000;
 }
-.mod-list-component:hover > a > div:nth-child(2) p { font-size: 12px; line-height: 16px; color: #DFE3E6; max-height: 96px; overflow: hidden; }
+.ssptmm-about .name { overflow: hidden; font-size: 17px; line-height: 23px; color: #FFFFFF; text-overflow: ellipsis; white-space: nowrap; }
+.ssptmm-about .teaser { display: -webkit-box; overflow: hidden; margin: 6px 0; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
+.ssptmm-about .dates { color: #949CA4; }
+.ssptmm-about .spt { margin-top: 5px; }
+.ssptmm-about .spt[data-fits="yes"] { color: #A4D007; }
+.ssptmm-about .spt[data-fits="no"] { color: #E05050; }
+.ssptmm-about .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.ssptmm-about .tags span { padding: 0 6px; font-size: 12px; color: #FFFFFF; background: rgba(0, 0, 0, .3); }
+.ssptmm-lines { flex: 1 0 100%; font-size: 13px; line-height: 19px; color: #ACB2B8; }
+
+/* One long list: the tiles kept from every page, in the place of the site's one page at a time. */
+:has(> .ssptmm-kept) > .grid:not(.ssptmm-kept):has(> [wire\:key]) { display: none !important; }
+:has(> .ssptmm-kept:not([data-full])) > div:has(> nav[aria-label="Pagination Navigation"], > div > nav[aria-label="Pagination Navigation"]),
+div:has(> section[aria-labelledby="filter-heading"]):has(.ssptmm-kept:not([data-full])) > div:last-child:has(> nav) { display: none; }
+main:has(.ssptmm-kept) ~ footer, body:has(.ssptmm-kept:not([data-full])) > footer { display: none; }
+section[aria-labelledby="filter-heading"] + div > nav > div:last-child > div:last-child,
+section[aria-labelledby="filter-heading"] + div > nav p > span:nth-child(-n+5) { display: none; }
+.ssptmm-more { all: unset; box-sizing: border-box; grid-column: 1 / -1; padding: 12px; text-align: center; font-size: 14px; color: #8F98A0; }
+.ssptmm-more[hidden] { display: none; }
+.ssptmm-more:not(:disabled) { cursor: pointer; color: #67C1F5; background: rgba(0, 0, 0, .2); }
+
+/* While another filter loads, the mods stay, dimmed, instead of making way for grey shapes. */
+main [wire\:loading\.grid]:has(+ [wire\:loading\.remove]) { display: none !important; }
+main [wire\:loading\.grid] + [wire\:loading\.remove] { display: block !important; transition: opacity .15s; }
+main [wire\:loading\.grid][style*="grid"] + [wire\:loading\.remove]:not(:has(.ssptmm-more:disabled:not([hidden]))) { opacity: .45; }
+
+/* Required mods and dependents, with whether you have them. */
+li:has(> .ssptmm-needs) { position: relative; }
+.ssptmm-needs { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+li:has(> .ssptmm-needs:not([data-state=""], [data-state="hidden"])) > a { padding-right: 116px; }
+
+/* A picture of a description, large. */
+.user-markdown img:not(a img) { cursor: zoom-in; }
+.ssptmm-view { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; padding: 24px; border: 0; background: none; outline: none; }
+.ssptmm-view[open] { display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+.ssptmm-view::backdrop { background: rgba(0, 0, 0, .85); }
+.ssptmm-view img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+html { scrollbar-width: thin; scrollbar-color: #3D4F63 #1B2838; }
 
 /*
   Mods, laid out as Browse: the filters always open at the left, the mods beside them. The site's
@@ -103,6 +147,7 @@ nav[aria-label="Main navigation"] > div.overflow-hidden:first-child { display: n
   section[aria-labelledby="filter-heading"] > #disclosure-1 {
     display: block !important; grid-area: 4 / 1 / 7 / 2; align-self: start; margin-top: 16px; padding: 14px 12px; border: 0;
     opacity: 1 !important; transform: none !important; background: rgba(0, 0, 0, .2);
+    position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
   }
   #disclosure-1 > div { display: flex; flex-direction: column; gap: 20px; padding: 0; }
   #disclosure-1 legend { font-size: 12px; text-transform: uppercase; }

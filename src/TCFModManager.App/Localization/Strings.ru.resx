@@ -10514,4 +10514,10 @@
   <data name="WorkshopNotice_Still" xml:space="preserve">
     <value>Искать моды, подписываться на них и обновлять их можно как раньше. Чтобы видеть изображения и публичные коллекции внутри SSPTMM, попробуйте вкладку «Мастерская (эксперимент)»: она показывает сам сайт Forge.</value>
   </data>
+  <data name="WorkshopSite_LoadingMore" xml:space="preserve">
+    <value>Загрузка...</value>
+  </data>
+  <data name="WorkshopSite_ShowMore" xml:space="preserve">
+    <value>Показать ещё</value>
+  </data>
 </root>

@@ -39,12 +39,14 @@
                 <Button x:Name="ShowHereButton" DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center" Style="{StaticResource SteamButton}" Visibility="Collapsed" Click="ShowHere_Click">
                     <TextBlock Text="{loc:Str WorkshopSite_ShowHere}" />
                 </Button>
-                <TextBlock x:Name="MessageText" Margin="16,0" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource SteamTextBright}" TextTrimming="CharacterEllipsis" />
+                <CheckBox x:Name="HideInstalledBox" DockPanel.Dock="Right" Margin="0,0,16,0" VerticalAlignment="Center" Content="{loc:Str Filter_HideInstalled}" ToolTip="{loc:Str Filter_HideInstalledToolTip}" Visibility="Collapsed" Click="HideInstalled_Click" />
+                <TextBlock x:Name="MessageText" Margin="16,0" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource SteamTextBright}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
             </DockPanel>
         </Border>
 
         <Grid>
-            <Border x:Name="BrowserHost" />
+            <Border x:Name="BrowserHost" Margin="0,2,0,0" />
+            <ProgressBar x:Name="LoadingBar" Height="2" VerticalAlignment="Top" BorderThickness="0" Background="Transparent" Foreground="{StaticResource SteamBlue}" Visibility="Hidden" />
             <StackPanel x:Name="Fallback" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
                 <TextBlock TextWrapping="Wrap" TextAlignment="Center" FontSize="14" Foreground="{StaticResource SteamTextBright}" Text="{loc:Str WorkshopSite_NoWebView}" />
                 <Button Margin="0,16,0,0" HorizontalAlignment="Center" Style="{StaticResource SteamBlueButton}" Content="{loc:Str Viewer_OpenInBrowser}" Click="Browser_Click" />

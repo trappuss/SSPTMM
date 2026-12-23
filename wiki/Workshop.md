@@ -96,20 +96,29 @@ From 1.5.2 this tab shows the real sp-mod.com inside SSPTMM, in SSPTMM's colours
 pictures. Search, comments, public collections and signing in work as on the website.
 
 - **Home**, **Browse ▾** and **Your Items ▾** over the page work as on the Workshop. Browse shows the mods for
-  your SPT version; change that in the site's filters at the left.
+  your SPT version; change that in the site's filters at the left. They stay in view as you scroll, and
+  Browse comes back with the filters you left it with, until SSPTMM is closed.
+- **Lists have no pages.** Scroll down and the next mods are added at the end, up to about 1,000; from there
+  on the site's own page buttons are back. Opening a mod and going back returns you to the same place.
+- **Hide installed mods**, over the page, leaves out the ones you have.
+- Point at a mod for its description, dates, SPT version and tags.
 - **Subscribe** is on a mod's tile when you point at it, beside each mod and addon in a collection, and over
   **Download** on a mod's or addon's page. It installs the file for your SPT version. The site's own
   **Download** opens in your browser instead.
 - The magnifier on a tile is **Quick View**. Right-click a mod for the same menu as on the Workshop.
 - **Subscribed** opens the mod's page in SSPTMM. **Update** opens the update window.
 - A mod's page also has **Unsubscribe**, **Download only** and **Add to Collection**. Its Versions tab has
-  **Install this version**.
+  **Install this version**. Under the buttons is the version you would get, its size, and the one you have.
+  The mods it needs, and the ones that need it, show whether you have them. Click a picture in the
+  description to see it large, and use the arrow keys for the others.
+- A button shows how far its download is.
 - **Show in SSPTMM** opens the same mod, addon or author in SSPTMM. An author's page has **Follow** too:
   that is SSPTMM's own list, not the one on your sp-mod.com account.
 - A collection has no **Subscribe to all**: sp-mod.com's terms don't allow programs to collect its lists.
 
 To place its buttons, SSPTMM reads the numbers of the mods, addons and versions shown, and tells the page
-which of the mods and addons you have, and which version of each mod. [Files and network](Files-and-Network) has the details.
+which of the mods and addons you have, which version of each mod, which have an update,
+what is downloading, and whether a mod fits your SPT version. [Files and network](Files-and-Network) has the details.
 
 If sp-mod.com changes its pages, a button or colour can go missing until SSPTMM is updated. The
 **Workshop** tab keeps working. The tab needs Microsoft's WebView2, which comes with Windows 11 and

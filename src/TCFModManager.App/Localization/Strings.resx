@@ -12542,4 +12542,12 @@ No keeps this group under its old name.</value>
   <data name="WorkshopNotice_Still" xml:space="preserve">
     <value>You can still browse, subscribe to and update mods as before. For pictures and public collections inside SSPTMM, try Workshop (Experimental), which shows the Forge's own website.</value>
   </data>
+  <data name="WorkshopSite_LoadingMore" xml:space="preserve">
+    <value>Loading more...</value>
+    <comment>Workshop (Experimental): under a list while the site loads its next mods.</comment>
+  </data>
+  <data name="WorkshopSite_ShowMore" xml:space="preserve">
+    <value>Show more</value>
+    <comment>Button in the same place when they did not come.</comment>
+  </data>
 </root>

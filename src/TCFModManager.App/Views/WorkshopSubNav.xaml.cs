@@ -159,7 +159,7 @@ public partial class WorkshopSubNav : UserControl
     private void BrowseTab_Click(object sender, RoutedEventArgs e)
     {
         CloseMenus();
-        if (!GoOnSite(SiteMods(null))) Go(typeof(BrowsePage));
+        if (!GoOnSite(Core.Services.WorkshopSite.Mods)) Go(typeof(BrowsePage)); // with the filters it was left with
     }
 
     // Browse > an items sort order: the items page, sorted that way.

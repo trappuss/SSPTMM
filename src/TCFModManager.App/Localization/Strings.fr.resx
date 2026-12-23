@@ -10094,4 +10094,10 @@ Non garde ce groupe sous son ancien nom.</value>
   <data name="WorkshopNotice_Still" xml:space="preserve">
     <value>Vous pouvez toujours parcourir les mods, vous y abonner et les mettre à jour comme avant. Pour voir les images et les collections publiques dans SSPTMM, essayez Workshop (expérimental), qui affiche le site du Forge.</value>
   </data>
+  <data name="WorkshopSite_LoadingMore" xml:space="preserve">
+    <value>Chargement de la suite...</value>
+  </data>
+  <data name="WorkshopSite_ShowMore" xml:space="preserve">
+    <value>Afficher plus</value>
+  </data>
 </root>

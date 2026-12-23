@@ -9665,4 +9665,10 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="WorkshopNotice_Still" xml:space="preserve">
     <value>你仍可像以前一样浏览、订阅和更新模组。如果想在 SSPTMM 中查看图片和公开合集，请试试“创意工坊（实验性）”，它显示的是 Forge 网站本身。</value>
   </data>
+  <data name="WorkshopSite_LoadingMore" xml:space="preserve">
+    <value>正在加载更多...</value>
+  </data>
+  <data name="WorkshopSite_ShowMore" xml:space="preserve">
+    <value>显示更多</value>
+  </data>
 </root>

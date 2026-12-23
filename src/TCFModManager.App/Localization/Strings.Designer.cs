@@ -1305,6 +1305,8 @@ internal static class Strings
     internal static string Nav_WorkshopSite => LocalizationService.Get("Nav_WorkshopSite");
     internal static string WorkshopSite_ShowHere => LocalizationService.Get("WorkshopSite_ShowHere");
     internal static string WorkshopSite_NoWebView => LocalizationService.Get("WorkshopSite_NoWebView");
+    internal static string WorkshopSite_LoadingMore => LocalizationService.Get("WorkshopSite_LoadingMore");
+    internal static string WorkshopSite_ShowMore => LocalizationService.Get("WorkshopSite_ShowMore");
     internal static string Nav_Workshop => LocalizationService.Get("Nav_Workshop");
     internal static string Workshop_Home => LocalizationService.Get("Workshop_Home");
     internal static string Workshop_YourItems => LocalizationService.Get("Workshop_YourItems");

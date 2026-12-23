@@ -927,7 +927,7 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
 
     // Steam writes sizes as "22.946 KB": thousands of bytes to three places. (Whether Steam counts
     // in 1000s or 1024s could not be told from the page; 1000 matches the digits it shows.)
-    private static string DescribeSize(long bytes) => bytes >= 1_000_000
+    internal static string DescribeSize(long bytes) => bytes >= 1_000_000
         ? Text(Strings.Item_FileSizeMb, bytes / 1_000_000d)
         : Text(Strings.Item_FileSizeKb, bytes / 1_000d);
 

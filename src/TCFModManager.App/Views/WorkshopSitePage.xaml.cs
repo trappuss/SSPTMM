@@ -33,6 +33,7 @@ public partial class WorkshopSitePage : Page
     private DateTime _startedAt;
     private readonly string _key = Guid.NewGuid().ToString("N"); // what the script's messages carry
     private string _address = WorkshopSite.ModsFor(null, AppServices.SptEnvironment.InstalledVersion);
+    private (string Address, string? Spt)? _list; // Browse as it was left, and the SPT it was for
     private ContextMenu? _menu;
     private readonly HashSet<(bool OfAddons, int Id)> _acting = []; // clicked, and not done yet
 
@@ -49,7 +50,66 @@ public partial class WorkshopSitePage : Page
         AppServices.Followed.Changed += (_, _) => SyncStrip();
         AppServices.Addons.AddonsChanged += (_, _) => SyncStrip();
         SubNav.SiteGo = Go;
+        Behaviors.InterfaceScale.Changed += (_, _) => SyncZoom();
+        HideInstalledBox.IsChecked = _hidesInstalled = new SettingsService().Load().WorkshopSiteHidesInstalled;
+        _queueTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(700) };
+        _queueTimer.Tick += (_, _) => TellQueue();
+        AppServices.DownloadQueue.Items.CollectionChanged += (_, _) => { if (IsVisible) _queueTimer.Start(); };
+        Showing = this;
         SyncStrip();
+    }
+
+    /// <summary>The page, once it has been opened; there is only ever the one.</summary>
+    public static WorkshopSitePage? Showing { get; private set; }
+
+    public bool GoBack()
+    {
+        if (Core is not { CanGoBack: true } core) return false;
+        core.GoBack();
+        return true;
+    }
+
+    public bool GoForward()
+    {
+        if (Core is not { CanGoForward: true } core) return false;
+        core.GoForward();
+        return true;
+    }
+
+    private void SyncZoom()
+    {
+        if (Core is not null) _browser!.ZoomFactor = Behaviors.InterfaceScale.Current;
+    }
+
+    // ------------------------------------------------------------------ what is downloading
+
+    private readonly DispatcherTimer _queueTimer;
+
+    // Each download's button says how far it is; the last time, that there are none.
+    private void TellQueue()
+    {
+        var items = AppServices.DownloadQueue.Items.Where(i => !i.IsFinished)
+            .GroupBy(i => (i.Target.IsAddon ? "addon/" : "mod/") + i.Target.Id.ToString(CultureInfo.InvariantCulture))
+            .ToDictionary(g => g.Key, g => g.First().Status switch
+            {
+                DownloadQueueItemStatus.Downloading => g.First().Progress.ToString("P0", CultureInfo.CurrentCulture),
+                DownloadQueueItemStatus.Installing => Strings.Downloads_StatusInstalling,
+                _ => Strings.Downloads_StatusPending,
+            });
+        Tell(new { kind = "queue", items });
+        if (items.Count == 0 || !IsVisible) _queueTimer.Stop();
+    }
+
+    private bool _hidesInstalled;
+
+    private void HideInstalled_Click(object sender, RoutedEventArgs e)
+    {
+        _hidesInstalled = HideInstalledBox.IsChecked == true;
+        var settings = new SettingsService();
+        var saved = settings.Load();
+        saved.WorkshopSiteHidesInstalled = _hidesInstalled;
+        settings.Save(saved);
+        Tell(new { kind = "hide", hide = _hidesInstalled });
     }
 
     private async void Page_Loaded(object sender, RoutedEventArgs e) => await OpenAsync();
@@ -60,6 +120,7 @@ public partial class WorkshopSitePage : Page
         {
             ShowBrowser();
             await (_starting ??= StartAsync());
+            if (_browser is null) _starting = null; // Reload, or the next visit, tries again
         }
         catch (Exception ex)
         {
@@ -89,6 +150,7 @@ public partial class WorkshopSitePage : Page
                 if (core.IsSuspended) core.Resume();
                 Tell(new { kind = "look", css = BuildCss() });
                 Tell(new { kind = "changed" });
+                _queueTimer.Start();
             }
             catch (Exception ex)
             {
@@ -145,6 +207,7 @@ public partial class WorkshopSitePage : Page
     private async Task StartAsync()
     {
         _startedAt = DateTime.UtcNow;
+        Fallback.Visibility = Visibility.Collapsed;
         if (!WebViews.IsAvailable)
         {
             ShowFallback();
@@ -168,6 +231,8 @@ public partial class WorkshopSitePage : Page
             e.Cancel = true;
             OpenOutside(e.Uri);
         };
+        core.NavigationStarting += (_, e) => ShowLoading(!e.Cancel);
+        core.NavigationCompleted += (_, _) => ShowLoading(false);
         core.NewWindowRequested += (_, e) =>
         {
             e.Handled = true;
@@ -176,8 +241,10 @@ public partial class WorkshopSitePage : Page
         };
         core.SourceChanged += (_, _) =>
         {
+            // An answer stays while only the filters or the tab of the same page change.
+            if (PathOf(core.Source) != PathOf(_address)) MessageText.Text = string.Empty;
             _address = core.Source;
-            MessageText.Text = string.Empty;
+            if (WorkshopSite.ListOf(_address) is { } list) _list = (list, AppServices.SptEnvironment.InstalledVersion);
             SyncStrip();
         };
         core.HistoryChanged += (_, _) => SyncStrip();
@@ -185,8 +252,20 @@ public partial class WorkshopSitePage : Page
         core.WebMessageReceived += async (_, e) => await AnswerAsync(e);
         core.ProcessFailed += (_, e) => OnProcessFailed(e.ProcessFailedKind);
 
+        core.Settings.IsStatusBarEnabled = false;
+        core.Settings.IsZoomControlEnabled = false; // its size is the interface's
+        SyncZoom();
         _scriptId = await core.AddScriptToExecuteOnDocumentCreatedAsync(BuildScript());
         core.Navigate(_address);
+        _queueTimer.Start(); // for what was downloading already
+    }
+
+    private static string PathOf(string address) => Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri.AbsolutePath : string.Empty;
+
+    private void ShowLoading(bool loading)
+    {
+        LoadingBar.Visibility = loading ? Visibility.Visible : Visibility.Hidden;
+        LoadingBar.IsIndeterminate = loading;
     }
 
     // Only to a web address: a page cannot start another program with one of its own.
@@ -224,6 +303,12 @@ public partial class WorkshopSitePage : Page
                 return;
             }
 
+            if (request.Action == WorkshopSiteAction.About)
+            {
+                if (Find(request.Ids[0]) is { } about) TellAbout(about);
+                return;
+            }
+
             // One thing at a time for each: asking what a mod needs takes a while, and a second click
             // meanwhile would ask all of it again.
             var id = request.Ids[0];
@@ -252,6 +337,8 @@ public partial class WorkshopSitePage : Page
 
             // Answered all the same, or the page would wait for ever.
             if (request is { Action: WorkshopSiteAction.States }) Tell(new { kind = "failed", of = Of(request), ids = request.Ids });
+            else if (request is { Action: WorkshopSiteAction.About }) Tell(new { kind = "failed", of = "mod", ids = Array.Empty<int>(), about = request.Ids[0] });
+            else if (request is { Ids.Count: > 0 } && !AppServices.ModCache.IsLoaded) Tell(new { kind = "failed", of = Of(request), ids = new[] { request.Ids[0] } });
             else if (request is { Ids.Count: > 0 }) TellStates(new(WorkshopSiteAction.States, [request.Ids[0]], request.OfAddons));
         }
         finally
@@ -355,9 +442,42 @@ public partial class WorkshopSitePage : Page
             }
         }
 
-        Tell(new { kind = "states", of = Of(request), states, have });
+        Tell(new { kind = "states", of = Of(request), states, have, hide = _hidesInstalled });
 
         static string Key(int id) => id.ToString(CultureInfo.InvariantCulture);
+    }
+
+    // The same as the Workshop's own hover card says, and the lines under Subscribe on a mod's page.
+    private void TellAbout(Mod mod)
+    {
+        var card = AppServices.Browse.BuildCard(mod);
+        var installed = AppServices.Browse.InstalledMatchFor(mod);
+        var spt = AppServices.SptEnvironment.InstalledVersion;
+        var release = card.DisplayReleaseVersion is { } version ? "v" + version : null;
+        var size = ModCardViewModel.PickDisplayVersion(mod, spt) is { } shown ? (ModBuilds.Pick(shown.Builds, spt)?.ContentLength ?? shown.ContentLength) : null;
+        Tell(new
+        {
+            kind = "about",
+            id = mod.Id,
+            name = mod.Name ?? string.Empty,
+            teaser = mod.Teaser ?? string.Empty,
+            dates = Lines(Dated(Strings.Workshop_PostedFormat, card.PostedAt), Dated(Strings.Workshop_UpdatedFormat, card.UpdatedAt)),
+            spt = string.Join(" ", Lines(card.SptVersionDisplay, release)),
+            fits = card.IsCompatibleWithInstalledSpt switch { true => "yes", false => "no", _ => string.Empty },
+            tags = Lines(card.CategoryTag,
+                card.IsFikaCompatible ? Strings.Common_FlagFikaCompatible : null,
+                card.ContainsAds ? Strings.Common_FlagContainsAds : null,
+                card.ContainsAiContent ? Strings.Common_FlagContainsAiContent : null,
+                card.HasAddons ? card.AddonBadgeText : null),
+            // The site can read these: nothing of what is switched off, or why an update is held back.
+            page = Lines(
+                string.Join(" · ", Lines(release, card.SptVersionDisplay, size is { } bytes ? WorkshopItemViewModel.DescribeSize(bytes) : null)),
+                card.AlternateCompatibleVersionNote,
+                installed?.InstalledVersion is { } have ? LocalizationService.Text(Strings.Installed_DetailInstalledVersionFormat, have) : null),
+        });
+
+        static string[] Lines(params string?[] lines) => [.. lines.OfType<string>().Where(l => l.Length > 0)];
+        static string? Dated(string format, DateTimeOffset? at) => at is { } when ? LocalizationService.Text(format, when.ToLocalTime()) : null;
     }
 
     // ------------------------------------------------------------------ the right-click menu
@@ -419,7 +539,8 @@ public partial class WorkshopSitePage : Page
 
     // ------------------------------------------------------------------ the look
 
-    private static string BuildCss() => Regex.Replace(Asset("site.css"), "#([0-9A-Fa-f]{6})\\b", match =>
+    // Options > Look > Animations off: nothing on the page moves by SSPTMM's doing.
+    private static string BuildCss() => Regex.Replace(Behaviors.Motion.Enabled ? Asset("site.css") : Asset("site.css").Replace("translateY(-5px)", "none"), "#([0-9A-Fa-f]{6})\\b", match =>
     {
         var color = Look.AppLook.ColorFor(0xFF000000 | Convert.ToUInt32(match.Groups[1].Value, 16));
         return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
@@ -439,6 +560,8 @@ public partial class WorkshopSitePage : Page
             ["collect"] = Strings.Menu_AddToCollection,
             ["version"] = Strings.Item_VersionInstall,
             ["switch"] = Strings.Item_VersionSwitch,
+            ["loading"] = Strings.WorkshopSite_LoadingMore,
+            ["more"] = Strings.WorkshopSite_ShowMore,
             ["installed"] = "\u2713 " + Strings.Item_VersionInstalled,
         };
 
@@ -496,6 +619,7 @@ public partial class WorkshopSitePage : Page
         ForwardButton.IsEnabled = Core?.CanGoForward == true;
         var path = Uri.TryCreate(_address, UriKind.Absolute, out var uri) ? uri.AbsolutePath : string.Empty;
         SubNav.ShowSitePath(path);
+        HideInstalledBox.Visibility = path == "/mods" ? Visibility.Visible : Visibility.Collapsed;
 
         var author = Author();
         ShowHereButton.Visibility = author is not null || WorkshopSite.ModIdOf(_address) is not null || WorkshopSite.AddonIdOf(_address) is not null
@@ -518,15 +642,22 @@ public partial class WorkshopSitePage : Page
 
     private void Go(string address)
     {
+        // Browse: with the filters it was left with; pressed again there, or since another SPT, afresh.
+        if (address == WorkshopSite.Mods)
+        {
+            var spt = AppServices.SptEnvironment.InstalledVersion;
+            address = _list is { } left && left.Spt == spt && PathOf(_address) != "/mods" ? left.Address : WorkshopSite.ModsFor(null, spt);
+        }
+
         _address = address;
         if (Core is { } core) core.Navigate(address);
         else _ = OpenAsync();
         SyncStrip();
     }
 
-    private void Back_Click(object sender, RoutedEventArgs e) => Core?.GoBack();
+    private void Back_Click(object sender, RoutedEventArgs e) => GoBack();
 
-    private void Forward_Click(object sender, RoutedEventArgs e) => Core?.GoForward();
+    private void Forward_Click(object sender, RoutedEventArgs e) => GoForward();
 
     private void Reload_Click(object sender, RoutedEventArgs e)
     {
@@ -572,6 +703,8 @@ public partial class WorkshopSitePage : Page
     {
         BrowserHost.Child = null;
         _browser = null;
+        _starting = null;
+        ShowLoading(false);
         Fallback.Visibility = Visibility.Visible;
     }
 }

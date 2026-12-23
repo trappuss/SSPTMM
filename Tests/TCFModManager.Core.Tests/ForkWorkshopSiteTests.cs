@@ -96,14 +96,31 @@ public class ForkWorkshopSiteTests
     }
 
     [Theory]
-    [InlineData(null, null, "https://sp-mod.com/mods")]
-    [InlineData("created", null, "https://sp-mod.com/mods?order=created")]
-    [InlineData("endorsed", "4.1.6", "https://sp-mod.com/mods?order=endorsed&versions%5B0%5D=4.1.6")]
-    [InlineData("endorsed", "4.1.6&x=1", "https://sp-mod.com/mods?order=endorsed")]
+    [InlineData(null, null, "https://sp-mod.com/mods?perPage=24")]
+    [InlineData("created", null, "https://sp-mod.com/mods?perPage=24&order=created")]
+    [InlineData("endorsed", "4.1.6", "https://sp-mod.com/mods?perPage=24&order=endorsed&versions%5B0%5D=4.1.6")]
+    [InlineData("endorsed", "4.1.6&x=1", "https://sp-mod.com/mods?perPage=24&order=endorsed")]
     public void Browse_asks_for_the_mods_of_your_SPT(string? order, string? spt, string address)
     {
         Assert.Equal(address, WorkshopSite.ModsFor(order, spt));
         Assert.True(WorkshopSite.ShowsHere(address));
+    }
+
+    [Theory]
+    [InlineData("https://sp-mod.com/mods?order=updated&page=5&category=weapons", "https://sp-mod.com/mods?order=updated&category=weapons")]
+    [InlineData("https://sp-mod.com/mods?page=2", "https://sp-mod.com/mods")]
+    [InlineData("https://sp-mod.com/mod/5/x", null)]
+    [InlineData("https://sp-mod.com/login", null)]
+    [InlineData("https://elsewhere.example/mods?order=updated", null)]
+    public void Browse_comes_back_with_its_filters_from_the_first_page(string address, string? list) =>
+        Assert.Equal(list, WorkshopSite.ListOf(address));
+
+    [Fact]
+    public void A_mod_can_be_asked_about_one_at_a_time()
+    {
+        Assert.Equal(WorkshopSiteAction.About, WorkshopSite.Parse("""{"key":"k","action":"about","of":"mod","ids":[7]}""", "k")?.Action);
+        Assert.Null(WorkshopSite.Parse("""{"key":"k","action":"about","of":"mod","ids":[7,8]}""", "k"));
+        Assert.Null(WorkshopSite.Parse("""{"key":"k","action":"about","of":"addon","ids":[7]}""", "k"));
     }
 
     [Fact]

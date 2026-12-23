@@ -16,6 +16,9 @@ public sealed class AppSettings
     // does not come back.
     public bool WorkshopNoticeClosed { get; set; }
 
+    // Fork (1.5.2): Workshop (Experimental) leaves out the mods that are installed.
+    public bool WorkshopSiteHidesInstalled { get; set; }
+
     //
     // Fork (SSPTMM): sharing collections with friends (see the App's CollectionSharing).
     //
