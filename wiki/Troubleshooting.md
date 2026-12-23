@@ -21,6 +21,13 @@ the ones that are switched on. Update them, or switch them off in
 - Open **Downloads** (the bar at the bottom): the card says why, including any file that is
   missing or different after the install.
 
+## "Didn't touch ...: this app's record of it was made in another SPT install"
+
+The SPT folder was renamed, moved or copied, or another one was chosen in Options, and SSPTMM still
+has the mod down for the folder named in the message. Nothing is broken. Update SSPTMM to 1.5.0 or
+newer: it recognises the mods in the new folder. In an older version, give the folder its old name and
+place back, choose it under Options > **SPT Install Folder** and press **Save**.
+
 ## A hand-installed mod shows the wrong version, or no updates
 
 Open it in Subscribed items > **Details and versions**, pick the version you installed and record it

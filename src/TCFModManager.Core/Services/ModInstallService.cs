@@ -1276,9 +1276,15 @@ public sealed class ModInstallService(
     // proven by its GUID (R16), and only where the path is free and passes the path checks. Every kept
     // copy then moves out of Data into the holding folder, so Undo has it and retention clears it.
     //
-    private static int RestoreOriginals(string installPath, InstalledModRecord record, RemovalSession session)
+    private int RestoreOriginals(string installPath, InstalledModRecord record, RemovalSession session)
     {
         var restored = 0;
+        var elsewhere = record.Overwrote.Count == 0 ? [] : manifestService.Load().Mods
+            .Where(m => m.ModId == record.ModId && m.IsAddon == record.IsAddon
+                && !string.Equals(m.InstallPath, record.InstallPath, StringComparison.OrdinalIgnoreCase))
+            .SelectMany(m => m.Overwrote)
+            .Select(o => o.BackupPath)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var original in record.Overwrote)
         {
@@ -1316,7 +1322,7 @@ public sealed class ModInstallService(
                     restored++;
                 }
 
-                session.MoveOriginalIn(original.BackupPath);
+                session.MoveOriginalIn(original.BackupPath, stillNeeded: elsewhere.Contains(original.BackupPath));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

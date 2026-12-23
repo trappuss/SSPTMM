@@ -107,14 +107,14 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
         Redetect();
     }
 
-    // Fork (1.5.0): the records of an SPT folder that was renamed or moved. At start as well: it may have
+    // Fork (1.5.0): the records of an SPT folder that was renamed, moved or copied. At start as well: it may have
     // been chosen anew in an older version, which left them behind.
     private void AdoptMoved(string? left = null)
     {
         try
         {
             if (AppServices.InstallManifest.AdoptMoved(InstallPath, new ConfigBaselineStore(), left) is > 0 and var moved)
-                AppLog.Info("InstallPath", $"{moved} record(s) of a folder that is gone are {InstallPath}'s now");
+                AppLog.Info("InstallPath", $"{moved} record(s) taken over for {InstallPath} from the folder it was moved or copied from");
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {

@@ -440,11 +440,15 @@ public sealed class RemovalSession(string installPath, string folder, RemovalLog
     // Moves a kept original out of Data into originals\<its path under Data>. A file move, so it works
     // across drives when the app's Data isn't on the install's drive.
     //
-    public void MoveOriginalIn(string dataRelative)
+    // Fork (1.5.0): copied when <paramref name="stillNeeded"/> - the record of the same mod in an SPT
+    // folder this one was copied from lists it too.
+    //
+    public void MoveOriginalIn(string dataRelative, bool stillNeeded = false)
     {
         var source = Path.Combine(AppPaths.DataDirectory, dataRelative.Replace('/', Path.DirectorySeparatorChar));
         var destination = Path.Combine(Folder, RemovedMods.OriginalsFolder, dataRelative.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-        File.Move(source, destination, overwrite: false);
+        if (stillNeeded) File.Copy(source, destination, overwrite: false);
+        else File.Move(source, destination, overwrite: false);
     }
 }

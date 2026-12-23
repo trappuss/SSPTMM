@@ -46,4 +46,4 @@ From 1.5.0.
 4. On **Play**, use **Open launcher** to start the game. SSPTMM can't start SPT 5.0 by itself yet, and
    there is no Server Map mod for it.
 
-Please report what doesn't work.
+Please report what doesn't work in the comments on SSPTMM's sp-mod.com page.

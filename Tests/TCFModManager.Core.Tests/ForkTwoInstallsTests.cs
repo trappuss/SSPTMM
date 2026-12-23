@@ -317,11 +317,82 @@ public class ForkTwoInstallsTests : IDisposable
         Assert.Contains("\"mine\":7", Read(renamed, Cfg).Replace(" ", ""));
     }
 
+    // As reported on 1.4.13: every update refused, the records naming the folder this one was copied from.
+    [Fact]
+    public async Task A_copied_SPT_folder_gets_its_own_records_and_the_first_keeps_its()
+    {
+        await Install(_old, "1.0.0");
+        File.WriteAllText(Full(_old, Cfg), """{"v":"1.0.0","mine":7}""");
+        Write(_new, Dll, Read(_old, Dll));
+        Write(_new, Cfg, Read(_old, Cfg));
+
+        Assert.Equal(1, _manifest.AdoptMoved(_new, _baselines));
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines));
+        await Install(_new, "2.0.0");
+
+        Assert.Equal("2.0.0", RecordIn(_new)!.Version);
+        Assert.Contains("\"mine\":7", Read(_new, Cfg).Replace(" ", ""));
+        Assert.Equal("1.0.0", RecordIn(_old)!.Version);
+        Assert.Equal("dll 1.0.0", Read(_old, Dll));
+        Assert.NotNull(Shipped(_old));
+    }
+
+    private void CopyInstall()
+    {
+        foreach (var file in Directory.GetFiles(_old, "*", SearchOption.AllDirectories))
+            Write(_new, Path.GetRelativePath(_old, file).Replace('\\', '/'), File.ReadAllText(file));
+    }
+
+    [Fact]
+    public async Task A_file_a_mod_replaced_is_put_back_in_both_folders()
+    {
+        Write(_old, Dll, "the user's own");
+        await Install(_old, "1.0.0");
+        CopyInstall();
+        Assert.Equal(1, _manifest.AdoptMoved(_new, _baselines));
+
+        await Service().UninstallAsync(_new, RecordIn(_new)!, ConfigAction.Delete);
+        await Service().UninstallAsync(_old, RecordIn(_old)!, ConfigAction.Delete);
+
+        Assert.Equal("the user's own", Read(_new, Dll));
+        Assert.Equal("the user's own", Read(_old, Dll));
+    }
+
+    // It shares a file with its mod, which stays when it is unsubscribed.
+    [Fact]
+    public async Task An_addon_unsubscribed_in_a_copied_folder_does_not_come_back()
+    {
+        const string shared = "BepInEx/plugins/Mod/text.txt", own = "BepInEx/plugins/Mod/extra.txt";
+        await Install(_old, "1.0.0");
+        Write(_old, shared, "text");
+        Write(_old, own, "extra");
+        var manifest = _manifest.Load();
+        manifest.Mods[0].Files.Add(shared);
+        FileFingerprint Print(string file) => FileFingerprint.Compute(Full(_old, file), file)!;
+        manifest.Mods.Add(new InstalledModRecord
+        {
+            ModId = 9, IsAddon = true, Name = "Texts", Version = "1.0.0", InstalledAt = DateTimeOffset.UtcNow, IsAppManaged = true,
+            InstallPath = InstallStamp.Of(_old), Files = [shared, own], Fingerprints = [Print(shared), Print(own)],
+        });
+        _manifest.Save(manifest);
+        CopyInstall();
+        Assert.Equal(2, _manifest.AdoptMoved(_new, _baselines));
+
+        await Service().UninstallAsync(_new, _manifest.Load().FindFor(_new, 9, true)!, ConfigAction.Delete);
+        Assert.True(File.Exists(Full(_new, shared)));
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines));
+
+        // Nor from one file that is the same in a version put in by hand.
+        Write(_new, own, "another version's");
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines));
+    }
+
     [Fact]
     public async Task Another_copy_of_a_mod_is_not_taken_for_the_one_that_was_moved()
     {
         await Install(_old, "1.0.0");
         Write(_new, Dll, "another version, put in by hand");
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines));
         Directory.Move(_old, Path.Combine(_root, "renamed"));
 
         Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines));

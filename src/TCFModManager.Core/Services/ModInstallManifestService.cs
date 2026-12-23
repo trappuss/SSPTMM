@@ -236,7 +236,8 @@ public sealed class ModInstallManifestService
     // that is gone. Without it an update would go in as if nothing were there: the
     // old version's files would stay, and edited configs go back to the mod's own.
     //
-    // Not for a folder on a drive that isn't there now, which may come back.
+    // When the other folder is still there, or on a drive that isn't now, this one was copied from it:
+    // it gets records of its own then, for the mods whose DLLs are the same files, all of them.
     //
     public int AdoptMoved(string? installPath, ConfigBaselineStore baselines, string? left = null)
     {
@@ -253,8 +254,7 @@ public sealed class ModInstallManifestService
             m.InstallPath is { } path && !string.Equals(path, stamp, StringComparison.OrdinalIgnoreCase)
             && !HasOwn(manifest, installPath, m)
             && (m.Fingerprints.Count > 0 || string.Equals(path, leaving, StringComparison.OrdinalIgnoreCase))
-            && (ByHand(m) || m.Files.Any(f => PlaceOf(installPath, f) is not null))
-            && IsGone(path);
+            && (ByHand(m) ? IsGone(path) : m.Files.Any(f => PlaceOf(installPath, f) is not null));
 
         var before = Load();
         var orphans = before.Mods.Where(m => MayBeMine(before, m)).ToList();
@@ -262,23 +262,31 @@ public sealed class ModInstallManifestService
 
         var folders = orphans.Any(ByHand) ? FolderNames(installPath) : [];
         var mine = orphans
-            .Where(m => ByHand(m) ? InstalledModFolders.Placed(m, folders) : HasFilesOf(installPath, m))
+            .Where(m => ByHand(m) ? InstalledModFolders.Placed(m, folders) : IsGone(m.InstallPath!) ? HasFilesOf(installPath, m) : IsCopyOf(installPath, m, before))
             .Select(m => (m.ModId, m.IsAddon, m.InstallPath, m.Version))
             .ToHashSet();
 
         // Read again, as above. Two folders that are both gone can each have left a record of a mod.
         var manifest = Load();
-        var moved = new List<(InstalledModRecord Record, string From)>();
+        var moved = new List<(InstalledModRecord Record, string From, bool Copied)>();
         foreach (var record in manifest.Mods.Where(m => mine.Contains((m.ModId, m.IsAddon, m.InstallPath, m.Version))).ToList())
         {
             if (HasOwn(manifest, installPath, record)) continue;
-            moved.Add((record, record.InstallPath!));
-            record.InstallPath = stamp;
+            var from = record.InstallPath!;
+            var own = record;
+            if (!IsGone(from))
+            {
+                own = JsonSerializer.Deserialize<InstalledModRecord>(JsonSerializer.Serialize(record))!;
+                manifest.Mods.Add(own);
+            }
+
+            own.InstallPath = stamp;
+            moved.Add((own, from, own != record));
         }
 
         if (moved.Count == 0) return 0;
         Save(manifest);
-        foreach (var (record, from) in moved) baselines.Rename(record.ModId, record.IsAddon, from, stamp);
+        foreach (var (record, from, copied) in moved) baselines.HandOver(record.ModId, record.IsAddon, from, stamp, copied);
         return moved.Count;
     }
 
@@ -289,10 +297,30 @@ public sealed class ModInstallManifestService
         if (record.Fingerprints.Count == 0) return true;
 
         var dlls = record.Fingerprints.Where(p => p.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToList();
-        return (dlls.Count > 0 ? dlls : record.Fingerprints).Any(p =>
-            PlaceOf(installPath, p.Path) is { } file
-            && string.Equals(FileFingerprint.Compute(file, p.Path)?.Sha256, p.Sha256, StringComparison.OrdinalIgnoreCase));
+        return (dlls.Count > 0 ? dlls : record.Fingerprints).Any(p => IsSameFile(installPath, p));
     }
+
+    // Every DLL, or for a mod without any every file but the configs: a mod may write to the rest. Leaving
+    // out what another mod here has as well, which stays when this one is unsubscribed and would bring its
+    // record back.
+    private static bool IsCopyOf(string installPath, InstalledModRecord record, ModInstallManifest manifest)
+    {
+        var others = manifest.ModsFor(installPath)
+            .Where(m => m.ModId != record.ModId || m.IsAddon != record.IsAddon)
+            .SelectMany(m => m.Files)
+            .Concat(ModConfigFiles.InRecord(record))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var own = record.Fingerprints
+            .Where(p => !others.Contains(p.Path) && !p.Path.StartsWith("BepInEx/config/", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        var dlls = own.Where(p => p.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToList();
+        return own.Count > 0 && (dlls.Count > 0 ? dlls : own).TrueForAll(p => IsSameFile(installPath, p));
+    }
+
+    private static bool IsSameFile(string installPath, FileFingerprint print) =>
+        PlaceOf(installPath, print.Path) is { } file
+        && string.Equals(FileFingerprint.Compute(file, print.Path)?.Sha256, print.Sha256, StringComparison.OrdinalIgnoreCase);
 
     // Where a recorded file is, switched on or off; null when it is not there.
     private static string? PlaceOf(string installPath, string relative)

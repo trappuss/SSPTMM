@@ -10,7 +10,7 @@ If you use one SSPTMM for two SPT folders, don't go back to 1.4.13 or older afte
 
 ## New
 
-- **SPT 5.0 (experimental).** Install SPT 5.0 in a folder of its own and choose that folder under Options > **SPT Install Folder**. SSPTMM recognises it, leaves SPT's own files alone, and offers the mods made for 5.0. Help > Getting started has the steps. It has been checked against SPT 5.0's own files and by installing one real 5.0 server mod, but not by playing, so please report what doesn't work.
+- **SPT 5.0 (experimental).** Install SPT 5.0 in a folder of its own and choose that folder under Options > **SPT Install Folder**. SSPTMM recognises it, leaves SPT's own files alone, and offers the mods made for 5.0. Help > Getting started has the steps. It has been checked against SPT 5.0's own files and by installing one real 5.0 server mod, but not by playing, so please report what doesn't work in the comments on SSPTMM's sp-mod.com page.
   - Nothing made for SPT 4.1 or older works on 5.0. That is how SPT 5.0 is made, not something SSPTMM can change.
   - SSPTMM can't start the game on 5.0 yet. Use **Open launcher** on Play.
   - There is no Server Map mod for 5.0 yet.
@@ -22,7 +22,7 @@ If you use one SSPTMM for two SPT folders, don't go back to 1.4.13 or older afte
 ## Fixed
 
 - **Choosing another SPT folder now reaches every page.** Workshop went on showing mods for the old folder's SPT version, Configs went on listing and saving the old folder's files, and Dependencies went on showing what the old folder's mods needed, all until a restart or a refresh.
-- **Renaming or moving your SPT folder** no longer makes SSPTMM see the mods it installed as installed by hand. Choose the folder again under Options and it takes them over, versions and config edits included.
+- **"Didn't touch ...: this app's record of it was made in another SPT install".** After renaming, moving or copying your SPT folder, or choosing a new one, every mod SSPTMM had a record of was refused with this message. Now each folder has its own records. The mods in a renamed, moved or copied folder are recognised as the ones SSPTMM installed, with their versions and config edits, when SSPTMM starts or you choose the folder under Options.
 - **Save as default on Workshop no longer pins the SPT version** when the only one ticked is the one you have installed.
 - **Diagnose logs** reads the new wording of SPT 5.0's messages about missing or outdated mods. For a profile SPT marked invalid, it no longer suggests two settings that newer SPT versions don't have.
 

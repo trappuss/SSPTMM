@@ -139,8 +139,8 @@ public sealed class ConfigBaselineStore(string? root = null)
     }
 
     /// <summary>Fork (1.5.0): the copies kept for one install folder are another's now - it was renamed
-    /// or moved.</summary>
-    public void Rename(int modId, bool isAddon, string from, string to)
+    /// or moved, or with <paramref name="copy"/> copied, and both have them.</summary>
+    public void HandOver(int modId, bool isAddon, string from, string to, bool copy)
     {
         var modDir = ModDirectory(modId, isAddon);
         if (!Directory.Exists(modDir)) return;
@@ -150,11 +150,23 @@ public sealed class ConfigBaselineStore(string? root = null)
             var renamed = Path.Combine(modDir, Path.GetFileName(dir).Replace(Mark(from), Mark(to), StringComparison.OrdinalIgnoreCase));
             try
             {
-                if (!Directory.Exists(renamed)) Directory.Move(dir, renamed);
+                if (Directory.Exists(renamed)) continue;
+                if (!copy)
+                {
+                    Directory.Move(dir, renamed);
+                    continue;
+                }
+
+                foreach (var file in Directory.GetFiles(dir, "*", SearchOption.AllDirectories))
+                {
+                    var target = Path.Combine(renamed, Path.GetRelativePath(dir, file));
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    File.Copy(file, target);
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                AppLog.Warn("Configs", $"couldn't rename {dir}: {ex.Message}");
+                AppLog.Warn("Configs", $"couldn't hand over {dir}: {ex.Message}");
             }
         }
     }
