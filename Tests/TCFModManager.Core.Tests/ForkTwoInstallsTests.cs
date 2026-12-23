@@ -255,6 +255,12 @@ public class ForkTwoInstallsTests : IDisposable
         Assert.Empty(ledger.Pending(_new));
         Assert.Single(ledger.Pending(_old));
         Assert.Equal(DownloadState.Pending, ledger.Find(5, false, _old)!.State);
+
+        // Its folder gone, what was saved for it is offered where the mod is, and settled there.
+        Directory.Delete(_old, recursive: true);
+        Assert.Single(ledger.Pending(_new));
+        Assert.True(ledger.SetState(5, false, "1.0.0", DownloadState.Confirmed, _new));
+        Assert.Empty(ledger.Pending(_new));
     }
 
     private void SetByHandBefore150(string? stamp = null)
@@ -288,8 +294,38 @@ public class ForkTwoInstallsTests : IDisposable
         var gone = Path.Combine(_root, "renamed-since");
         SetByHandBefore150(InstallStamp.Of(gone));
 
-        Assert.Equal(1, _manifest.NameUnstamped(gone, _new));
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines)); // only a name to go by
+        Assert.Equal(1, _manifest.AdoptMoved(_new, _baselines, left: gone));
         Assert.Equal("3.0.0", _manifest.Load().FindFor(_new, 2, false)!.Version);
+    }
+
+    [Fact]
+    public async Task A_renamed_SPT_folder_keeps_its_records_and_config_edits()
+    {
+        await Install(_old, "1.0.0");
+        File.WriteAllText(Full(_old, Cfg), """{"v":"1.0.0","mine":7}""");
+        var renamed = Path.Combine(_root, "renamed");
+
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines)); // another install, and the folder is there
+        Directory.Move(_old, renamed);
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines)); // gone, but the mod isn't in this one
+        Assert.Equal(1, _manifest.AdoptMoved(renamed, _baselines));
+        Assert.Equal(0, _manifest.AdoptMoved(renamed, _baselines));
+
+        await Install(renamed, "2.0.0");
+        Assert.Equal("2.0.0", _manifest.Load().Mods.Single(m => m.ModId == _target.Id).Version);
+        Assert.Contains("\"mine\":7", Read(renamed, Cfg).Replace(" ", ""));
+    }
+
+    [Fact]
+    public async Task Another_copy_of_a_mod_is_not_taken_for_the_one_that_was_moved()
+    {
+        await Install(_old, "1.0.0");
+        Write(_new, Dll, "another version, put in by hand");
+        Directory.Move(_old, Path.Combine(_root, "renamed"));
+
+        Assert.Equal(0, _manifest.AdoptMoved(_new, _baselines));
+        Assert.Null(RecordIn(_new));
     }
 
     // The other install's copies are from before 1.5.0, so they name no install.

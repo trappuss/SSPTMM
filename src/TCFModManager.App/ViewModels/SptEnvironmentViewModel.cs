@@ -69,6 +69,7 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
         }
 
         InstallPath = stored;
+        AdoptMoved();
         Redetect();
     }
 
@@ -84,7 +85,7 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
             try
             {
                 if (AppServices.InstallManifest.NameUnstamped(InstallPath, path) is > 0 and var named)
-                    AppLog.Info("InstallPath", $"{named} record(s) named for {InstallPath} or {path}");
+                    AppLog.Info("InstallPath", $"{named} record(s) named for {InstallPath}, or copied for {path}");
             }
             catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
             {
@@ -92,7 +93,9 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
             }
         }
 
+        var left = InstallPath;
         InstallPath = path;
+        AdoptMoved(left);
 
         // Load-mutate-save rather than saving a fresh AppSettings: settings.json holds more than
         // the install path now (the skipped app-update version), and constructing a new object here
@@ -104,7 +107,24 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
         Redetect();
     }
 
-    private void Redetect()
+    // Fork (1.5.0): the records of an SPT folder that was renamed or moved. At start as well: it may have
+    // been chosen anew in an older version, which left them behind.
+    private void AdoptMoved(string? left = null)
+    {
+        try
+        {
+            if (AppServices.InstallManifest.AdoptMoved(InstallPath, new ConfigBaselineStore(), left) is > 0 and var moved)
+                AppLog.Info("InstallPath", $"{moved} record(s) of a folder that is gone are {InstallPath}'s now");
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            AppLog.Warn("InstallPath", $"couldn't take over the records of a moved folder: {ex.Message}");
+        }
+    }
+
+    /// <summary>Reads the installed version again. Fork (1.5.0): Play does too, as SPT can be updated
+    /// while SSPTMM is open.</summary>
+    public void Redetect()
     {
         var reading = SptInstallationService.GetInstalledVersion(InstallPath);
 

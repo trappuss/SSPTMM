@@ -69,7 +69,14 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
             && only == ExtractMajorMinor(AppServices.SptEnvironment.InstalledVersion)?.Label)
         {
             saved.SptVersions = null;
-            new SettingsService().Save(stored);
+            try
+            {
+                new SettingsService().Save(stored);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                AppLog.Warn("Browse", $"couldn't save the cleaned-up default: {ex.Message}"); // again at the next start
+            }
         }
 
         _defaults = stored.BrowseDefaults;
@@ -824,6 +831,7 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
 
         service.Save(settings);
         _defaults = settings.BrowseDefaults; // Fork (1.5.0): what the version list is built from again
+        foreach (var option in SptVersionOptions) option.IsDefault = option.IsSelected;
 
         StatusMessage = Strings.Browse_SavedAsDefault;
         AppLog.Info("Browse", "saved the current filters as this page's default");

@@ -290,7 +290,7 @@ SSPTMM and unzip the new release to the same place. Coming from 1.2.x, update by
 
 Windows 10 or 11. The download is self-contained: no .NET install needed. Settings, caches and logs
 live in a `Data` folder beside the exe, so SSPTMM never touches another mod manager or another copy of itself.
-Made and tested for SPT 4.0 and 4.1.
+Made and tested for SPT 4.0 and 4.1. SPT 5.0 is supported from 1.5.0 as experimental.
 
 ## Credits
 

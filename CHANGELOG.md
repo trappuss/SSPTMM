@@ -22,6 +22,7 @@ If you use one SSPTMM for two SPT folders, don't go back to 1.4.13 or older afte
 ## Fixed
 
 - **Choosing another SPT folder now reaches every page.** Workshop went on showing mods for the old folder's SPT version, Configs went on listing and saving the old folder's files, and Dependencies went on showing what the old folder's mods needed, all until a restart or a refresh.
+- **Renaming or moving your SPT folder** no longer makes SSPTMM see the mods it installed as installed by hand. Choose the folder again under Options and it takes them over, versions and config edits included.
 - **Save as default on Workshop no longer pins the SPT version** when the only one ticked is the one you have installed.
 - **Diagnose logs** reads the new wording of SPT 5.0's messages about missing or outdated mods. For a profile SPT marked invalid, it no longer suggests two settings that newer SPT versions don't have.
 

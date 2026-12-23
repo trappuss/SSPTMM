@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using TCFModManager.Core.Models;
 
 namespace TCFModManager.Core.Services;
@@ -65,7 +66,11 @@ public static class InstalledModScanner
             : [.. mods.Where(m => m is { Target: InstalledModTarget.Server, IsDisabled: false }
             && string.Equals(Path.GetDirectoryName(Path.GetFullPath(m.FolderPath)),
                 Path.GetFullPath(Path.Combine(installPath, serverRoot, "user", "mods")), StringComparison.OrdinalIgnoreCase)
-            && ModVersionMatcher.IsSatisfiedBy(m.SptVersion, sptVersion) == false)];
+            && ModVersionMatcher.IsSatisfiedBy(AsServerReads(m.SptVersion), sptVersion) == false)];
+
+    // "4.1" and "=4.1.x" are any 4.1 to the server; sp-mod.com's reading of a bare "4.1" is 4.1.0.
+    private static string? AsServerReads(string? range) =>
+        range is null ? null : Regex.Replace(range, @"(^|\|\|)\s*=?\s*(\d+\.\d+)(\.[xX*])?\s*(?=$|\|\|)", "$1$2.*");
 
     //
     // Fork: every [BepInPlugin] GUID that BepInEx would load from this install - every DLL under

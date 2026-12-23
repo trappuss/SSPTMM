@@ -138,6 +138,27 @@ public sealed class ConfigBaselineStore(string? root = null)
         }
     }
 
+    /// <summary>Fork (1.5.0): the copies kept for one install folder are another's now - it was renamed
+    /// or moved.</summary>
+    public void Rename(int modId, bool isAddon, string from, string to)
+    {
+        var modDir = ModDirectory(modId, isAddon);
+        if (!Directory.Exists(modDir)) return;
+
+        foreach (var dir in Directory.GetDirectories(modDir, "*" + Mark(from)))
+        {
+            var renamed = Path.Combine(modDir, Path.GetFileName(dir).Replace(Mark(from), Mark(to), StringComparison.OrdinalIgnoreCase));
+            try
+            {
+                if (!Directory.Exists(renamed)) Directory.Move(dir, renamed);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                AppLog.Warn("Configs", $"couldn't rename {dir}: {ex.Message}");
+            }
+        }
+    }
+
     public void Remove(int modId, bool isAddon) => TryDelete(ModDirectory(modId, isAddon));
 
     private string ModDirectory(int modId, bool isAddon) =>

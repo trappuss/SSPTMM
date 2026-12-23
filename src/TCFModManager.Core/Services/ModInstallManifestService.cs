@@ -191,61 +191,116 @@ public sealed class ModInstallManifestService
     // so their folders are looked for). Unnamed, they would be read as the next install's too.
     //
     // A version set by hand says nothing about files, so it goes on applying where it did: the next
-    // install gets its own copy when it has the mod as well, and takes the record over when the folder
-    // being left is gone - renamed or moved, most likely.
+    // install gets its own copy when it has the mod as well.
     //
     // Returns how many records were named or copied.
     //
     public int NameUnstamped(string? installPath, string? next = null)
     {
-        if (string.IsNullOrWhiteSpace(installPath)) return 0;
+        if (string.IsNullOrWhiteSpace(installPath) || !Directory.Exists(installPath)) return 0;
+
+        var first = Load().Mods.Where(m => m.InstallPath is null).ToList();
+        if (first.Count == 0) return 0;
+
+        // The folders before the records are read to be changed: a scan takes a while, and an install
+        // that is running saves its record meanwhile.
+        var folders = first.Any(ByHand) ? FolderNames(installPath) : [];
+        var there = first.Any(ByHand) && Directory.Exists(next) ? FolderNames(next) : [];
 
         var manifest = Load();
-        var stamp = InstallStamp.Of(installPath);
-        var exists = Directory.Exists(installPath);
-        var changed = 0;
+        var here = manifest.Mods
+            .Where(m => m.InstallPath is null && (ByHand(m) ? InstalledModFolders.Placed(m, folders) : m.Files.Any(f => PlaceOf(installPath, f) is not null)))
+            .ToList();
+        var changed = here.Count;
 
-        if (exists)
+        foreach (var record in here)
         {
-            bool Exists(string relative) => File.Exists(Path.Combine(installPath, relative.Replace('/', Path.DirectorySeparatorChar)));
+            record.InstallPath = InstallStamp.Of(installPath);
+            if (!ByHand(record) || !InstalledModFolders.Placed(record, there) || HasOwn(manifest, next!, record)) continue;
 
-            var unnamed = manifest.Mods.Where(m => m.InstallPath is null).ToList();
-            var folders = unnamed.Any(ByHand) ? FolderNames(installPath) : [];
-            var here = unnamed
-                .Where(m => ByHand(m)
-                    ? InstalledModFolders.Placed(m, folders)
-                    : m.Files.Any(f => Exists(f) || (DisabledModPaths.TryGetRelativeCounterpart(f, out var off) && Exists(off))))
-                .ToList();
-
-            var there = here.Any(ByHand) && Directory.Exists(next) ? FolderNames(next) : [];
-            foreach (var record in here)
-            {
-                record.InstallPath = stamp;
-                changed++;
-
-                if (!ByHand(record) || !InstalledModFolders.Placed(record, there) || HasOwn(manifest, next!, record)) continue;
-
-                var copy = JsonSerializer.Deserialize<InstalledModRecord>(JsonSerializer.Serialize(record))!;
-                copy.InstallPath = InstallStamp.Of(next!);
-                manifest.Mods.Add(copy);
-                changed++;
-            }
-        }
-        else if (Directory.Exists(next))
-        {
-            var left = manifest.Mods
-                .Where(m => ByHand(m) && string.Equals(m.InstallPath, stamp, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-            var there = left.Count > 0 ? FolderNames(next) : [];
-            foreach (var record in left.Where(m => InstalledModFolders.Placed(m, there) && !HasOwn(manifest, next, m)))
-            {
-                record.InstallPath = InstallStamp.Of(next);
-                changed++;
-            }
+            var copy = JsonSerializer.Deserialize<InstalledModRecord>(JsonSerializer.Serialize(record))!;
+            copy.InstallPath = InstallStamp.Of(next!);
+            manifest.Mods.Add(copy);
+            changed++;
         }
 
         if (changed > 0) Save(manifest);
         return changed;
+    }
+
+    //
+    // Fork (1.5.0): the SPT folder was renamed or moved. The records of a folder that is gone become
+    // <paramref name="installPath"/>'s when their mods are in it - the very files, by fingerprint. A
+    // record without any, or a version set by hand, has only names to go by, which another install with
+    // the same mod has too: those only when the folder being left (<paramref name="left"/>) is the one
+    // that is gone. Without it an update would go in as if nothing were there: the
+    // old version's files would stay, and edited configs go back to the mod's own.
+    //
+    // Not for a folder on a drive that isn't there now, which may come back.
+    //
+    public int AdoptMoved(string? installPath, ConfigBaselineStore baselines, string? left = null)
+    {
+        if (string.IsNullOrWhiteSpace(installPath) || !Directory.Exists(installPath)) return 0;
+
+        var stamp = InstallStamp.Of(installPath);
+        var leaving = string.IsNullOrWhiteSpace(left) ? null : InstallStamp.Of(left);
+        var gone = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        bool IsGone(string path) => gone.TryGetValue(path, out var known)
+            ? known
+            : gone[path] = Directory.Exists(Path.GetPathRoot(path)) && !Directory.Exists(path);
+
+        bool MayBeMine(ModInstallManifest manifest, InstalledModRecord m) =>
+            m.InstallPath is { } path && !string.Equals(path, stamp, StringComparison.OrdinalIgnoreCase)
+            && !HasOwn(manifest, installPath, m)
+            && (m.Fingerprints.Count > 0 || string.Equals(path, leaving, StringComparison.OrdinalIgnoreCase))
+            && (ByHand(m) || m.Files.Any(f => PlaceOf(installPath, f) is not null))
+            && IsGone(path);
+
+        var before = Load();
+        var orphans = before.Mods.Where(m => MayBeMine(before, m)).ToList();
+        if (orphans.Count == 0) return 0;
+
+        var folders = orphans.Any(ByHand) ? FolderNames(installPath) : [];
+        var mine = orphans
+            .Where(m => ByHand(m) ? InstalledModFolders.Placed(m, folders) : HasFilesOf(installPath, m))
+            .Select(m => (m.ModId, m.IsAddon, m.InstallPath, m.Version))
+            .ToHashSet();
+
+        // Read again, as above. Two folders that are both gone can each have left a record of a mod.
+        var manifest = Load();
+        var moved = new List<(InstalledModRecord Record, string From)>();
+        foreach (var record in manifest.Mods.Where(m => mine.Contains((m.ModId, m.IsAddon, m.InstallPath, m.Version))).ToList())
+        {
+            if (HasOwn(manifest, installPath, record)) continue;
+            moved.Add((record, record.InstallPath!));
+            record.InstallPath = stamp;
+        }
+
+        if (moved.Count == 0) return 0;
+        Save(manifest);
+        foreach (var (record, from) in moved) baselines.Rename(record.ModId, record.IsAddon, from, stamp);
+        return moved.Count;
+    }
+
+    // The files a record lists, as that install placed them: its DLLs, or for a mod without any, one of
+    // its files. Configs get edited and are no sign either way.
+    private static bool HasFilesOf(string installPath, InstalledModRecord record)
+    {
+        if (record.Fingerprints.Count == 0) return true;
+
+        var dlls = record.Fingerprints.Where(p => p.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToList();
+        return (dlls.Count > 0 ? dlls : record.Fingerprints).Any(p =>
+            PlaceOf(installPath, p.Path) is { } file
+            && string.Equals(FileFingerprint.Compute(file, p.Path)?.Sha256, p.Sha256, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // Where a recorded file is, switched on or off; null when it is not there.
+    private static string? PlaceOf(string installPath, string relative)
+    {
+        string Full(string path) => Path.Combine(installPath, path.Replace('/', Path.DirectorySeparatorChar));
+
+        if (File.Exists(Full(relative))) return Full(relative);
+        return DisabledModPaths.TryGetRelativeCounterpart(relative, out var off) && File.Exists(Full(off)) ? Full(off) : null;
     }
 
     private static bool ByHand(InstalledModRecord record) => record is { IsAppManaged: false, Files.Count: 0 };

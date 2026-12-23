@@ -913,7 +913,8 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
     {
         // Fork (1.4.9): not a folder whose live place is taken - a second copy an older version left
         // behind beside the live one. That one is left where it is and the live copy is updated.
-        if (item.KeepDisabled?.Where(e => e.IsDisabled && (Directory.Exists(e.FolderPath) || File.Exists(e.FolderPath))
+        // Fork (1.5.0): nor one in another SPT folder, still listed from before this one was chosen.
+        if (item.KeepDisabled?.Where(e => e.IsDisabled && IsIn(item.InstallPath, e.FolderPath) && (Directory.Exists(e.FolderPath) || File.Exists(e.FolderPath))
                 && DisabledModPaths.Counterpart(e.FolderPath) is { } live && !Directory.Exists(live) && !File.Exists(live)).ToList()
             is not { Count: > 0 } off)
         {
@@ -926,6 +927,13 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
         ModDisableService.Revert(on.Moved, item.InstallPath);
         throw new InvalidOperationException(Text(
             Strings.Downloads_CouldNotSwitchOnFormat, item.ModName, on.Failed[0].Reason));
+    }
+
+    private static bool IsIn(string installPath, string path)
+    {
+        var root = System.IO.Path.GetFullPath(installPath);
+        if (!System.IO.Path.EndsInDirectorySeparator(root)) root += System.IO.Path.DirectorySeparatorChar;
+        return System.IO.Path.GetFullPath(path).StartsWith(root, StringComparison.OrdinalIgnoreCase);
     }
 
     // What to say when some of it is left switched on: a folder under a new name in the new version,

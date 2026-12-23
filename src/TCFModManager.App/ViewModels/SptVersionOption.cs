@@ -11,7 +11,7 @@ public partial class SptVersionOption(string label, string value, bool isSelecte
     public string Value { get; } = value;
 
     // True for the option matching the detected SPT install; used to restore selection on "Clear filters".
-    public bool IsDefault { get; } = isSelected;
+    public bool IsDefault { get; set; } = isSelected;
 
     [ObservableProperty]
     private bool _isSelected = isSelected;

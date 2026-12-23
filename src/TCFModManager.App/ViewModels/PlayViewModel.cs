@@ -131,6 +131,8 @@ public partial class PlayViewModel : LocalizedViewModel
             return;
         }
 
+        AppServices.SptEnvironment.Redetect();
+
         try
         {
             var (_, conflicts, needs, otherSpt) = await ModConflicts.ScanWithNeedsAsync(installPath);

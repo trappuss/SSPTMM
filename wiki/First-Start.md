@@ -34,3 +34,16 @@ game.
 
 You don't need to do anything. [Subscribed items](Subscribed-Items) lists every mod in your SPT
 folder - ones you installed by hand too - and matches them to sp-mod.com so updates work.
+
+## Using SPT 5.0 (experimental)
+
+From 1.5.0.
+
+1. Install SPT 5.0 in a folder of its own, not over SPT 4.1.
+2. In **Options**, choose that folder as your **SPT Install Folder**. SSPTMM keeps a separate list of
+   installed mods for each folder, so you can switch back to 4.1 the same way.
+3. Subscribe to mods made for SPT 5.0 only. Mods made for 4.1 or older don't work on it.
+4. On **Play**, use **Open launcher** to start the game. SSPTMM can't start SPT 5.0 by itself yet, and
+   there is no Server Map mod for it.
+
+Please report what doesn't work.

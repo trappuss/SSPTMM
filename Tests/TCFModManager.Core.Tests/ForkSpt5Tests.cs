@@ -60,6 +60,7 @@ public sealed class ForkSpt5Tests : IDisposable
         var mods = new[]
         {
             Mod("old", "~4.1.0"), Mod("exact", "5.0.0"), Mod("right", "~5.0.0"), Mod("both", "~4.1.0 || ~5.0.0"),
+            Mod("two numbers", "5.0"), Mod("two numbers, =", "=5.0.x"), Mod("two numbers, parts", "4.1 || 5.0"),
             Mod("off", "~4.1.0", off: true), Mod("blank", null), Mod("client", "~4.1.0", target: InstalledModTarget.Client),
             Mod("left by 4.0", "~4.0.0", server: "SPT"), // a folder this server never reads
         };

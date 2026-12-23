@@ -3,7 +3,8 @@
 ## What you need
 
 - Windows 10 or 11.
-- An SPT 4.0 or 4.1 install.
+- An SPT 4.0 or 4.1 install. SPT 5.0 works from 1.5.0, as
+  [experimental](First-Start#using-spt-50-experimental).
 
 The download is **self-contained**: you don't need to install .NET.
 

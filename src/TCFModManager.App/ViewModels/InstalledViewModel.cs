@@ -1322,11 +1322,11 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
             if (answer.Contains(d))
             {
                 AppServices.InstallManifest.ConfirmDownload(d, AppServices.SptEnvironment.InstallPath);
-                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed, d.InstallPath);
+                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed, AppServices.SptEnvironment.InstallPath);
             }
             else
             {
-                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Dismissed, d.InstallPath);
+                AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Dismissed, AppServices.SptEnvironment.InstallPath);
             }
         }
 
@@ -1348,7 +1348,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
 
         var d = pending.Download;
         AppServices.InstallManifest.ConfirmDownload(d, AppServices.SptEnvironment.InstallPath);
-        AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed, d.InstallPath);
+        AppServices.DownloadLedger.SetState(d.ModId, d.IsAddon, d.Version, DownloadState.Confirmed, AppServices.SptEnvironment.InstallPath);
 
         AppLog.Info("Monitor", $"confirmed {d.Name} {d.Version} from its card");
 

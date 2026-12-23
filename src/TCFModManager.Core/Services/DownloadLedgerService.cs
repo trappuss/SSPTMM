@@ -53,13 +53,15 @@ public sealed class DownloadLedgerService
         Save(ledger);
     }
 
-    // Fork (1.5.0): saved for this install, or either side doesn't say which.
+    // Fork (1.5.0): saved for this install, or either side doesn't say which, or its folder is gone -
+    // renamed or moved, most likely.
     private static bool IsFor(DownloadedModRecord download, string? installPath) =>
         download.InstallPath is null || string.IsNullOrWhiteSpace(installPath)
-        || string.Equals(download.InstallPath, InstallStamp.Of(installPath), StringComparison.OrdinalIgnoreCase);
+        || string.Equals(download.InstallPath, InstallStamp.Of(installPath), StringComparison.OrdinalIgnoreCase)
+        || !Directory.Exists(download.InstallPath);
 
     public DownloadedModRecord? Find(int modId, bool isAddon, string? installPath = null) =>
-        Load().Downloads.FirstOrDefault(d => d.ModId == modId && d.IsAddon == isAddon && IsFor(d, installPath));
+        Load().Downloads.LastOrDefault(d => d.ModId == modId && d.IsAddon == isAddon && IsFor(d, installPath));
 
     public List<DownloadedModRecord> Pending(string? installPath = null) =>
         [.. Load().Downloads.Where(d => d.State == DownloadState.Pending && IsFor(d, installPath))];
@@ -72,12 +74,13 @@ public sealed class DownloadLedgerService
     public bool SetState(int modId, bool isAddon, string version, DownloadState state, string? installPath = null)
     {
         var ledger = Load();
-        var entry = ledger.Downloads.FirstOrDefault(d =>
+        // Fork (1.5.0): all of them - a folder that is gone can have left one beside this install's.
+        var entries = ledger.Downloads.Where(d =>
             d.ModId == modId && d.IsAddon == isAddon && string.Equals(d.Version, version, StringComparison.Ordinal)
-            && IsFor(d, installPath));
-        if (entry is null) return false;
+            && IsFor(d, installPath)).ToList();
+        if (entries.Count == 0) return false;
 
-        entry.State = state;
+        foreach (var entry in entries) entry.State = state;
         Save(ledger);
         return true;
     }
