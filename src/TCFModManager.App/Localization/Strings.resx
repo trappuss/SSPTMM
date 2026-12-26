@@ -12550,4 +12550,66 @@ No keeps this group under its old name.</value>
     <value>Show more</value>
     <comment>Button in the same place when they did not come.</comment>
   </data>
+  <data name="SavedInstalls_Title" xml:space="preserve">
+    <value>Saved installs</value>
+  </data>
+  <data name="SavedInstalls_Hint" xml:space="preserve">
+    <value>The SPT folders you use. Switch between them here or at the top of the window.</value>
+  </data>
+  <data name="SavedInstalls_Description" xml:space="preserve">
+    <value>A folder is added when you choose it above. Its mods, configs, profiles and backups are its own, and so are its headless settings and the profile last picked on Play. Collections, favorites, notes and the other options are shared by all of them. Downloads already started go to the folder they were started for.</value>
+  </data>
+  <data name="SavedInstalls_InUse" xml:space="preserve">
+    <value>In use</value>
+  </data>
+  <data name="SavedInstalls_Switch" xml:space="preserve">
+    <value>Switch</value>
+  </data>
+  <data name="SavedInstalls_Add" xml:space="preserve">
+    <value>Add folder...</value>
+  </data>
+  <data name="SavedInstalls_RemoveToolTip" xml:space="preserve">
+    <value>Take this folder off the list. The folder, its mods and SSPTMM's records of them stay.</value>
+  </data>
+  <data name="SavedInstalls_NameToolTip" xml:space="preserve">
+    <value>A name for this folder. Empty shows the folder's own name.</value>
+  </data>
+  <data name="SavedInstalls_Missing" xml:space="preserve">
+    <value>Folder not found</value>
+  </data>
+  <data name="SavedInstalls_MissingFormat" xml:space="preserve">
+    <value>SSPTMM can't find {0}. If it is on another drive, connect it and try again.</value>
+    <comment>{0} is a folder path.</comment>
+  </data>
+  <data name="SavedInstalls_NoSpt" xml:space="preserve">
+    <value>No SPT in this folder</value>
+  </data>
+  <data name="SavedInstalls_NotSptFormat" xml:space="preserve">
+    <value>There is no SPT in {0}. Pick the game folder, with EscapeFromTarkov.exe in it.</value>
+    <comment>{0} is a folder path.</comment>
+  </data>
+  <data name="SavedInstalls_Busy" xml:space="preserve">
+    <value>SSPTMM is changing mods or starting SPT right now. Change the SPT folder once that is done.</value>
+  </data>
+  <data name="SavedInstalls_ButtonToolTip" xml:space="preserve">
+    <value>Switch to another SPT folder</value>
+  </data>
+  <data name="SavedInstalls_Manage" xml:space="preserve">
+    <value>Saved installs in Options...</value>
+  </data>
+  <data name="SavedInstalls_MenuFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>{0} is the folder's name, {1} its SPT version or what is wrong with it.</comment>
+  </data>
+  <data name="SavedInstalls_MenuInUseFormat" xml:space="preserve">
+    <value>{0} ({1}) - in use</value>
+    <comment>As MenuFormat, for the folder in use.</comment>
+  </data>
+  <data name="SavedInstalls_Mods_one" xml:space="preserve">
+    <value>1 mod</value>
+  </data>
+  <data name="SavedInstalls_Mods_other" xml:space="preserve">
+    <value>{0} mods</value>
+    <comment>{0} is how many mods are in an SPT folder.</comment>
+  </data>
 </root>

@@ -3315,4 +3315,23 @@ internal static class Strings
     internal static string WorkshopNotice_Still => LocalizationService.Get("WorkshopNotice_Still");
     internal static string WorkshopSite_LoadingMore => LocalizationService.Get("WorkshopSite_LoadingMore");
     internal static string WorkshopSite_ShowMore => LocalizationService.Get("WorkshopSite_ShowMore");
+    internal static string SavedInstalls_Title => LocalizationService.Get("SavedInstalls_Title");
+    internal static string SavedInstalls_Hint => LocalizationService.Get("SavedInstalls_Hint");
+    internal static string SavedInstalls_Description => LocalizationService.Get("SavedInstalls_Description");
+    internal static string SavedInstalls_InUse => LocalizationService.Get("SavedInstalls_InUse");
+    internal static string SavedInstalls_Switch => LocalizationService.Get("SavedInstalls_Switch");
+    internal static string SavedInstalls_Add => LocalizationService.Get("SavedInstalls_Add");
+    internal static string SavedInstalls_RemoveToolTip => LocalizationService.Get("SavedInstalls_RemoveToolTip");
+    internal static string SavedInstalls_NameToolTip => LocalizationService.Get("SavedInstalls_NameToolTip");
+    internal static string SavedInstalls_Missing => LocalizationService.Get("SavedInstalls_Missing");
+    internal static string SavedInstalls_MissingFormat => LocalizationService.Get("SavedInstalls_MissingFormat");
+    internal static string SavedInstalls_NoSpt => LocalizationService.Get("SavedInstalls_NoSpt");
+    internal static string SavedInstalls_NotSptFormat => LocalizationService.Get("SavedInstalls_NotSptFormat");
+    internal static string SavedInstalls_Busy => LocalizationService.Get("SavedInstalls_Busy");
+    internal static string SavedInstalls_ButtonToolTip => LocalizationService.Get("SavedInstalls_ButtonToolTip");
+    internal static string SavedInstalls_Manage => LocalizationService.Get("SavedInstalls_Manage");
+    internal static string SavedInstalls_MenuFormat => LocalizationService.Get("SavedInstalls_MenuFormat");
+    internal static string SavedInstalls_MenuInUseFormat => LocalizationService.Get("SavedInstalls_MenuInUseFormat");
+    internal static string SavedInstalls_Mods(int count, params object?[] values) =>
+        LocalizationService.Plural("SavedInstalls_Mods", count, values);
 }

@@ -536,6 +536,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     {
         _forPage = forPage;
         if (forPage) Current = this;
+        AppServices.SptEnvironment.Switched += (_, _) => LeaveInstall();
 
         // Installs and updates finishing in the queue show here without a Rescan: a second after the
         // last one of a batch lands, the page scans again, as Steam's list updates by itself.
@@ -1106,6 +1107,9 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
                 }
             }
 
+            // Fork (1.5.3): another SPT folder was chosen meanwhile. Its own scan fills the page.
+            if (!SavedInstalls.Same(installPath, AppServices.SptEnvironment.InstallPath)) return;
+
             _scannedCatalog = catalog;
             _scannedAddons = addons;
             _scannedSptVersion = sptVersion;
@@ -1420,6 +1424,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     /// - what Install from file does, for files dropped on the page.</summary>
     public async Task InstallArchivesAsync(IReadOnlyList<string> files, bool anyName = false)
     {
+        using var work = InstallWork.Hold();
         if (AppServices.SptEnvironment.InstallPath is not { Length: > 0 } installPath)
         {
             StatusMessage = AppMessages.NoSptInstallFolder;
@@ -1533,6 +1538,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     /// right-click menu show that. Null when it was cancelled.</summary>
     public async Task<string?> RemoveOneAsync(InstalledModCardViewModel mod)
     {
+        using var work = InstallWork.Hold();
         var installPath = AppServices.SptEnvironment.InstallPath;
         if (string.IsNullOrWhiteSpace(installPath)) return StatusMessage = AppMessages.NoSptInstallFolder;
 
@@ -1906,6 +1912,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     /// no longer occupy. Returns what to say, or null when the check was cancelled.</summary>
     public async Task<string?> RemoveModsAsync(IReadOnlySet<int> modIds)
     {
+        using var work = InstallWork.Hold();
         // Always: asked from another page, this list was only as new as the last time one of these
         // ran, and a mod subscribed to since was not in it - "Removed 0" (1.4.9).
         await ScanAsync();
@@ -1922,6 +1929,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private async Task UnsubscribeSelectedAsync()
     {
+        using var work = InstallWork.Hold();
         var cards = SelectedCards();
         if (cards.Count == 0) return;
 
@@ -2135,6 +2143,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     [RelayCommand]
     private async Task InvertGroupAsync(ModGroupSectionViewModel? section)
     {
+        using var work = InstallWork.Hold();
         if (section is null) return;
 
         var toDisable = section.Items.Where(m => !m.IsDisabled).ToList();
@@ -2158,6 +2167,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     [RelayCommand]
     private async Task ResolveDuplicateAsync(InstalledModCardViewModel? mod)
     {
+        using var work = InstallWork.Hold();
         if (mod is not { HasDuplicateFolders: true }) return;
 
         var installPath = AppServices.SptEnvironment.InstallPath;
@@ -2576,6 +2586,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private async Task UndoAsync()
     {
+        using var work = InstallWork.Hold();
         if (_lastMoves.Count == 0) return;
 
         IsBusy = true;
@@ -2609,6 +2620,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     /// if this page has not yet. Returns what it said. A collection's Unsubscribe from all.</summary>
     public async Task<string?> DisableModsAsync(IReadOnlySet<int> modIds)
     {
+        using var work = InstallWork.Hold();
         // Always: asked from another page, this list was only as new as the last time one of these
         // ran, and a mod subscribed to since was not in it - "Removed 0" (1.4.9).
         await ScanAsync();
@@ -2623,6 +2635,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     /// was said.</summary>
     public async Task<(bool Done, string? Said)> DisableModFolderAsync(string folderPath)
     {
+        using var work = InstallWork.Hold();
         await ScanAsync(); // the search has just moved every one of them and back
 
         // The folder's own mod before a card that only shares it (another mod's, or an addon's).
@@ -2653,6 +2666,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         bool confirm = true,
         List<ModMove>? carryOver = null)
     {
+        using var work = InstallWork.Hold();
         // Fork (1.4.8): an addon in its mod's folder is on or off with that folder, so its switch is
         // its mod's: what is asked, said and undone is then about the mod.
         string? switchedWithMod = null;
@@ -2844,6 +2858,23 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
         }
 
         return results;
+    }
+
+    // Fork (1.5.3): another SPT folder was chosen. The cards and the last switch on or off are the old
+    // one's; left on the page, a press before the next scan would act on them in the new one.
+    private void LeaveInstall()
+    {
+        _updateList?.Clear();
+        SetLastMoves([], null);
+        foreach (var card in _all) card.PropertyChanged -= OnCardPropertyChanged;
+        _all = [];
+        _cardByEntry = [];
+        _selectionAnchor = null;
+        AnnounceSelection();
+        ApplyFilter();
+        RefreshActiveView(CurrentPage);
+        AnnounceUpdates();
+        RefreshUndo();
     }
 
     private void SetLastMoves(List<ModMove> moves, (string Key, object? Arg)? label)
@@ -3254,6 +3285,7 @@ public partial class InstalledViewModel : LocalizedViewModel, IModActionHost
     [RelayCommand]
     private async Task UndoRemovalAsync(string? folder)
     {
+        using var work = InstallWork.Hold();
         var installPath = AppServices.SptEnvironment.InstallPath;
         if (string.IsNullOrWhiteSpace(installPath)) return;
 

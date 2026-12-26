@@ -1,3 +1,33 @@
+# SSPTMM 1.5.3
+
+For anyone with more than one SPT folder, such as SPT 4.1 and 5.0 side by side: keep them in a list and switch with one click.
+
+## Updating
+
+From 1.3.0 or later: Help > About > **Install update**. From an older version: close SSPTMM, download `SSPTMM-1.5.3-win-x64.zip` and copy the contents of its `SSPTMM` folder over your SSPTMM folder. Your settings in `Data` stay as they are.
+
+## New
+
+- **Saved installs,** in Options > General. Each SPT folder you choose is added to the list, with its SPT version and how many mods it has.
+  - **Switch** changes to that folder. Your mods, configs, profiles and backups there show straight away.
+  - Give a folder a name of your own, or add one without switching to it with **Add folder...**.
+  - The **X** only takes a folder off the list. The folder and its mods stay.
+  - A folder on a drive that isn't connected stays on the list and says so.
+- **A switcher at the top of the window,** once you have two or more folders on the list.
+
+![Saved installs in Options, and the switcher at the top](https://raw.githubusercontent.com/trappuss/SSPTMM/v1.5.3/docs/images/33-saved-installs.png)
+
+## Changed
+
+- **Headless settings and the profile last picked on Play belong to their SPT folder.** They used to be shared, so 4.1's were still set after changing to 5.0. The first time you change to a folder it starts with none. A folder you renamed or moved keeps them.
+- The SPT folder can't be changed while SSPTMM is installing, removing or switching mods, applying a collection or starting SPT. It says so, and you can switch once that is done.
+
+## Fixed
+
+- **Undoing an applied collection after changing SPT folder** could switch off mods in the wrong folder. It is now offered only in the folder the collection was applied to.
+- **Undo for switching mods on or off** could still be there after changing SPT folder, for mods of the other one.
+- **Mods still in Downloads after changing SPT folder** go into the folder they were started for, as before, but what they need was looked up for the other folder's SPT version.
+
 # SSPTMM 1.5.2
 
 SSPTMM now keeps to sp-mod.com's rules: no pictures from its servers, as sp-mod.com asked, and no reading of its web pages to collect what they say, which its terms don't allow. Finding, subscribing to and updating mods work as before.

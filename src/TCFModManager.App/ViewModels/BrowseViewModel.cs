@@ -980,6 +980,7 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
         });
 
         if (generation != _indexGeneration) return;
+        if (installPath != AppServices.SptEnvironment.InstallPath) return; // Fork (1.5.3): the new one's is on its way
 
         // Mod cards are matched by name and GUID below, so addon cards are left out of both
         // indexes - an addon sharing a mod's name would otherwise mark that mod as installed.
@@ -1012,7 +1013,7 @@ public partial class BrowseViewModel : LocalizedViewModel, IModActionHost
         // What sp-mod.com holds back is asked after each of Subscribed items' scans. Until that page
         // exists, nothing asks: a collection or item page opened first would offer updates it leaves
         // out. So the index asks instead, over the same scan. Not awaited - the dots don't wait on it.
-        if (InstalledViewModel.Current is null) _ = AppServices.HeldBack.RefreshAsync(matched, sptVersion);
+        if (InstalledViewModel.Current is null || AppServices.HeldBack.IsUnasked) _ = AppServices.HeldBack.RefreshAsync(matched, sptVersion);
     }
 
     //

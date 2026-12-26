@@ -9671,4 +9671,58 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="WorkshopSite_ShowMore" xml:space="preserve">
     <value>显示更多</value>
   </data>
+  <data name="SavedInstalls_Title" xml:space="preserve">
+    <value>已保存的安装</value>
+  </data>
+  <data name="SavedInstalls_Hint" xml:space="preserve">
+    <value>您使用的 SPT 文件夹。可在此处或窗口顶部切换。</value>
+  </data>
+  <data name="SavedInstalls_Description" xml:space="preserve">
+    <value>在上方选择文件夹后，它会加入列表。每个文件夹都有自己的模组、配置、存档和备份，以及自己的 headless 设置和上次在开始游戏页选择的存档。合集、收藏、备注和其他选项由所有文件夹共用。已开始的下载仍会进入原来的文件夹。</value>
+  </data>
+  <data name="SavedInstalls_InUse" xml:space="preserve">
+    <value>使用中</value>
+  </data>
+  <data name="SavedInstalls_Switch" xml:space="preserve">
+    <value>切换</value>
+  </data>
+  <data name="SavedInstalls_Add" xml:space="preserve">
+    <value>添加文件夹...</value>
+  </data>
+  <data name="SavedInstalls_RemoveToolTip" xml:space="preserve">
+    <value>将此文件夹移出列表。文件夹、其中的模组以及 SSPTMM 的记录都会保留。</value>
+  </data>
+  <data name="SavedInstalls_NameToolTip" xml:space="preserve">
+    <value>此文件夹的名称。留空则显示文件夹本身的名称。</value>
+  </data>
+  <data name="SavedInstalls_Missing" xml:space="preserve">
+    <value>未找到文件夹</value>
+  </data>
+  <data name="SavedInstalls_MissingFormat" xml:space="preserve">
+    <value>SSPTMM 找不到 {0}。如果它在其他驱动器上，请连接后重试。</value>
+  </data>
+  <data name="SavedInstalls_NoSpt" xml:space="preserve">
+    <value>此文件夹中没有 SPT</value>
+  </data>
+  <data name="SavedInstalls_NotSptFormat" xml:space="preserve">
+    <value>{0} 中没有 SPT。请选择包含 EscapeFromTarkov.exe 的游戏文件夹。</value>
+  </data>
+  <data name="SavedInstalls_Busy" xml:space="preserve">
+    <value>SSPTMM 正在更改模组或启动 SPT。请在完成后再更换 SPT 文件夹。</value>
+  </data>
+  <data name="SavedInstalls_ButtonToolTip" xml:space="preserve">
+    <value>切换到其他 SPT 文件夹</value>
+  </data>
+  <data name="SavedInstalls_Manage" xml:space="preserve">
+    <value>在选项中管理已保存的安装...</value>
+  </data>
+  <data name="SavedInstalls_MenuFormat" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="SavedInstalls_MenuInUseFormat" xml:space="preserve">
+    <value>{0}（{1}）- 使用中</value>
+  </data>
+  <data name="SavedInstalls_Mods_other" xml:space="preserve">
+    <value>{0} 个模组</value>
+  </data>
 </root>

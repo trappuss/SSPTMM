@@ -47,7 +47,7 @@ public static class ModUpdates
         }
 
         var waiting = batch
-            .Where(t => AppServices.DownloadQueue.Items.Any(i => !i.IsFinished && !i.Target.IsAddon && i.Target.Id == t.Mod.Id))
+            .Where(t => AppServices.DownloadQueue.Items.Any(i => !i.IsFinished && !i.Target.IsAddon && ViewModels.DownloadQueueViewModel.IsHere(i) && i.Target.Id == t.Mod.Id))
             .ToList();
         batch.RemoveAll(waiting.Contains);
         if (batch.Count == 0 && waiting.Count > 0)
@@ -147,7 +147,7 @@ public static class ModUpdates
                 || AppServices.ModCache.AllMods.FirstOrDefault(m => m.Id == id) is not { } partner
                 || AppServices.Browse.InstalledMatchFor(partner) is not { IsAppManaged: true } card
                 || !ViewModels.InstalledViewModel.IsUpdatable(card)
-                || AppServices.DownloadQueue.Items.Any(i => !i.IsFinished && !i.Target.IsAddon && i.Target.Id == id))
+                || AppServices.DownloadQueue.Items.Any(i => !i.IsFinished && !i.Target.IsAddon && ViewModels.DownloadQueueViewModel.IsHere(i) && i.Target.Id == id))
             {
                 continue;
             }

@@ -10520,4 +10520,67 @@
   <data name="WorkshopSite_ShowMore" xml:space="preserve">
     <value>Показать ещё</value>
   </data>
+  <data name="SavedInstalls_Title" xml:space="preserve">
+    <value>Сохранённые установки</value>
+  </data>
+  <data name="SavedInstalls_Hint" xml:space="preserve">
+    <value>Папки SPT, которыми вы пользуетесь. Переключайтесь между ними здесь или в верхней части окна.</value>
+  </data>
+  <data name="SavedInstalls_Description" xml:space="preserve">
+    <value>Папка добавляется, когда вы выбираете её выше. Моды, конфигурации, профили и резервные копии у каждой свои, как и настройки headless и последний профиль, выбранный для игры. Коллекции, избранное, заметки и остальные настройки общие. Уже начатые загрузки попадут в ту папку, для которой были начаты.</value>
+  </data>
+  <data name="SavedInstalls_InUse" xml:space="preserve">
+    <value>Используется</value>
+  </data>
+  <data name="SavedInstalls_Switch" xml:space="preserve">
+    <value>Переключиться</value>
+  </data>
+  <data name="SavedInstalls_Add" xml:space="preserve">
+    <value>Добавить папку...</value>
+  </data>
+  <data name="SavedInstalls_RemoveToolTip" xml:space="preserve">
+    <value>Убрать папку из списка. Сама папка, её моды и записи SSPTMM о них останутся.</value>
+  </data>
+  <data name="SavedInstalls_NameToolTip" xml:space="preserve">
+    <value>Название для этой папки. Если пусто, показывается имя самой папки.</value>
+  </data>
+  <data name="SavedInstalls_Missing" xml:space="preserve">
+    <value>Папка не найдена</value>
+  </data>
+  <data name="SavedInstalls_MissingFormat" xml:space="preserve">
+    <value>SSPTMM не находит {0}. Если папка на другом диске, подключите его и попробуйте снова.</value>
+  </data>
+  <data name="SavedInstalls_NoSpt" xml:space="preserve">
+    <value>В этой папке нет SPT</value>
+  </data>
+  <data name="SavedInstalls_NotSptFormat" xml:space="preserve">
+    <value>В {0} нет SPT. Выберите папку игры, в которой лежит EscapeFromTarkov.exe.</value>
+  </data>
+  <data name="SavedInstalls_Busy" xml:space="preserve">
+    <value>SSPTMM сейчас изменяет моды или запускает SPT. Смените папку SPT, когда это закончится.</value>
+  </data>
+  <data name="SavedInstalls_ButtonToolTip" xml:space="preserve">
+    <value>Переключиться на другую папку SPT</value>
+  </data>
+  <data name="SavedInstalls_Manage" xml:space="preserve">
+    <value>Сохранённые установки в настройках...</value>
+  </data>
+  <data name="SavedInstalls_MenuFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="SavedInstalls_MenuInUseFormat" xml:space="preserve">
+    <value>{0} ({1}) - используется</value>
+  </data>
+  <data name="SavedInstalls_Mods_one" xml:space="preserve">
+    <value>{0} мод</value>
+  </data>
+  <data name="SavedInstalls_Mods_few" xml:space="preserve">
+    <value>{0} мода</value>
+  </data>
+  <data name="SavedInstalls_Mods_many" xml:space="preserve">
+    <value>{0} модов</value>
+  </data>
+  <data name="SavedInstalls_Mods_other" xml:space="preserve">
+    <value>{0} мода</value>
+  </data>
 </root>

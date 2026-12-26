@@ -10100,4 +10100,61 @@ Mit Nein behält diese Gruppe ihren alten Namen.</value>
   <data name="WorkshopSite_ShowMore" xml:space="preserve">
     <value>Mehr anzeigen</value>
   </data>
+  <data name="SavedInstalls_Title" xml:space="preserve">
+    <value>Gespeicherte Installationen</value>
+  </data>
+  <data name="SavedInstalls_Hint" xml:space="preserve">
+    <value>Die SPT-Ordner, die du nutzt. Wechsle hier oder oben im Fenster zwischen ihnen.</value>
+  </data>
+  <data name="SavedInstalls_Description" xml:space="preserve">
+    <value>Ein Ordner kommt dazu, wenn du ihn oben auswählst. Mods, Konfigurationen, Profile und Sicherungen gehören zu ihm, ebenso die Headless-Einstellungen und das zuletzt unter Spielen gewählte Profil. Sammlungen, Favoriten, Notizen und die übrigen Optionen gelten für alle. Bereits gestartete Downloads landen in dem Ordner, für den sie gestartet wurden.</value>
+  </data>
+  <data name="SavedInstalls_InUse" xml:space="preserve">
+    <value>In Verwendung</value>
+  </data>
+  <data name="SavedInstalls_Switch" xml:space="preserve">
+    <value>Wechseln</value>
+  </data>
+  <data name="SavedInstalls_Add" xml:space="preserve">
+    <value>Ordner hinzufügen...</value>
+  </data>
+  <data name="SavedInstalls_RemoveToolTip" xml:space="preserve">
+    <value>Diesen Ordner aus der Liste nehmen. Der Ordner, seine Mods und SSPTMMs Einträge dazu bleiben erhalten.</value>
+  </data>
+  <data name="SavedInstalls_NameToolTip" xml:space="preserve">
+    <value>Ein Name für diesen Ordner. Leer zeigt den Namen des Ordners selbst.</value>
+  </data>
+  <data name="SavedInstalls_Missing" xml:space="preserve">
+    <value>Ordner nicht gefunden</value>
+  </data>
+  <data name="SavedInstalls_MissingFormat" xml:space="preserve">
+    <value>SSPTMM findet {0} nicht. Liegt der Ordner auf einem anderen Laufwerk, schließe es an und versuche es erneut.</value>
+  </data>
+  <data name="SavedInstalls_NoSpt" xml:space="preserve">
+    <value>Kein SPT in diesem Ordner</value>
+  </data>
+  <data name="SavedInstalls_NotSptFormat" xml:space="preserve">
+    <value>In {0} ist kein SPT. Wähle den Spielordner, in dem EscapeFromTarkov.exe liegt.</value>
+  </data>
+  <data name="SavedInstalls_Busy" xml:space="preserve">
+    <value>SSPTMM ändert gerade Mods oder startet SPT. Wechsle den SPT-Ordner, sobald das fertig ist.</value>
+  </data>
+  <data name="SavedInstalls_ButtonToolTip" xml:space="preserve">
+    <value>Zu einem anderen SPT-Ordner wechseln</value>
+  </data>
+  <data name="SavedInstalls_Manage" xml:space="preserve">
+    <value>Gespeicherte Installationen in den Optionen...</value>
+  </data>
+  <data name="SavedInstalls_MenuFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="SavedInstalls_MenuInUseFormat" xml:space="preserve">
+    <value>{0} ({1}) - in Verwendung</value>
+  </data>
+  <data name="SavedInstalls_Mods_one" xml:space="preserve">
+    <value>1 Mod</value>
+  </data>
+  <data name="SavedInstalls_Mods_other" xml:space="preserve">
+    <value>{0} Mods</value>
+  </data>
 </root>

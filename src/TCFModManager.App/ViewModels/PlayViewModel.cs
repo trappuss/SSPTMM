@@ -136,6 +136,8 @@ public partial class PlayViewModel : LocalizedViewModel
         try
         {
             var (_, conflicts, needs, otherSpt) = await ModConflicts.ScanWithNeedsAsync(installPath);
+            if (installPath != AppServices.SptEnvironment.InstallPath) return; // Fork (1.5.3)
+
             ConflictWarning = conflicts.Count == 0 ? null : Strings.Installed_ConflictCount(conflicts.Count, conflicts.Count);
             NeedsWarning = needs.Count == 0
                 ? null
@@ -651,6 +653,15 @@ public partial class PlayViewModel : LocalizedViewModel
 
     private void OnEnvironmentChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(SptEnvironmentViewModel.InstallPath)) Refresh();
+        if (e.PropertyName != nameof(SptEnvironmentViewModel.InstallPath)) return;
+
+        // Fork (1.5.3): the server waited for is the other folder's; its launcher is not this one's to open.
+        if (IsWaitingForServer)
+        {
+            _launcherWait?.Cancel();
+            Message = "";
+        }
+
+        Refresh();
     }
 }

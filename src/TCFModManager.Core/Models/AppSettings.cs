@@ -8,6 +8,12 @@ public sealed class AppSettings
 {
     public string? SptInstallPath { get; set; }
 
+    // Fork (1.5.3): the SPT folders kept in Options > General - see SavedInstalls.
+    public List<SavedInstall> SavedInstalls { get; set; } = [];
+
+    // Fork (1.5.3): the SPT folder the last collection was applied to; undoing it is offered only there.
+    public string? ListUndoInstall { get; set; }
+
     // Fork (SSPTMM): Workshop Home's "Getting started" list is finished with - all three steps done,
     // or hidden by hand. It does not come back either way.
     public bool GettingStartedDone { get; set; }
@@ -565,6 +571,28 @@ public sealed class FavoriteCollection
     public DateTimeOffset? SeenUpdatedAt { get; set; }
 
     public int? SeenItemCount { get; set; }
+}
+
+// Fork (1.5.3): an SPT folder on the list, with the settings that are its own while another is in use.
+public sealed class SavedInstall
+{
+    public string Path { get; set; } = string.Empty;
+
+    // Null: the folder's own name.
+    public string? Name { get; set; }
+
+    // Whether it has been in use since it was put on the list, so what is below is what it had.
+    public bool Used { get; set; }
+
+    public bool? PlaysHere { get; set; }
+
+    public bool? RunsHeadlessClient { get; set; }
+
+    public string? HeadlessLauncherPath { get; set; }
+
+    public string? HeadlessClientFolder { get; set; }
+
+    public string? DirectLaunchProfileId { get; set; }
 }
 
 public sealed class ServerMapConsent

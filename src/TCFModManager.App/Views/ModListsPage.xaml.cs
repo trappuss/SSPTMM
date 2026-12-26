@@ -40,6 +40,9 @@ public partial class ModListsPage : Page
             return;
         }
 
+        // Fork (1.5.3): shown again as another SPT folder was chosen: unsaved edits stay.
+        if (AppNavigation.IsReloading && ViewModel.HasUnsavedChanges) return;
+
         ViewModel.Refresh();
         await ViewModel.HandleRequestAsync();
     }

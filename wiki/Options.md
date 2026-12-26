@@ -9,6 +9,7 @@ The gear at the top right. Each setting has a one-line explanation and a **?** w
 | Setting | What it does |
 |---|---|
 | SPT Install Folder | Your SPT **game** folder, with `EscapeFromTarkov.exe` in it. Its SPT version sets Browse's version filter and flags mods that don't run on it. |
+| Saved installs (from 1.5.3) | The SPT folders you use, each with its SPT version and number of mods. A folder is added when you choose it, or with **Add folder...**. **Switch** changes to it, and with two or more there is a switcher at the top of the window too. You can name a folder; the **X** only takes it off the list, and the folder and its mods stay. Each folder has its own mods, configs, profiles, backups and presets, its own headless settings, and the profile last picked on Play. Collections, favorites, notes and the other options are shared. Not while SSPTMM is changing mods or starting SPT. |
 | Language | The app's own text: English, Deutsch, Français, Italiano, Русский or 简体中文, or Windows' own language when it is one of them. Mod descriptions stay in their author's language. The translations are machine-made and not yet read by native speakers. |
 | Window | How the window opens: remember the last size and position (default), or other choices. F11 switches full screen at any time. |
 | Home page | Where SSPTMM opens and where the Home button goes: Workshop home (default), Browse, Subscribed items, Collections, Play, or Where I left off (the page on screen when SSPTMM was last left). Opening it from an update notification still goes to Subscribed items. |

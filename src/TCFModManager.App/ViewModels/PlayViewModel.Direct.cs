@@ -176,13 +176,26 @@ public partial class PlayViewModel
         }
 
         var found = SptLocalProfiles.Read(installPath).Select(p => new PlayProfileItem(p)).ToList();
-        ShowProfiles(found, SelectedProfile?.Profile.ProfileId ?? settings.DirectLaunchProfileId ?? LauncherPreferredProfile(installPath));
+
+        // Fork (1.5.3): in another SPT folder, the profile last picked there and not the one showing.
+        var elsewhere = _profilesOf is not null && !SavedInstalls.Same(_profilesOf, installPath);
+        _profilesOf = installPath;
+        ShowProfiles(found, (elsewhere ? null : SelectedProfile?.Profile.ProfileId) ?? settings.DirectLaunchProfileId ?? LauncherPreferredProfile(installPath), elsewhere);
     }
 
+    // The SPT folder the local profiles were last read from.
+    private string? _profilesOf;
+
+    partial void OnIsPlayingChanged(bool value) => InstallWork.Set(this, value);
+
+    private readonly object _restartWork = new();
+
+    partial void OnIsRestartingChanged(bool value) => InstallWork.Set(_restartWork, value);
+
     // The picker's profiles, left alone when they are the same; keep is the profile id to pick.
-    private void ShowProfiles(List<PlayProfileItem> found, string? keep)
+    private void ShowProfiles(List<PlayProfileItem> found, string? keep, bool pickAgain = false)
     {
-        if (found.Count == Profiles.Count && found.Zip(Profiles).All(pair => pair.First.SameAs(pair.Second))) return;
+        if (!pickAgain && found.Count == Profiles.Count && found.Zip(Profiles).All(pair => pair.First.SameAs(pair.Second))) return;
 
         _readingProfile = true;
         try

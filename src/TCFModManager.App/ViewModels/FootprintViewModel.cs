@@ -426,6 +426,7 @@ public sealed partial class FootprintViewModel : LocalizedViewModel
     {
         if (IsBusy) return;
 
+        var installPath = AppServices.SptEnvironment.InstallPath;
         IsBusy = true;
         Status = force ? Strings.Footprint_StatusRereading : Strings.Footprint_StatusReading;
 
@@ -443,6 +444,9 @@ public sealed partial class FootprintViewModel : LocalizedViewModel
         {
             IsBusy = false;
         }
+
+        // Fork (1.5.3): another folder was chosen meanwhile.
+        if (installPath != AppServices.SptEnvironment.InstallPath) await RefreshAsync();
     }
 
     [RelayCommand]

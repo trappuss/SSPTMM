@@ -24,6 +24,10 @@ public partial class OptionsPage : Page
         ViewModel.Reload();
         ViewModel.Profiles.Refresh();
         ViewModel.RefreshRemovedModsSize();
+
+        // Fork (1.5.3)
+        AppServices.SavedInstalls.CountsMods = true;
+        _ = AppServices.SavedInstalls.RefreshAsync();
     }
 
     private void DataFiles_Click(object sender, RoutedEventArgs e) =>

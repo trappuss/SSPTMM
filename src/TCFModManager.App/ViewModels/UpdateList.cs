@@ -148,9 +148,18 @@ public sealed partial class UpdateList : ObservableObject
 
         foreach (var item in e.NewItems.OfType<DownloadQueueItemViewModel>())
         {
-            if (item.IsAddon) continue;
+            if (item.IsAddon || !DownloadQueueViewModel.IsHere(item)) continue;
             Rows.FirstOrDefault(r => r.ModId == item.Target.Id)?.Follow(item);
         }
+    }
+
+    /// <summary>Fork (1.5.3): another SPT folder is in use: none of these are its updates.</summary>
+    public void Clear()
+    {
+        foreach (var row in Rows) row.Forget();
+        Rows.Clear();
+        IsOpen = false;
+        Announce();
     }
 
     /// <summary>Stops following the queue - the page that owned the list is gone.</summary>
@@ -166,7 +175,7 @@ public sealed partial class UpdateList : ObservableObject
     // The newest queue card for this update - this mod at this version - unless it was cancelled.
     private static DownloadQueueItemViewModel? QueuedFor(int modId, string? version) =>
         AppServices.DownloadQueue.Items.LastOrDefault(i =>
-            !i.IsAddon && i.Target.Id == modId && i.VersionLabel == version && i.Status != DownloadQueueItemStatus.Cancelled);
+            !i.IsAddon && DownloadQueueViewModel.IsHere(i) && i.Target.Id == modId && i.VersionLabel == version && i.Status != DownloadQueueItemStatus.Cancelled);
 
     private void Announce()
     {

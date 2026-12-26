@@ -364,7 +364,19 @@ public partial class ModListsViewModel : LocalizedViewModel
         _entrySort = EntrySorts[0];
 
         ApplySort();
+
+        // Fork (1.5.3): a preview says what applying would do to the SPT folder it was made for.
+        AppServices.SptEnvironment.Switched += (_, _) =>
+        {
+            ClearPlan();
+
+            // Edits not saved yet stay: they are the collection's, whichever folder is in use.
+            if (HasUnsavedChanges) RefreshInstall();
+            else Refresh();
+        };
     }
+
+    partial void OnIsBusyChanged(bool value) => InstallWork.Set(this, value);
 
     //
     // The filter matches the scope EXACTLY rather than "contains this flag", which is what makes it
@@ -900,6 +912,15 @@ public partial class ModListsViewModel : LocalizedViewModel
         NotifyPlanWording();
     }
 
+    // What the page says about the folder in use: the undo offered, and which mods it has.
+    private void RefreshInstall()
+    {
+        RevertLabel = _service.PendingRevert() is { } snapshot
+            ? Text(Strings.ModLists_UndoLabelFormat, snapshot.Name)
+            : null;
+        RefreshInstalled();
+    }
+
     [RelayCommand]
     public void Refresh(Guid? select = null)
     {
@@ -922,9 +943,7 @@ public partial class ModListsViewModel : LocalizedViewModel
 
         OnPropertyChanged(nameof(HasLists));
 
-        RevertLabel = _service.PendingRevert() is { } snapshot
-            ? Text(Strings.ModLists_UndoLabelFormat, snapshot.Name)
-            : null;
+        RefreshInstall();
 
         Selected = Lists.FirstOrDefault(l => l.Id == keep);
 

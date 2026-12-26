@@ -10100,4 +10100,61 @@ No mantiene questo gruppo con il suo vecchio nome.</value>
   <data name="WorkshopSite_ShowMore" xml:space="preserve">
     <value>Mostra altri</value>
   </data>
+  <data name="SavedInstalls_Title" xml:space="preserve">
+    <value>Installazioni salvate</value>
+  </data>
+  <data name="SavedInstalls_Hint" xml:space="preserve">
+    <value>Le cartelle SPT che usi. Passa dall'una all'altra qui o in alto nella finestra.</value>
+  </data>
+  <data name="SavedInstalls_Description" xml:space="preserve">
+    <value>Una cartella si aggiunge quando la scegli qui sopra. I mod, le configurazioni, i profili e i backup sono suoi, come le impostazioni headless e l'ultimo profilo scelto in Gioca. Collezioni, preferiti, note e le altre opzioni sono in comune. I download già avviati vanno nella cartella per cui sono stati avviati.</value>
+  </data>
+  <data name="SavedInstalls_InUse" xml:space="preserve">
+    <value>In uso</value>
+  </data>
+  <data name="SavedInstalls_Switch" xml:space="preserve">
+    <value>Passa a questa</value>
+  </data>
+  <data name="SavedInstalls_Add" xml:space="preserve">
+    <value>Aggiungi cartella...</value>
+  </data>
+  <data name="SavedInstalls_RemoveToolTip" xml:space="preserve">
+    <value>Togli questa cartella dall'elenco. La cartella, i suoi mod e i dati di SSPTMM su di essi restano.</value>
+  </data>
+  <data name="SavedInstalls_NameToolTip" xml:space="preserve">
+    <value>Un nome per questa cartella. Se è vuoto compare il nome della cartella.</value>
+  </data>
+  <data name="SavedInstalls_Missing" xml:space="preserve">
+    <value>Cartella non trovata</value>
+  </data>
+  <data name="SavedInstalls_MissingFormat" xml:space="preserve">
+    <value>SSPTMM non trova {0}. Se è su un'altra unità, collegala e riprova.</value>
+  </data>
+  <data name="SavedInstalls_NoSpt" xml:space="preserve">
+    <value>Nessun SPT in questa cartella</value>
+  </data>
+  <data name="SavedInstalls_NotSptFormat" xml:space="preserve">
+    <value>In {0} non c'è SPT. Scegli la cartella del gioco, quella che contiene EscapeFromTarkov.exe.</value>
+  </data>
+  <data name="SavedInstalls_Busy" xml:space="preserve">
+    <value>SSPTMM sta modificando dei mod o avviando SPT. Cambia la cartella SPT quando ha finito.</value>
+  </data>
+  <data name="SavedInstalls_ButtonToolTip" xml:space="preserve">
+    <value>Passa a un'altra cartella SPT</value>
+  </data>
+  <data name="SavedInstalls_Manage" xml:space="preserve">
+    <value>Installazioni salvate in Opzioni...</value>
+  </data>
+  <data name="SavedInstalls_MenuFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="SavedInstalls_MenuInUseFormat" xml:space="preserve">
+    <value>{0} ({1}) - in uso</value>
+  </data>
+  <data name="SavedInstalls_Mods_one" xml:space="preserve">
+    <value>1 mod</value>
+  </data>
+  <data name="SavedInstalls_Mods_other" xml:space="preserve">
+    <value>{0} mod</value>
+  </data>
 </root>

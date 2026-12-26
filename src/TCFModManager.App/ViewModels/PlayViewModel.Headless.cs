@@ -43,6 +43,9 @@ public partial class PlayViewModel
         await Task.Delay(2000); // the new process may not be listed yet
         while (DateTime.UtcNow < until)
         {
+            // Fork (1.5.3): another folder was chosen: its headless client is not this server's.
+            if (install != AppServices.SptEnvironment.InstallPath) return;
+
             if (!SptLaunchService.Describe(install, SptLaunchTarget.Server).IsRunning) return;
 
             if (SptServerReadiness.IsListening(ports))

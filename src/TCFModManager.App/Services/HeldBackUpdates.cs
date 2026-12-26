@@ -35,6 +35,18 @@ public sealed class HeldBackUpdates
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Fork (1.5.3): lets go of everything known about the folder in use, as another is chosen.</summary>
+    public void ForgetInstall()
+    {
+        _incompatible = [];
+        _checkedSpt = null;
+        IsUnasked = true;
+        Forget();
+    }
+
+    /// <summary>Nothing has asked about the folder in use since it was chosen.</summary>
+    public bool IsUnasked { get; private set; }
+
     private Dictionary<int, ModBlockedUpdateEntry> _blocked = [];
 
     // Installed versions that do not run on this install's SPT, with no newer version that does.
@@ -163,7 +175,11 @@ public sealed class HeldBackUpdates
 
     /// <summary>Taken just before asking sp-mod.com, and handed to <see cref="Apply"/> with the
     /// answer: an answer to an older question than the last one asked is dropped (Fork, 1.3.0).</summary>
-    public int Begin() => ++_request;
+    public int Begin()
+    {
+        IsUnasked = false;
+        return ++_request;
+    }
 
     /// <summary>Takes an answer sp-mod.com already gave - the background update check's (Fork, 1.3.0).
     /// Dropped when a newer question was asked since <paramref name="ticket"/> was taken.</summary>

@@ -636,6 +636,9 @@ public partial class OptionsViewModel : LocalizedViewModel
     //
     public ServerMapGateViewModel ServerMap => AppServices.ServerMap;
 
+    // Fork (1.5.3)
+    public SavedInstallsViewModel SavedInstalls => AppServices.SavedInstalls;
+
     // Copies of the SPT profiles - see ProfileBackupsViewModel.
     public ProfileBackupsViewModel Profiles { get; } = new();
 
@@ -700,6 +703,16 @@ public partial class OptionsViewModel : LocalizedViewModel
 
         RefreshPageDefaultDescriptions(settings);
         RefreshInstallRole(settings);
+
+        // Fork (1.5.3): another folder chosen here or at the top of the window.
+        SptEnvironment.Switched += (_, _) =>
+        {
+            InstallPathInput = SptEnvironment.InstallPath;
+            RefreshInstallRole(_settings.Load());
+            OnPropertyChanged(nameof(HeadlessClientFolderNote));
+        };
+
+        InstallRoleAnswered += (_, _) => RefreshInstallRole(_settings.Load());
 
         HookDirectLaunch(); // Fork
         LoadFika(settings); // Fork (1.4.3): OptionsViewModel.Fika.cs
@@ -1325,12 +1338,16 @@ public partial class OptionsViewModel : LocalizedViewModel
     // machine reading as a player - the answer that installs everything - and brings the question
     // back next time the folder is set.
     //
-    private void PromptForInstallRoleIfNeeded()
+    private static event EventHandler? InstallRoleAnswered;
+
+    // Fork (1.5.3): static, as Saved installs asks it too after switching to a folder.
+    internal static void PromptForInstallRoleIfNeeded()
     {
-        var installPath = SptEnvironment.InstallPath;
+        var installPath = AppServices.SptEnvironment.InstallPath;
         if (string.IsNullOrWhiteSpace(installPath)) return;
 
-        var settings = _settings.Load();
+        var service = new SettingsService();
+        var settings = service.Load();
         if (settings.InstallRolesAnswered) return;
 
         if (!SptLaunchService.TryFindHeadlessLauncherExe(
@@ -1348,9 +1365,9 @@ public partial class OptionsViewModel : LocalizedViewModel
         // that does not need a person.
         settings.RunsHeadlessClient = true;
 
-        _settings.Save(settings);
+        service.Save(settings);
 
-        RefreshInstallRole(settings);
+        InstallRoleAnswered?.Invoke(null, EventArgs.Empty);
 
         AppLog.Info("InstallRole", $"answered at setup: {choice}");
     }
@@ -1371,7 +1388,7 @@ public partial class OptionsViewModel : LocalizedViewModel
     [RelayCommand]
     private void Save()
     {
-        SptEnvironment.SetInstallPath(string.IsNullOrWhiteSpace(InstallPathInput) ? null : InstallPathInput.Trim());
+        SptEnvironment.TrySetInstallPath(string.IsNullOrWhiteSpace(InstallPathInput) ? null : InstallPathInput.Trim());
         InstallPathInput = SptEnvironment.InstallPath;
 
         //

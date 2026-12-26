@@ -237,8 +237,13 @@ internal sealed class UpdateWatcher
 
         // The mods with an update, and the ones The Forge couldn't place - a hand install whose
         // version came from its files and matches no release (R7). Both are re-read in one go.
+        // Fork (1.5.3): of the folder in use by now - another chosen meanwhile is checked instead.
+        bool Left() => !SavedInstalls.Same(installPath, AppServices.SptEnvironment.InstallPath);
+        if (Left()) return await CheckCoreAsync(ct, announce);
+
         var heldBackTicket = AppServices.HeldBack.Begin();
         var answer = mods.Count == 0 ? null : await _checker.FindUpdatedModsAsync(mods, sptVersion, ct);
+        if (Left()) return await CheckCoreAsync(ct, announce);
         var refetch = answer?.ToRefetch ?? [];
 
         // Fork (1.3.0, as TCF be28c66): the same answer says which updates would break another
@@ -253,6 +258,8 @@ internal sealed class UpdateWatcher
 
         // Rebuilt over the same scan, so the only thing that differs is what the caches now say.
         if (patched) cards = await BuildCardsAsync(scanned, sptVersion, records, ct);
+
+        if (Left()) return await CheckCoreAsync(ct, announce);
 
         // Exactly the cards Installed shows an arrow on: a disabled mod's arrow is hidden (§7).
         // Held-back updates are not: Update all leaves them out too.

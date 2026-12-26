@@ -197,6 +197,11 @@ public partial class MainWindow : FluentWindow
             ForwardButton.IsEnabled = _history.CanGoForward;
         };
 
+        // Fork (1.5.3): after every listener of its own has let go of the old folder.
+        AppServices.SptEnvironment.Switched += (_, _) =>
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, AppNavigation.ReloadPage);
+        _ = AppServices.SavedInstalls.RefreshAsync();
+
         // A tab switched on or off in Options: the lit tab may have moved with it.
         AppServices.Appearance.PropertyChanged += (_, _) =>
         {
@@ -711,6 +716,35 @@ public partial class MainWindow : FluentWindow
         }
 
         if (menu.Items.Count == 0) e.Handled = true;
+    }
+
+    // Fork (1.5.3): the SPT folders, from the button at the top - each to switch to, then Options.
+    private void Installs_Click(object sender, RoutedEventArgs e)
+    {
+        var button = (System.Windows.Controls.Button)sender;
+        var menu = new System.Windows.Controls.ContextMenu
+        {
+            Style = (Style)Application.Current.FindResource("SteamPopupMenu"),
+            PlacementTarget = button,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+        };
+
+        void Add(string text, Action act)
+        {
+            var item = new System.Windows.Controls.MenuItem
+            {
+                Header = text,
+                Style = (Style)Application.Current.FindResource("SteamPopupMenuItem"),
+            };
+            item.Click += (_, _) => act();
+            menu.Items.Add(item);
+        }
+
+        foreach (var install in AppServices.SavedInstalls.Items)
+            Add(install.MenuText, () => AppServices.SavedInstalls.SwitchCommand.Execute(install));
+        Add(Strings.SavedInstalls_Manage, () => AppNavigation.Navigate(typeof(OptionsPage)));
+
+        menu.IsOpen = true;
     }
 
     // What a place is called in that list: the mod, collection or author over the page, else the page.

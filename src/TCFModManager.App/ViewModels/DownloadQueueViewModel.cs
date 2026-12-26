@@ -1204,7 +1204,7 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
     /// <summary>One line per problem.</summary>
     public static string Describe(DependencyProblem problem) => problem.Kind switch
     {
-        DependencyProblemKind.NoCompatibleVersion => Text(Strings.Downloads_DepNoCompatibleFormat, problem.Name, AppServices.SptEnvironment.InstalledVersion),
+        DependencyProblemKind.NoCompatibleVersion => Text(Strings.Downloads_DepNoCompatibleFormat, problem.Name, problem.Wanted),
         DependencyProblemKind.Disabled => Text(Strings.Downloads_DepDisabledFormat, problem.Name, problem.Installed),
         DependencyProblemKind.TooNew => Text(Strings.Downloads_DepTooNewFormat, problem.Name, problem.Installed, problem.Wanted),
         DependencyProblemKind.WrongVersion => Text(Strings.Downloads_DepWrongVersionFormat, problem.Name, problem.Installed, problem.Wanted),
@@ -1323,6 +1323,10 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
     // going into another install: either counted as "queued", so a mod that needs it was installed
     // without it and nothing was said.
     //
+    /// <summary>Fork (1.5.3): whether this card is for the folder in use.</summary>
+    public static bool IsHere(DownloadQueueItemViewModel item) =>
+        SavedInstalls.Same(item.InstallPath, AppServices.SptEnvironment.InstallPath);
+
     private static bool WillInstallInto(DownloadQueueItemViewModel item, string installPath) =>
         !item.IsFinished && !item.Target.IsAddon && !item.DownloadOnly
         && string.Equals(item.InstallPath, installPath, StringComparison.OrdinalIgnoreCase);
@@ -1331,7 +1335,8 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
         InstallTarget target, string version, string installPath, CancellationToken token = default,
         ModVersion? versionDetails = null)
     {
-        var sptVersion = AppServices.SptEnvironment.InstalledVersion;
+        // Fork (1.5.3): of the folder it goes into, which need not be the one in use by now.
+        var sptVersion = SptInstallationService.GetInstalledVersion(installPath).Version;
         if (string.IsNullOrWhiteSpace(sptVersion) || string.IsNullOrWhiteSpace(version)) return null;
 
         List<DependencyNode> nodes;
@@ -1410,7 +1415,7 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
                     ?? new Mod { Id = dep.Id, Guid = dep.Guid, Name = dep.Name, Slug = dep.Slug }))
             .ToList();
 
-        return new DependencyCheck(missing, DependencyProblems(nodes, installedMatches, queuedIds, versionDetails));
+        return new DependencyCheck(missing, DependencyProblems(nodes, installedMatches, queuedIds, versionDetails, sptVersion));
     }
 
     //
@@ -1426,7 +1431,8 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
         List<DependencyNode> nodes,
         IReadOnlyList<InstalledModCardViewModel> installed,
         IReadOnlySet<int> queuedIds,
-        ModVersion? versionDetails)
+        ModVersion? versionDetails,
+        string sptVersion)
     {
         var accepted = new Dictionary<int, List<string>>();
         foreach (var declared in versionDetails?.Dependencies ?? [])
@@ -1456,7 +1462,7 @@ public sealed partial class DownloadQueueViewModel : LocalizedViewModel
             }
             else if (cards.Count == 0)
             {
-                if (wanted is null) problems.Add(new DependencyProblem(name, DependencyProblemKind.NoCompatibleVersion, null, null));
+                if (wanted is null) problems.Add(new DependencyProblem(name, DependencyProblemKind.NoCompatibleVersion, null, sptVersion));
             }
             else if (enabled is null)
             {

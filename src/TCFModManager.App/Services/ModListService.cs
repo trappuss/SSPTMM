@@ -294,7 +294,14 @@ public sealed class ModListService
             },
             ct: ct);
 
-        if (result.Snapshot is not null) AppServices.ModLists.SetSnapshot(result.Snapshot);
+        if (result.Snapshot is not null)
+        {
+            AppServices.ModLists.SetSnapshot(result.Snapshot);
+
+            var settings = new SettingsService().Load();
+            settings.ListUndoInstall = preview.Install.InstallPath;
+            new SettingsService().Save(settings);
+        }
 
         if (result.Completed)
         {
@@ -338,7 +345,7 @@ public sealed class ModListService
     //
     public async Task<ModListApplyResult?> RevertAsync(ModListPrompts? prompts = null, CancellationToken ct = default)
     {
-        if (AppServices.ModLists.GetSnapshot() is not { } snapshot) return null;
+        if (PendingRevert() is not { } snapshot) return null;
 
         var preview = await PreviewAsync(snapshot);
         if (preview is null) return null;
@@ -367,7 +374,12 @@ public sealed class ModListService
     }
 
     // How the install stood before the last apply, or null when nothing has been applied yet.
-    public ModList? PendingRevert() => AppServices.ModLists.GetSnapshot();
+    // Fork (1.5.3): nor when that was in another SPT folder - undone here, it would switch off every mod
+    // the other one didn't have. Not known for one applied before 1.5.3.
+    public ModList? PendingRevert() =>
+        new SettingsService().Load().ListUndoInstall is { } install && !SavedInstalls.Same(install, AppServices.SptEnvironment.InstallPath)
+            ? null
+            : AppServices.ModLists.GetSnapshot();
 
     //
     // Resolves what each fetch would actually download, asks about anything the list can't have as

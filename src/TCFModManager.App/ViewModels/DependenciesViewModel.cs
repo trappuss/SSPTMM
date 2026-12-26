@@ -34,6 +34,7 @@ public partial class DependenciesViewModel : LocalizedViewModel
     public DependenciesViewModel(SpModApiClient spModApi)
     {
         _spModApi = spModApi;
+        AppServices.SptEnvironment.Switched += (_, _) => LeaveInstall();
     }
 
     [ObservableProperty]
@@ -75,6 +76,8 @@ public partial class DependenciesViewModel : LocalizedViewModel
         try
         {
             var (cards, conflicts) = await ModConflicts.ScanAsync(installPath);
+            if (installPath != AppServices.SptEnvironment.InstallPath) return; // Fork (1.5.3)
+
             var items = conflicts
                 .Select(c => ConflictItemViewModel.From(c, cards, installPath))
                 .OrderBy(c => c.Title, StringComparer.CurrentCulture)
@@ -104,6 +107,7 @@ public partial class DependenciesViewModel : LocalizedViewModel
     private async Task KeepConflictCopyAsync(ConflictMemberRow? keep)
     {
         if (keep is not { CanKeep: true }) return;
+        using var work = InstallWork.Hold();
 
         var installPath = AppServices.SptEnvironment.InstallPath;
         if (string.IsNullOrWhiteSpace(installPath)) return;
@@ -178,6 +182,17 @@ public partial class DependenciesViewModel : LocalizedViewModel
     // put what that install's mod needs into this one.
     private string? _loadedFor;
 
+    // Fork (1.5.3): as another folder is chosen. Keep on an old conflict would remove from the new one.
+    private void LeaveInstall()
+    {
+        Conflicts.Clear();
+        ConflictsChecked = false;
+        Trees.Clear();
+        HasLoaded = false;
+        OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(ShowNoConflicts));
+    }
+
     public bool IsForThisInstall =>
         string.Equals(_loadedFor, AppServices.SptEnvironment.InstallPath, StringComparison.OrdinalIgnoreCase);
 
@@ -245,7 +260,7 @@ public partial class DependenciesViewModel : LocalizedViewModel
                 HasLoaded = true;
                 OnPropertyChanged(nameof(IsEmpty));
                 StatusMessage = Strings.Dependencies_NoneMatched;
-                return;
+                if (IsForThisInstall) return;
             }
 
             StatusMessage = Strings.Dependencies_Resolving(queryable.Count);
@@ -336,6 +351,7 @@ public partial class DependenciesViewModel : LocalizedViewModel
 
         // Fork (1.5.0): another SPT folder was chosen meanwhile.
         if (!IsForThisInstall) await RefreshAsync();
+        else if (!ConflictsChecked) await RefreshConflictsAsync(); // and this one again
     }
 
     // Queues a missing or outdated dependency, behind the same read-the-mod-page gate Browse uses.

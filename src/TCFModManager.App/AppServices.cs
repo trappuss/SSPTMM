@@ -64,6 +64,9 @@ internal static class AppServices
     public static SptEnvironmentViewModel SptEnvironment { get; } = new();
 
     // The full sp-mod.com catalog, fetched once and reused across the app session.
+    // Fork (1.5.3)
+    public static SavedInstallsViewModel SavedInstalls { get; } = new();
+
     public static ModCacheViewModel ModCache { get; } = Listened(new());
 
     private static ModCacheViewModel Listened(ModCacheViewModel cache)

@@ -220,6 +220,7 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
 
         // The Subscribe button follows this mod's download while it is in the queue.
         AppServices.DownloadQueue.Items.CollectionChanged += OnQueueChanged;
+        AppServices.SptEnvironment.Switched += OnSwitched;
         AppServices.Browse.PropertyChanged += OnBrowseChanged;
         TrackQueueItem();
     }
@@ -248,11 +249,13 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
         if (e.PropertyName == nameof(BrowseViewModel.IsCheckingRequirements)) OnPropertyChanged(nameof(IsCheckingRequirements));
     }
 
+    private void OnSwitched(object? sender, EventArgs e) => TrackQueueItem();
+
     private void OnQueueChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => TrackQueueItem();
 
     private void TrackQueueItem()
     {
-        var latest = AppServices.DownloadQueue.Items.LastOrDefault(i => !i.Target.IsAddon && i.Target.Id == Mod.Id);
+        var latest = AppServices.DownloadQueue.Items.LastOrDefault(i => !i.Target.IsAddon && DownloadQueueViewModel.IsHere(i) && i.Target.Id == Mod.Id);
         if (ReferenceEquals(latest, _queueItem)) return;
 
         if (_queueItem is not null) _queueItem.PropertyChanged -= OnQueueItemChanged;
@@ -323,6 +326,7 @@ public sealed partial class WorkshopItemViewModel : LocalizedViewModel, IModActi
         AppServices.Followed.Changed -= OnFollowedChanged;
         AppServices.HeldBack.Changed -= OnHeldBackChanged;
         AppServices.Browse.PageChanged -= OnBrowsePageChanged;
+        AppServices.SptEnvironment.Switched -= OnSwitched;
         AppServices.Browse.PropertyChanged -= OnBrowseChanged;
         AppServices.DownloadQueue.Items.CollectionChanged -= OnQueueChanged;
         if (_queueItem is not null) _queueItem.PropertyChanged -= OnQueueItemChanged;

@@ -67,6 +67,7 @@ public partial class InstalledViewModel
 
     public async Task SavePresetAsync()
     {
+        using var work = InstallWork.Hold();
         if (PresetInstall is not { } install || !ReadyForPresets()) return;
         await ScanAsync();
 
@@ -82,6 +83,7 @@ public partial class InstalledViewModel
 
     public async Task UpdatePresetAsync(string name)
     {
+        using var work = InstallWork.Hold();
         if (PresetInstall is not { } install || !ReadyForPresets()) return;
         await ScanAsync();
 
@@ -187,6 +189,7 @@ public partial class InstalledViewModel
 
     private async Task ApplyEntriesAsync(string name, string title, Func<string, IReadOnlyList<ModPresetEntry>?> entriesFor)
     {
+        using var work = InstallWork.Hold();
         if (PresetInstall is not { } install || !ReadyForPresets() || !InstallFreeToMove(install)) return;
 
         // Planned from what is on disk now, not from what the page last saw.

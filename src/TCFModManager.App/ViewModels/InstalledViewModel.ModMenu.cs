@@ -57,6 +57,7 @@ public partial class InstalledViewModel
     //
     public async Task GoBackAsync(InstalledModCardViewModel card)
     {
+        using var work = InstallWork.Hold();
         var installPath = AppServices.SptEnvironment.InstallPath;
         if (string.IsNullOrWhiteSpace(installPath) || card.ModId is not { } id || card.InstalledVersion is not { } current) return;
 
@@ -141,6 +142,7 @@ public partial class InstalledViewModel
     //
     public async Task LinkToPageAsync(InstalledModCardViewModel card)
     {
+        using var work = InstallWork.Hold();
         var folders = LinkFolders(card);
         if (card.ModId is not null || folders.Count == 0) return;
 

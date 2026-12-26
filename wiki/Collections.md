@@ -80,7 +80,7 @@ downloads, updates and turns mods on, so it is what you share, or keep for a who
 
 ## A headless client in its own folder
 
-From 1.4.8. SSPTMM manages one SPT install. When a Fika headless client lives in another folder,
+From 1.4.8. SSPTMM works on one SPT folder at a time. When a Fika headless client lives in another folder,
 name that folder in [Options](Options) > **What this machine is** > **Headless client folder**.
 
 - **Applying a collection** then also copies the mods it marks **Headless** into that folder, and

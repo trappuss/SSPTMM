@@ -192,6 +192,10 @@ public sealed partial class DiagnoseViewModel : LocalizedViewModel
             return;
         }
 
+        // Fork (1.5.3): another folder's findings, whose buttons would act on that one.
+        if (_readFor != installPath) Findings.Clear();
+        _readFor = installPath;
+
         IsBusy = true;
         StatusMessage = Strings.Diagnose_Reading;
         try
@@ -209,7 +213,7 @@ public sealed partial class DiagnoseViewModel : LocalizedViewModel
             AppLog.Info("Diagnose", $"{_last.Findings.Count} finding(s), {_last.OtherErrors} other error(s), in {clock.ElapsedMilliseconds}ms: "
                 + string.Join("; ", _last.Findings.Select(f => $"{f.Kind} {f.Mod?.Name ?? "-"} x{f.Count}")));
 
-            Show(_last);
+            if (installPath == AppServices.SptEnvironment.InstallPath) Show(_last);
         }
         catch (Exception ex)
         {
@@ -221,7 +225,11 @@ public sealed partial class DiagnoseViewModel : LocalizedViewModel
         {
             IsBusy = false;
         }
+
+        if (installPath != AppServices.SptEnvironment.InstallPath) await RefreshAsync();
     }
+
+    private string? _readFor;
 
     private void Show(LogDiagnosis diagnosis)
     {

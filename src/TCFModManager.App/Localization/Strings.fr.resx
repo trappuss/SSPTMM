@@ -10100,4 +10100,61 @@ Non garde ce groupe sous son ancien nom.</value>
   <data name="WorkshopSite_ShowMore" xml:space="preserve">
     <value>Afficher plus</value>
   </data>
+  <data name="SavedInstalls_Title" xml:space="preserve">
+    <value>Installations enregistrées</value>
+  </data>
+  <data name="SavedInstalls_Hint" xml:space="preserve">
+    <value>Les dossiers SPT que vous utilisez. Passez de l'un à l'autre ici ou en haut de la fenêtre.</value>
+  </data>
+  <data name="SavedInstalls_Description" xml:space="preserve">
+    <value>Un dossier est ajouté lorsque vous le choisissez ci-dessus. Ses mods, configurations, profils et sauvegardes lui sont propres, tout comme ses réglages headless et le dernier profil choisi dans Jouer. Les collections, favoris, notes et autres options sont communs à tous. Les téléchargements déjà lancés vont dans le dossier pour lequel ils ont été lancés.</value>
+  </data>
+  <data name="SavedInstalls_InUse" xml:space="preserve">
+    <value>Utilisé</value>
+  </data>
+  <data name="SavedInstalls_Switch" xml:space="preserve">
+    <value>Utiliser</value>
+  </data>
+  <data name="SavedInstalls_Add" xml:space="preserve">
+    <value>Ajouter un dossier...</value>
+  </data>
+  <data name="SavedInstalls_RemoveToolTip" xml:space="preserve">
+    <value>Retirer ce dossier de la liste. Le dossier, ses mods et ce que SSPTMM en sait restent en place.</value>
+  </data>
+  <data name="SavedInstalls_NameToolTip" xml:space="preserve">
+    <value>Un nom pour ce dossier. Vide, c'est le nom du dossier qui s'affiche.</value>
+  </data>
+  <data name="SavedInstalls_Missing" xml:space="preserve">
+    <value>Dossier introuvable</value>
+  </data>
+  <data name="SavedInstalls_MissingFormat" xml:space="preserve">
+    <value>SSPTMM ne trouve pas {0}. S'il est sur un autre disque, branchez-le et réessayez.</value>
+  </data>
+  <data name="SavedInstalls_NoSpt" xml:space="preserve">
+    <value>Pas de SPT dans ce dossier</value>
+  </data>
+  <data name="SavedInstalls_NotSptFormat" xml:space="preserve">
+    <value>Il n'y a pas de SPT dans {0}. Choisissez le dossier du jeu, celui qui contient EscapeFromTarkov.exe.</value>
+  </data>
+  <data name="SavedInstalls_Busy" xml:space="preserve">
+    <value>SSPTMM est en train de modifier des mods ou de lancer SPT. Changez de dossier SPT une fois que c'est terminé.</value>
+  </data>
+  <data name="SavedInstalls_ButtonToolTip" xml:space="preserve">
+    <value>Passer à un autre dossier SPT</value>
+  </data>
+  <data name="SavedInstalls_Manage" xml:space="preserve">
+    <value>Installations enregistrées dans Options...</value>
+  </data>
+  <data name="SavedInstalls_MenuFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="SavedInstalls_MenuInUseFormat" xml:space="preserve">
+    <value>{0} ({1}) - utilisé</value>
+  </data>
+  <data name="SavedInstalls_Mods_one" xml:space="preserve">
+    <value>{0} mod</value>
+  </data>
+  <data name="SavedInstalls_Mods_other" xml:space="preserve">
+    <value>{0} mods</value>
+  </data>
 </root>

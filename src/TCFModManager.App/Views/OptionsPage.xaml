@@ -335,6 +335,79 @@
                                     </ui:CardControl.Header>
                                 </ui:CardControl>
 
+                                <!-- Fork (1.5.3): the SPT folders used here - see SavedInstallsViewModel. -->
+                                <ui:CardControl Style="{StaticResource SettingRow}">
+                                    <ui:CardControl.Header>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource SettingTitle}" Text="{loc:Str SavedInstalls_Title}" />
+                                            <TextBlock Style="{StaticResource SettingHint}"><Run Text="{loc:Str SavedInstalls_Hint}" /><InlineUIContainer BaselineAlignment="Center"><views:InfoTip Text="{loc:Str SavedInstalls_Description}" /></InlineUIContainer></TextBlock>
+
+                                            <ItemsControl Focusable="False" Margin="0,6,0,0" ItemsSource="{Binding SavedInstalls.Items}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Margin="0,4,0,0" Padding="10,8" Background="{StaticResource SteamChipFill}">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="220" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="36" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <ui:TextBox
+                                                                    VerticalAlignment="Center"
+                                                                    PlaceholderText="{Binding FolderName}"
+                                                                    Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+                                                                    ToolTip="{loc:Str SavedInstalls_NameToolTip}"
+                                                                    AutomationProperties.Name="{loc:Str SavedInstalls_NameToolTip}" />
+                                                                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                                    <TextBlock TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Path}" ToolTip="{Binding Path}" />
+                                                                    <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
+                                                                        <TextBlock Style="{StaticResource SettingHint}" Margin="0,0,14,0" Text="{Binding VersionText}" Visibility="{Binding VersionText, Converter={StaticResource NullToCollapsed}}" />
+                                                                        <TextBlock Style="{StaticResource SettingHint}" Margin="0" Text="{Binding ModsText}" Visibility="{Binding ModsText, Converter={StaticResource NullToCollapsed}}" />
+                                                                        <TextBlock FontSize="12" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding Problem}" Visibility="{Binding Problem, Converter={StaticResource NullToCollapsed}}" />
+                                                                    </StackPanel>
+                                                                </StackPanel>
+                                                                <TextBlock
+                                                                    Grid.Column="2"
+                                                                    VerticalAlignment="Center"
+                                                                    Foreground="{StaticResource SteamBlue}"
+                                                                    Text="{loc:Str SavedInstalls_InUse}"
+                                                                    Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisibility}}" />
+                                                                <ui:Button
+                                                                    Grid.Column="2"
+                                                                    VerticalAlignment="Center"
+                                                                    Content="{loc:Str SavedInstalls_Switch}"
+                                                                    IsEnabled="{Binding CanSwitch}"
+                                                                    Command="{Binding DataContext.SavedInstalls.SwitchCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Visibility="{Binding IsCurrent, Converter={StaticResource FalseToVisible}}" />
+                                                                <ui:Button
+                                                                    Grid.Column="3"
+                                                                    Padding="6"
+                                                                    HorizontalAlignment="Right"
+                                                                    VerticalAlignment="Center"
+                                                                    Appearance="Transparent"
+                                                                    Icon="{ui:SymbolIcon Dismiss16}"
+                                                                    ToolTip="{loc:Str SavedInstalls_RemoveToolTip}"
+                                                                    AutomationProperties.Name="{loc:Str SavedInstalls_RemoveToolTip}"
+                                                                    Command="{Binding DataContext.SavedInstalls.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Visibility="{Binding IsCurrent, Converter={StaticResource FalseToVisible}}" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <ui:Button
+                                                Margin="0,8,0,0"
+                                                Content="{loc:Str SavedInstalls_Add}"
+                                                Icon="{ui:SymbolIcon FolderAdd24}"
+                                                Command="{Binding SavedInstalls.AddCommand}" />
+                                        </StackPanel>
+                                    </ui:CardControl.Header>
+                                </ui:CardControl>
+
                                 <ui:CardControl
                                     Style="{StaticResource SettingRow}"
                                     ToolTip="{loc:Str Options_Language_Description}">

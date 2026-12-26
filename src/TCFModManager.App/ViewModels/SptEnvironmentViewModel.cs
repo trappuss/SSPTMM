@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using TCFModManager.App.Localization;
+using TCFModManager.App.Services;
+using TCFModManager.App.Views;
 using TCFModManager.Core.Services;
 
 namespace TCFModManager.App.ViewModels;
@@ -71,6 +73,30 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
         InstallPath = stored;
         AdoptMoved();
         Redetect();
+
+        // Fork (1.5.3): the folder in use is on the list from the first start.
+        if (InstalledVersion is not null)
+        {
+            var settings = _settings.Load();
+            if (SavedInstalls.Add(settings, stored)) _settings.Save(settings);
+        }
+    }
+
+    /// <summary>Fork (1.5.3): raised once another folder is in use and its version is known.</summary>
+    public event EventHandler? Switched;
+
+    /// <summary>Fork (1.5.3): changes the folder in use, unless mods are being changed or SPT is being
+    /// started just now - which is said, and false returned.</summary>
+    public bool TrySetInstallPath(string? path)
+    {
+        if (InstallWork.IsUnderWay && !SavedInstalls.Same(path, InstallPath))
+        {
+            SteamMessageBox.Show(Strings.SavedInstalls_Busy, Strings.SavedInstalls_Title);
+            return false;
+        }
+
+        SetInstallPath(path);
+        return true;
     }
 
     public void SetInstallPath(string? path)
@@ -93,33 +119,52 @@ public partial class SptEnvironmentViewModel : LocalizedViewModel
             }
         }
 
-        var left = InstallPath;
-        InstallPath = path;
-        AdoptMoved(left);
-
+        // Before InstallPath changes: Play and others read the settings again when it does.
         // Load-mutate-save rather than saving a fresh AppSettings: settings.json holds more than
         // the install path now (the skipped app-update version), and constructing a new object here
         // would silently drop everything this view model doesn't know about.
         var settings = _settings.Load();
-        settings.SptInstallPath = path;
+        // As an old version may have stored it, the server folder: the same install, not one being left.
+        settings.SptInstallPath = SptInstallationService.ToGameRoot(settings.SptInstallPath);
+        SavedInstalls.Use(settings, path, p => SptInstallationService.GetInstalledVersion(p).Found, SavedInstalls.IsGone);
         _settings.Save(settings);
 
+        // Null while the app's services are being made: this one sets a path then too.
+        var left = InstallPath;
+        if (!SavedInstalls.Same(left, path)) AppServices.HeldBack?.ForgetInstall();
+
+        InstallPath = path;
+
+        // Its records were taken over: it is the same install, renamed, and so is the collection applied last.
+        if (AdoptMoved(left) > 0 && left is not null && SavedInstalls.IsGone(left) && SavedInstalls.Same(settings.ListUndoInstall, left))
+        {
+            settings.ListUndoInstall = path;
+            _settings.Save(settings);
+        }
+
         Redetect();
+
+        if (!string.Equals(left, path, StringComparison.OrdinalIgnoreCase)) Switched?.Invoke(this, EventArgs.Empty);
     }
 
     // Fork (1.5.0): the records of an SPT folder that was renamed, moved or copied. At start as well: it may have
     // been chosen anew in an older version, which left them behind.
-    private void AdoptMoved(string? left = null)
+    private int AdoptMoved(string? left = null)
     {
         try
         {
             if (AppServices.InstallManifest.AdoptMoved(InstallPath, new ConfigBaselineStore(), left) is > 0 and var moved)
+            {
                 AppLog.Info("InstallPath", $"{moved} record(s) taken over for {InstallPath} from the folder it was moved or copied from");
+                return moved;
+            }
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
         {
             AppLog.Warn("InstallPath", $"couldn't take over the records of a moved folder: {ex.Message}");
         }
+
+        return 0;
     }
 
     /// <summary>Reads the installed version again. Fork (1.5.0): Play does too, as SPT can be updated

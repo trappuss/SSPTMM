@@ -55,11 +55,36 @@ public static class AppNavigation
         navigation.Navigated += (_, e) =>
         {
             _currentPage = e.Page?.GetType();
+            _showing = e.Page as FrameworkElement;
             if (_currentPage is { } page) ReportNavigated(page);
         };
     }
 
     // ------------------------------------------------------------------ fork: the Steam tab strips
+
+    private static FrameworkElement? _showing;
+
+    /// <summary>Fork (1.5.3): another SPT folder is in use. Closes what is open over the page, then has
+    /// the page do what it does when it is left and come back to: read the folder.</summary>
+    public static void ReloadPage()
+    {
+        CloseItemPageRequested?.Invoke(null, EventArgs.Empty);
+        if (_showing is not { IsLoaded: true } page) return;
+
+        IsReloading = true;
+        try
+        {
+            page.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent, page));
+            page.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent, page));
+        }
+        finally
+        {
+            IsReloading = false;
+        }
+    }
+
+    /// <summary>True while <see cref="ReloadPage"/> raises a page's Loaded.</summary>
+    public static bool IsReloading { get; private set; }
 
     /// <summary>The page type currently on screen, or null before the first navigation.</summary>
     public static Type? Current { get; private set; }
