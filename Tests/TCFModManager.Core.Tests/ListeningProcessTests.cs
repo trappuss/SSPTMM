@@ -19,14 +19,15 @@ public sealed class ListeningProcessTests : IDisposable
         Directory.Delete(_root, recursive: true);
     }
 
+    // On this PC's own address only: listening on all of them makes Windows Firewall ask.
     [Theory]
     [InlineData("127.0.0.1")]
-    [InlineData("0.0.0.0")]
-    public void The_program_listening_is_found(string bound)
+    [InlineData("::1")]
+    public void The_program_listening_is_found(string ip)
     {
-        var listener = new TcpListener(IPAddress.Parse(bound), 0);
+        var listener = new TcpListener(IPAddress.Parse(ip), 0);
         listener.Start();
-        var address = $"127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}";
+        var address = listener.LocalEndpoint.ToString()!;
 
         Assert.Equal(Environment.ProcessId, ListeningProcess.At(address));
 
@@ -35,15 +36,15 @@ public sealed class ListeningProcessTests : IDisposable
     }
 
     [Fact]
-    public void One_listening_on_all_IPv6_and_IPv4_addresses_is_found()
+    public void One_on_the_address_itself_answers_before_one_on_all_of_them()
     {
-        using var socket = new Socket(AddressFamily.InterNetworkV6, SocketType.Stream, ProtocolType.Tcp) { DualMode = true };
-        socket.Bind(new IPEndPoint(IPAddress.IPv6Any, 0));
-        socket.Listen();
-        var port = ((IPEndPoint)socket.LocalEndPoint!).Port;
+        static (IPEndPoint, int) On(string ip, int port, int id) => (new IPEndPoint(IPAddress.Parse(ip), port), id);
+        var wanted = IPEndPoint.Parse("127.0.0.1:6969");
 
-        Assert.Equal(Environment.ProcessId, ListeningProcess.At($"127.0.0.1:{port}"));
-        Assert.Equal(Environment.ProcessId, ListeningProcess.At($"[::1]:{port}"));
+        Assert.Equal(3, ListeningProcess.Answering(wanted, [On("::", 6969, 1), On("0.0.0.0", 6969, 2), On("127.0.0.1", 6969, 3)]));
+        Assert.Equal(2, ListeningProcess.Answering(wanted, [On("::", 6969, 1), On("0.0.0.0", 6969, 2)]));
+        Assert.Equal(1, ListeningProcess.Answering(wanted, [On("::", 6969, 1)]));
+        Assert.Null(ListeningProcess.Answering(wanted, [On("127.0.0.1", 6970, 1), On("192.0.2.1", 6969, 2), On("::1", 6969, 3)]));
     }
 
     [Fact]

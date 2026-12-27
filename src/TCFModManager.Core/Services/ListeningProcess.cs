@@ -26,21 +26,21 @@ public static class ListeningProcess
     {
         if (!IPEndPoint.TryParse(address, out var wanted)) return null;
 
-        // One bound to the address itself is given the connection before one bound to all of them.
-        var listeners = Listeners(wanted.AddressFamily).Where(l => l.EndPoint.Port == wanted.Port).ToList();
-        foreach (var ip in new[] { wanted.Address, Any(wanted.AddressFamily) })
+        var listeners = Listeners(wanted.AddressFamily);
+        if (wanted.AddressFamily == AddressFamily.InterNetwork) listeners.AddRange(Listeners(AddressFamily.InterNetworkV6));
+        return Answering(wanted, listeners);
+    }
+
+    // One bound to the address itself is given the connection before one bound to all of them; a socket
+    // for all IPv6 addresses can take IPv4 ones too.
+    internal static int? Answering(IPEndPoint wanted, IReadOnlyList<(IPEndPoint EndPoint, int ProcessId)> listeners)
+    {
+        foreach (var ip in new[] { wanted.Address, Any(wanted.AddressFamily), IPAddress.IPv6Any })
         {
             foreach (var (endPoint, id) in listeners)
             {
-                if (endPoint.Address.Equals(ip)) return id;
+                if (endPoint.Port == wanted.Port && endPoint.Address.Equals(ip)) return id;
             }
-        }
-
-        // A socket for all IPv6 addresses can take IPv4 ones too.
-        if (wanted.AddressFamily != AddressFamily.InterNetwork) return null;
-        foreach (var (endPoint, id) in Listeners(AddressFamily.InterNetworkV6))
-        {
-            if (endPoint.Port == wanted.Port && endPoint.Address.Equals(IPAddress.IPv6Any)) return id;
         }
 
         return null;
