@@ -139,6 +139,9 @@
   <data name="Api_RateLimitedFormat" xml:space="preserve">
     <value>sp-mod.com ограничил частоту запросов - повторите через {0:N0} с.</value>
   </data>
+  <data name="Api_RateLimitedLongFormat" xml:space="preserve">
+    <value>sp-mod.com приостановил запросы с вашего подключения. Повторите примерно через {0:N0} мин. Страница «Играть» и установленные моды по-прежнему работают.</value>
+  </data>
   <data name="Api_UnreachableFormat" xml:space="preserve">
     <value>Не удалось связаться с sp-mod.com: {0}</value>
   </data>

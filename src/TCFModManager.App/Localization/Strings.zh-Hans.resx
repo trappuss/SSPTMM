@@ -1132,6 +1132,9 @@
   <data name="Api_RateLimitedFormat" xml:space="preserve">
     <value>sp-mod.com 限制了请求频率——请在 {0:N0} 秒后重试。</value>
   </data>
+  <data name="Api_RateLimitedLongFormat" xml:space="preserve">
+    <value>sp-mod.com 已暂停接受来自你的连接的请求。请在约 {0:N0} 分钟后重试。“开始游戏”和已安装的模组仍可正常使用。</value>
+  </data>
   <data name="Api_ErrorFormat" xml:space="preserve">
     <value>sp-mod.com 错误：{0}</value>
   </data>

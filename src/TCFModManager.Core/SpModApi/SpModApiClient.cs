@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using TCFModManager.Core.Models;
 using TCFModManager.Core.Serialization;
+using TCFModManager.Core.Services;
 
 namespace TCFModManager.Core.SpModApi;
 
@@ -12,6 +13,11 @@ public sealed class SpModApiClient : IDisposable
 {
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
+
+    // Fork (1.5.3): until when sp-mod.com asked for no requests, after a long limit. Nothing is sent
+    // before then: it would be refused, and could make the limit longer.
+    private readonly Lock _limitLock = new();
+    private DateTimeOffset _limitedUntil;
 
     public SpModApiClient(HttpClient? httpClient = null, SpModApiOptions? options = null)
     {
@@ -155,6 +161,12 @@ public sealed class SpModApiClient : IDisposable
     private async Task<string> SendAsync(string path, IEnumerable<KeyValuePair<string, string?>>? query, CancellationToken ct)
     {
         var url = BuildUrl(path, query);
+
+        TimeSpan left;
+        lock (_limitLock) left = _limitedUntil - DateTimeOffset.UtcNow;
+        if (left > TimeSpan.Zero)
+            throw new SpModApiRateLimitedException(null, "sp-mod.com asked for no requests for a while.", left);
+
         using var response = await _http.GetAsync(url, ct).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
 
@@ -180,7 +192,18 @@ public sealed class SpModApiClient : IDisposable
         {
             TimeSpan? retryAfter = response.Headers.RetryAfter?.Delta
                 ?? (response.Headers.RetryAfter?.Date is { } date ? date - DateTimeOffset.UtcNow : null);
-            throw new SpModApiRateLimitedException(code, message, retryAfter);
+
+            // A date that has passed is no time to wait.
+            if (retryAfter < TimeSpan.FromSeconds(1)) retryAfter = TimeSpan.FromSeconds(1);
+
+            var limited = new SpModApiRateLimitedException(code, message, retryAfter);
+            if (limited.IsLong)
+            {
+                lock (_limitLock) _limitedUntil = DateTimeOffset.UtcNow + retryAfter!.Value;
+                AppLog.Warn("SpModApi", $"sp-mod.com asked for no requests for {retryAfter.Value.TotalMinutes:F0} min; sending none until then");
+            }
+
+            throw limited;
         }
 
         throw new SpModApiException(response.StatusCode, code, message);

@@ -139,6 +139,9 @@
   <data name="Api_RateLimitedFormat" xml:space="preserve">
     <value>Von sp-mod.com ausgebremst - versuch es in {0:N0}s erneut.</value>
   </data>
+  <data name="Api_RateLimitedLongFormat" xml:space="preserve">
+    <value>sp-mod.com nimmt von deiner Verbindung gerade keine Anfragen an. Versuch es in etwa {0:N0} Minuten erneut. Spielen und deine installierten Mods funktionieren weiterhin.</value>
+  </data>
   <data name="Api_UnreachableFormat" xml:space="preserve">
     <value>sp-mod.com nicht erreichbar: {0}</value>
   </data>

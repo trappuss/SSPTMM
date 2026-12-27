@@ -27,6 +27,7 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 
 ## Fixed
 
+- **Stuck at "0 mods loaded".** When sp-mod.com pauses requests from your connection, which can last half an hour, SSPTMM waited it out behind the loading box, with nothing else usable. It now says how long the pause is, sends sp-mod.com nothing until it is over, and the rest of the app works meanwhile.
 - **With another SPT folder's server running,** Play, **New profile** and **Delete this profile** used that server instead of this folder's, as both have the same address. SSPTMM now says so and does nothing until it is stopped.
 - **Diagnose logs** didn't read the game's own errors on SPT 5.0, whose log has a new name.
 - **Undoing an applied collection after changing SPT folder** could switch off mods in the wrong folder. It is now offered only in the folder the collection was applied to.

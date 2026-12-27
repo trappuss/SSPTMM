@@ -139,6 +139,9 @@
   <data name="Api_RateLimitedFormat" xml:space="preserve">
     <value>Troppe richieste a sp-mod.com - riprova tra {0:N0} s.</value>
   </data>
+  <data name="Api_RateLimitedLongFormat" xml:space="preserve">
+    <value>sp-mod.com ha sospeso le richieste dalla tua connessione. Riprova tra circa {0:N0} minuti. Gioca e i mod installati continuano a funzionare.</value>
+  </data>
   <data name="Api_UnreachableFormat" xml:space="preserve">
     <value>Impossibile raggiungere sp-mod.com: {0}</value>
   </data>

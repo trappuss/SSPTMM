@@ -233,7 +233,7 @@ public partial class ModCacheViewModel : LocalizedViewModel
                             new ModVersionsQuery { FilterSptVersion = spt, Sort = "-version", PerPage = 1 });
                         break;
                     }
-                    catch (SpModApiRateLimitedException ex) when (waits < 5)
+                    catch (SpModApiRateLimitedException ex) when (waits < 5 && !ex.IsLong)
                     {
                         // Asked to slow down: waits as long as it says, a few times over, then gives
                         // up until the list is next handed over.

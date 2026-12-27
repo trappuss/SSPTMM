@@ -363,6 +363,7 @@ internal static class Strings
     internal static string ModListFile_TypeName => LocalizationService.Get("ModListFile_TypeName");
     internal static string ModListFile_AllFiles => LocalizationService.Get("ModListFile_AllFiles");
     internal static string Api_RateLimitedFormat => LocalizationService.Get("Api_RateLimitedFormat");
+    internal static string Api_RateLimitedLongFormat => LocalizationService.Get("Api_RateLimitedLongFormat");
     internal static string Api_ErrorFormat => LocalizationService.Get("Api_ErrorFormat");
     internal static string Api_NetworkErrorFormat => LocalizationService.Get("Api_NetworkErrorFormat");
     internal static string Api_UnreachableFormat => LocalizationService.Get("Api_UnreachableFormat");

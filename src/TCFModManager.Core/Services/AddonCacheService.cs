@@ -41,7 +41,7 @@ public sealed class AddonCacheService(SpModApiClient spModApi)
                     },
                     ct).ConfigureAwait(false);
             }
-            catch (SpModApiRateLimitedException ex)
+            catch (SpModApiRateLimitedException ex) when (!ex.IsLong)
             {
                 await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(5), ct).ConfigureAwait(false);
                 continue;

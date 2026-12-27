@@ -50,7 +50,7 @@ public sealed class ModCacheService(SpModApiClient spModApi)
                     },
                     ct).ConfigureAwait(false);
             }
-            catch (SpModApiRateLimitedException ex)
+            catch (SpModApiRateLimitedException ex) when (!ex.IsLong)
             {
                 // Back off as long as the API asks, then retry the same page.
                 await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(5), ct).ConfigureAwait(false);

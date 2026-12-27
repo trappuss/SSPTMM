@@ -27,6 +27,12 @@ public static class ApiProblems
     //
     public static string Describe(Exception ex) => ex switch
     {
+        // Fork (1.5.3)
+        SpModApiRateLimitedException { IsLong: true } limited => string.Format(
+            CultureInfo.CurrentCulture,
+            Strings.Api_RateLimitedLongFormat,
+            Math.Ceiling(limited.RetryAfter!.Value.TotalMinutes)),
+
         SpModApiRateLimitedException limited => string.Format(
             CultureInfo.CurrentCulture,
             Strings.Api_RateLimitedFormat,

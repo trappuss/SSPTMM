@@ -139,6 +139,9 @@
   <data name="Api_RateLimitedFormat" xml:space="preserve">
     <value>Limite de requêtes atteinte sur sp-mod.com - réessayez dans {0:N0} s.</value>
   </data>
+  <data name="Api_RateLimitedLongFormat" xml:space="preserve">
+    <value>sp-mod.com a suspendu les requêtes de votre connexion. Réessayez dans environ {0:N0} minutes. Jouer et vos mods installés fonctionnent toujours.</value>
+  </data>
   <data name="Api_UnreachableFormat" xml:space="preserve">
     <value>Impossible de joindre sp-mod.com : {0}</value>
   </data>

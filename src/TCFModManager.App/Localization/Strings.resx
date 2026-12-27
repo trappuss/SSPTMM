@@ -1271,6 +1271,9 @@
     <value>Rate limited by sp-mod.com - try again in {0:N0}s.</value>
     <comment>{0} is a number of seconds. The s is the unit - shorten or expand it as your language does.</comment>
   </data>
+  <data name="Api_RateLimitedLongFormat" xml:space="preserve">
+    <value>sp-mod.com has paused requests from your connection. Try again in about {0:N0} minutes. Play and the mods you have installed still work.</value>
+  </data>
   <data name="Api_ErrorFormat" xml:space="preserve">
     <value>sp-mod.com error: {0}</value>
     <comment>{0} is the message the site returned, which arrives in English and is not translated.</comment>
