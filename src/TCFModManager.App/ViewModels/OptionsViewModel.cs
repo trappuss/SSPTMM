@@ -707,6 +707,7 @@ public partial class OptionsViewModel : LocalizedViewModel
         // Fork (1.5.3): another folder chosen here or at the top of the window.
         SptEnvironment.Switched += (_, _) =>
         {
+            ReadBepInExConsole();
             InstallPathInput = SptEnvironment.InstallPath;
             RefreshInstallRole(_settings.Load());
             OnPropertyChanged(nameof(HeadlessClientFolderNote));

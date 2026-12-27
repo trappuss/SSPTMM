@@ -7183,6 +7183,18 @@ Installer quand même le fichier tel quel ?</value>
   <data name="Options_HideServerNote" xml:space="preserve">
     <value>Sans sa fenêtre, le journal du serveur s'affiche sur la page Jouer, et Arrêter le serveur, sur cette page, le ferme proprement. Il continue de tourner si vous fermez cette application - arrêtez-le depuis la page Jouer.</value>
   </data>
+  <data name="Options_ConsoleHeader" xml:space="preserve">
+    <value>Masquer la console BepInEx</value>
+  </data>
+  <data name="Options_ConsoleSummary" xml:space="preserve">
+    <value>La fenêtre de texte qui s'ouvre à côté du jeu. À partir du prochain lancement du jeu.</value>
+  </data>
+  <data name="Options_ConsoleDescription" xml:space="preserve">
+    <value>SPT 5.0 l'affiche tant que ceci est désactivé. C'est un réglage du BepInEx de ce dossier SPT, conservé dans BepInEx\config\BepInEx.cfg. Le journal est toujours écrit, Diagnostic des journaux fonctionne donc comme avant. BepInEx peut encore afficher la fenêtre un moment quand il prépare ses fichiers, au premier lancement ou après une mise à jour du jeu.</value>
+  </data>
+  <data name="Options_ConsoleErrorFormat" xml:space="preserve">
+    <value>Le réglage de la console BepInEx n'a pas pu être modifié : {0}</value>
+  </data>
   <data name="Play_ServerStoppedStarting" xml:space="preserve">
     <value>Le serveur s'est fermé avant d'être prêt, le launcher n'a donc pas été ouvert. Le journal du serveur indique pourquoi.</value>
   </data>

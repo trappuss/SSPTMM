@@ -7552,6 +7552,18 @@
   <data name="Options_HideServerNote" xml:space="preserve">
     <value>Без окна журнал сервера показывается на странице «Играть», а кнопка «Остановить сервер» там правильно его закрывает. Сервер продолжит работать, если закрыть это приложение, - останавливайте его со страницы «Играть».</value>
   </data>
+  <data name="Options_ConsoleHeader" xml:space="preserve">
+    <value>Скрывать консоль BepInEx</value>
+  </data>
+  <data name="Options_ConsoleSummary" xml:space="preserve">
+    <value>Текстовое окно, которое открывается рядом с игрой. Со следующего запуска игры.</value>
+  </data>
+  <data name="Options_ConsoleDescription" xml:space="preserve">
+    <value>SPT 5.0 показывает его, пока это выключено. Это настройка BepInEx в этой папке SPT, она хранится в BepInEx\config\BepInEx.cfg. Лог по-прежнему записывается, поэтому «Диагностика логов» работает как раньше. BepInEx всё же может ненадолго показать окно, пока готовит свои файлы, - при первом запуске или после обновления игры.</value>
+  </data>
+  <data name="Options_ConsoleErrorFormat" xml:space="preserve">
+    <value>Не удалось изменить настройку консоли BepInEx: {0}</value>
+  </data>
   <data name="Play_ServerStoppedStarting" xml:space="preserve">
     <value>Сервер закрылся, не успев запуститься, поэтому лаунчер не открыт. Причина - в журнале сервера.</value>
   </data>

@@ -7183,6 +7183,18 @@ Die Datei trotzdem so installieren?</value>
   <data name="Options_HideServerNote" xml:space="preserve">
     <value>Ohne Fenster wird das Log des Servers auf der Seite Spielen angezeigt, und Server stoppen dort beendet ihn sauber. Er läuft weiter, wenn du diese App schließt - stopp ihn auf der Seite Spielen.</value>
   </data>
+  <data name="Options_ConsoleHeader" xml:space="preserve">
+    <value>BepInEx-Konsole ausblenden</value>
+  </data>
+  <data name="Options_ConsoleSummary" xml:space="preserve">
+    <value>Das Textfenster, das sich neben dem Spiel öffnet. Ab dem nächsten Spielstart.</value>
+  </data>
+  <data name="Options_ConsoleDescription" xml:space="preserve">
+    <value>SPT 5.0 zeigt es an, solange das hier aus ist. Es ist eine Einstellung von BepInEx in diesem SPT-Ordner und steht in BepInEx\config\BepInEx.cfg. Das Log wird weiterhin geschrieben, die Log-Diagnose funktioniert also wie bisher. BepInEx kann das Fenster trotzdem eine Weile zeigen, wenn es seine Dateien vorbereitet - beim ersten Start oder nach einem Spiel-Update.</value>
+  </data>
+  <data name="Options_ConsoleErrorFormat" xml:space="preserve">
+    <value>Die Einstellung der BepInEx-Konsole konnte nicht geändert werden: {0}</value>
+  </data>
   <data name="Play_ServerStoppedStarting" xml:space="preserve">
     <value>Der Server hat sich beendet, bevor er bereit war, daher wurde der Launcher nicht geöffnet. Das Server-Log zeigt, warum.</value>
   </data>

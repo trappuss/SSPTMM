@@ -6758,6 +6758,18 @@ Install the file as it is anyway?</value>
     <value>Without its window, the server's log is shown on the Play page and Stop server there closes it properly. It keeps running if you close this app - stop it from the Play page.</value>
     <comment>Options note under the hide-server switch.</comment>
   </data>
+  <data name="Options_ConsoleHeader" xml:space="preserve">
+    <value>Hide the BepInEx console</value>
+  </data>
+  <data name="Options_ConsoleSummary" xml:space="preserve">
+    <value>The text window that opens beside the game. From the next start of the game.</value>
+  </data>
+  <data name="Options_ConsoleDescription" xml:space="preserve">
+    <value>SPT 5.0 shows it unless this is on. It is a setting of this SPT folder's BepInEx, kept in BepInEx\config\BepInEx.cfg. The log is still written, so Diagnose logs works as before. BepInEx can still show the window for a while when it prepares its files, on the first start or after a game update.</value>
+  </data>
+  <data name="Options_ConsoleErrorFormat" xml:space="preserve">
+    <value>The BepInEx console setting couldn't be changed: {0}</value>
+  </data>
   <data name="Play_ServerStoppedStarting" xml:space="preserve">
     <value>The server closed before it was ready, so the launcher was not opened. The server log shows why.</value>
     <comment>Play page when the server exits while the launcher waits for it.</comment>

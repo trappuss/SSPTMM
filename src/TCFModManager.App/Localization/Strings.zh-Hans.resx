@@ -5199,6 +5199,18 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Options_HideServerNote" xml:space="preserve">
     <value>无窗口时，服务端日志会显示在“开始游戏”页面上，在该页面点击“停止服务端”可正常关闭服务端。关闭本应用后服务端会继续运行，请在“开始游戏”页面将其停止。</value>
   </data>
+  <data name="Options_ConsoleHeader" xml:space="preserve">
+    <value>隐藏 BepInEx 控制台</value>
+  </data>
+  <data name="Options_ConsoleSummary" xml:space="preserve">
+    <value>随游戏一起打开的文本窗口。从下次启动游戏起生效。</value>
+  </data>
+  <data name="Options_ConsoleDescription" xml:space="preserve">
+    <value>关闭此项时，SPT 5.0 会显示该窗口。这是此 SPT 文件夹中 BepInEx 的设置，保存在 BepInEx\config\BepInEx.cfg 中。日志仍会写入，因此诊断日志照常可用。首次启动或游戏更新后，BepInEx 在准备文件时仍可能暂时显示该窗口。</value>
+  </data>
+  <data name="Options_ConsoleErrorFormat" xml:space="preserve">
+    <value>无法更改 BepInEx 控制台设置：{0}</value>
+  </data>
   <data name="Play_ServerStoppedStarting" xml:space="preserve">
     <value>服务端在就绪前关闭，因此未打开启动器。原因见服务端日志。</value>
   </data>

@@ -23,6 +23,7 @@ public partial class OptionsPage : Page
         AppServices.ServerMap.RefreshLocalKey();
         ViewModel.Reload();
         ViewModel.Profiles.Refresh();
+        ViewModel.ReadBepInExConsole();
         ViewModel.RefreshRemovedModsSize();
 
         // Fork (1.5.3)

@@ -549,6 +549,24 @@
                                     </StackPanel>
                                 </ui:CardExpander>
 
+                                <!-- Fork (1.5.3): the SPT folder's own BepInEx setting; not shown for one that has none. -->
+                                <ui:CardControl
+                                    Style="{StaticResource SettingRow}"
+                                    Visibility="{Binding HasBepInExConsole, Converter={StaticResource BoolToVisibility}}">
+                                    <ui:CardControl.Header>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource SettingTitle}" Text="{loc:Str Options_ConsoleHeader}" />
+                                            <TextBlock Style="{StaticResource SettingHint}"><Run Text="{loc:Str Options_ConsoleSummary}" /><InlineUIContainer BaselineAlignment="Center"><views:InfoTip Text="{loc:Str Options_ConsoleDescription}" /></InlineUIContainer></TextBlock>
+                                            <TextBlock
+                                                Style="{StaticResource SettingHint}"
+                                                Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                                Text="{Binding BepInExConsoleError}"
+                                                Visibility="{Binding BepInExConsoleError, Converter={StaticResource NullToVisibility}}" />
+                                        </StackPanel>
+                                    </ui:CardControl.Header>
+                                    <ui:ToggleSwitch Style="{StaticResource RowSwitch}" IsChecked="{Binding HideBepInExConsole}" />
+                                </ui:CardControl>
+
                                 <!-- Fork (1.4.7): whether closing SSPTMM while the SPT server runs asks first; the question's "Don't ask again" turns this off. -->
                                 <ui:CardControl
                                     Style="{StaticResource SettingRow}">

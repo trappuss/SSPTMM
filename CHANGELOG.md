@@ -9,6 +9,7 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 ## New
 
 - **Play starts SPT 5.0** (experimental). Pick a profile and press **PLAY**, as on 4.1: SSPTMM starts the server, applies SPT's game patch, fetches mod bundles and starts the game, with no SPT launcher window. It follows what SPT 5.0's own launcher does. The first start of a new 5.0 install takes a few minutes, as it does from SPT's launcher. **Open the SPT launcher instead** is still under **...**.
+- **Hide the BepInEx console,** in Options > Play: the text window SPT 5.0 opens beside the game. It is set for each SPT folder, and the log is still written.
 - **Saved installs,** in Options > General. Each SPT folder you choose is added to the list, with its SPT version and how many mods it has.
   - **Switch** changes to that folder. Your mods, configs, profiles and backups there show straight away.
   - Give a folder a name of your own, or add one without switching to it with **Add folder...**.
