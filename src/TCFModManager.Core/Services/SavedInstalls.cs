@@ -80,7 +80,8 @@ public static class SavedInstalls
 
     private static bool HasOwn(AppSettings settings) =>
         settings.PlaysHere is not null || settings.RunsHeadlessClient is not null || settings.HeadlessLauncherPath is not null
-        || settings.HeadlessClientFolder is not null || settings.DirectLaunchProfileId is not null;
+        || settings.HeadlessClientFolder is not null || settings.DirectLaunchProfileId is not null
+        || settings.PlayServerAddress is not null;
 
     private static void Keep(AppSettings settings, SavedInstall install)
     {
@@ -90,6 +91,7 @@ public static class SavedInstalls
         install.HeadlessLauncherPath = settings.HeadlessLauncherPath;
         install.HeadlessClientFolder = settings.HeadlessClientFolder;
         install.DirectLaunchProfileId = settings.DirectLaunchProfileId;
+        install.PlayServerAddress = settings.PlayServerAddress;
     }
 
     private static void Restore(AppSettings settings, SavedInstall install)
@@ -99,6 +101,7 @@ public static class SavedInstalls
         settings.HeadlessLauncherPath = install.HeadlessLauncherPath;
         settings.HeadlessClientFolder = install.HeadlessClientFolder;
         settings.DirectLaunchProfileId = install.DirectLaunchProfileId;
+        settings.PlayServerAddress = install.PlayServerAddress;
     }
 
     private static string? Normal(string? path)

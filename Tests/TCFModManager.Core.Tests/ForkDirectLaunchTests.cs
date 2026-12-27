@@ -277,13 +277,17 @@ public class ForkDirectLaunchTests : IDisposable
     [Theory]
     [InlineData("4.1.6", DirectLaunchSupport.Supported)]
     [InlineData("4.1.3", DirectLaunchSupport.Supported)]
-    [InlineData("4.1.7", DirectLaunchSupport.NewerUntested)]
+    [InlineData("4.1.7", DirectLaunchSupport.Supported)]
+    [InlineData("4.1.8", DirectLaunchSupport.NewerUntested)]
+    [InlineData("5.0.0", DirectLaunchSupport.Supported)]
+    [InlineData("5.0.1", DirectLaunchSupport.NewerUntested)]
+    [InlineData("5.1.0", DirectLaunchSupport.Unsupported)]
+    [InlineData("6.0.0", DirectLaunchSupport.Unsupported)]
     [InlineData("4.1.2", DirectLaunchSupport.Unsupported)]   // no bundle step yet
     [InlineData("4.0.13", DirectLaunchSupport.Unsupported)]  // its launcher checks game ownership
     [InlineData("4.2.0", DirectLaunchSupport.Unsupported)]
-    [InlineData("5.0.0", DirectLaunchSupport.Unsupported)]
     [InlineData(null, DirectLaunchSupport.Unsupported)]
-    public void Only_SPT_4_1_from_4_1_3_is_started_directly(string? version, DirectLaunchSupport expected) =>
+    public void Only_SPT_4_1_from_4_1_3_and_5_0_are_started_directly(string? version, DirectLaunchSupport expected) =>
         Assert.Equal(expected, SptDirectLaunch.Support(version));
 
     [Theory]
@@ -435,6 +439,98 @@ public class ForkDirectLaunchTests : IDisposable
     {
         var info = FileVersionInfo.GetVersionInfo(typeof(object).Assembly.Location);
         return $"{info.FileMajorPart}.{info.FileMinorPart}.{info.FileBuildPart}";
+    }
+
+    // ---- Fork (1.5.3): SPT 5.0 --------------------------------------------------------------------
+
+    [Fact]
+    public async Task SPT_5s_core_plugin_is_found_where_5_0_keeps_it()
+    {
+        var (_, launch, started, _) = Setup();
+        Directory.CreateDirectory(Game("BepInEx/plugins/sptushonka"));
+        File.Move(Game("BepInEx/plugins/spt/spt-core.dll"), Game("BepInEx/plugins/sptushonka/SPTushonka.Core.dll"));
+
+        Assert.True((await launch.RunAsync(Trap, new DirectLaunchOptions(), null, default)).Started);
+        Assert.Single(started);
+    }
+
+    [Theory]
+    [InlineData("5.0.0", "SPTushonka.Core.dll")]
+    [InlineData("4.1.7", "spt-core.dll")]
+    public async Task With_no_core_plugin_the_one_the_server_needs_is_named(string version, string expected)
+    {
+        var (server, launch, _, _) = Setup();
+        File.Delete(Game("BepInEx/plugins/spt/spt-core.dll"));
+        server.Version = version;
+
+        var result = await launch.RunAsync(Trap, new DirectLaunchOptions(), null, default);
+
+        Assert.Equal(DirectLaunchProblem.CoreDllMissing, result.Problem);
+        Assert.Equal(expected, Path.GetFileName(result.Detail));
+    }
+
+    [Fact]
+    public async Task A_5_0_server_and_4_1_files_are_a_mismatch_not_a_missing_file()
+    {
+        var (server, launch, started, _) = Setup();
+        server.Version = "5.0.0";
+
+        var result = await launch.RunAsync(Trap, new DirectLaunchOptions(), null, default);
+
+        Assert.Equal((DirectLaunchProblem.VersionMismatch, "spt-core.dll"), (result.Problem, result.Detail));
+        Assert.Empty(started);
+    }
+
+    // Two patches, for files of 8 bytes.
+    private SptDirectLaunch Sized(List<ProcessStartInfo> started)
+    {
+        foreach (var name in new[] { "a.dll", "b.dll" })
+            Write(Path.Combine(_server, "SPT_Data", "Launcher", "Patches", "SPT-core", name + ".delta"), "delta");
+
+        return new SptDirectLaunch(_game, _server, new SptLauncherApi("127.0.0.1:6969", new FakeServer { Version = VersionOfCore() }))
+        {
+            StartProcess = started.Add,
+            PatchSourceSize = _ => 8,
+            ApplyPatch = (_, source, target, _) =>
+            {
+                File.WriteAllText(target, "patched " + File.ReadAllText(source));
+                return Task.CompletedTask;
+            },
+        };
+    }
+
+    [Fact]
+    public async Task A_backup_from_before_a_game_update_does_not_undo_the_update()
+    {
+        var (_, _, started, _) = Setup();
+        Write(Game("a.dll"), "new game");
+        Write(Game("a.dll.spt-bak"), "older");
+        Write(Game("b.dll"), "patched already");
+        Write(Game("b.dll.spt-bak"), "original");
+
+        var result = await Sized(started).RunAsync(Trap, new DirectLaunchOptions(), null, default);
+
+        Assert.True(result.Started);
+        Assert.Equal("patched new game", File.ReadAllText(Game("a.dll")));
+        Assert.Equal("new game", File.ReadAllText(Game("a.dll.spt-bak")));
+        Assert.Equal("patched original", File.ReadAllText(Game("b.dll")));
+    }
+
+    [Fact]
+    public async Task A_file_of_another_game_version_stops_the_start_with_no_game_file_changed()
+    {
+        var (_, _, started, _) = Setup();
+        Write(Game("a.dll"), "new game");
+        Write(Game("a.dll.spt-bak"), "older");
+        Write(Game("b.dll"), "another version");
+
+        var result = await Sized(started).RunAsync(Trap, new DirectLaunchOptions(), null, default);
+
+        Assert.Equal((DirectLaunchProblem.WrongGameFile, "b.dll"), (result.Problem, result.Detail));
+        Assert.Equal("new game", File.ReadAllText(Game("a.dll")));
+        Assert.Equal("older", File.ReadAllText(Game("a.dll.spt-bak")));
+        Assert.False(File.Exists(Game("b.dll.spt-bak")));
+        Assert.Empty(started);
     }
 
     [Fact]

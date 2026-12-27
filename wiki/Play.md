@@ -68,10 +68,11 @@ The **...** button beside Play has the rest:
 
 Copies kept before a wipe or delete are in Options > **SPT profile backups**.
 
-It works with SPT 4.1.3 to 4.1.6. A newer 4.1 is tried, with a warning on the card. Any other
-version, 4.0 and 5.0 included, keeps the **Open launcher** button.
+It works with SPT 4.1.3 to 4.1.7 and, from SSPTMM 1.5.3, SPT 5.0.0 (experimental). A newer 4.1 or
+5.0 is tried, with a warning on the card. Any other version, 4.0 included, keeps the **Open launcher**
+button.
 
-This copies how SPT's 4.1 launcher works, from its source code. The SPT team didn't make it and
+This copies how the launchers of SPT 4.1 and 5.0 work, from their source code. The SPT team didn't make it and
 doesn't support it. If the game won't start or acts strangely, switch it off and use the SPT
 launcher. When you ask for help, say the game was started from SSPTMM. Two differences from SPT's
 launcher:

@@ -440,6 +440,26 @@ public sealed class ForkLogDiagnosisTests : IDisposable
         Assert.True(files.LauncherClearsGameLogs);
     }
 
+    // Fork (1.5.3): the names in a real SPT 5.0 session's folder.
+    [Fact]
+    public void SPT_5s_errors_log_is_found_and_not_the_map_or_ai_one()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ssptmm-logs5-" + Guid.NewGuid().ToString("N"));
+        const string name = "2026.12.27_17-05-09_1.3.5.1.48982";
+        var session = Directory.CreateDirectory(Path.Combine(root, "Logs", "log_" + name)).FullName;
+        try
+        {
+            foreach (var log in new[] { "aiErrors_000", "errors_000", "errors_001", "maperrors_000", "output_000" })
+                File.WriteAllText(Path.Combine(session, $"{name} {log}.log"), "");
+
+            Assert.EndsWith(" errors_001.log", LogFiles.Find(root).GameErrors);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Fact]
     public void A_bare_at_line_under_a_failure_is_not_a_crash()
     {

@@ -44,7 +44,9 @@ From 1.5.0.
    installed mods for each folder. From 1.5.3 both folders are then under **Saved installs** there, and
    you switch between them there or at the top of the window.
 3. Subscribe to mods made for SPT 5.0 only. Mods made for 4.1 or older don't work on it.
-4. On **Play**, use **Open launcher** to start the game. SSPTMM can't start SPT 5.0 by itself yet, and
-   there is no Server Map mod for it.
+4. On **Play**, pick a profile and press **PLAY** (from 1.5.3; before that, use **Open launcher**). The
+   first start of a new SPT 5.0 install takes a few minutes: it prepares its files for the game.
+
+There is no Server Map mod for SPT 5.0.
 
 Please report what doesn't work in the comments on SSPTMM's sp-mod.com page.

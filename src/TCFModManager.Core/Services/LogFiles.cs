@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace TCFModManager.Core.Services;
 
 /// <summary>The logs Diagnose logs reads, as found in one install. Any of them can be missing.</summary>
@@ -21,7 +23,7 @@ public sealed record LogFileSet(
 // <server> is SPT_Runtime on SPT 4.1's layout and the game folder before it (TryGetServerRoot). An
 // older server's "server-<date>.log" is taken when there is no spt\ folder.
 //
-public static class LogFiles
+public static partial class LogFiles
 {
     public static LogFileSet Find(string? installPath)
     {
@@ -54,13 +56,18 @@ public static class LogFiles
         return new LogFileSet(server, File.Exists(bepInEx) ? bepInEx : null, gameErrors, launcher, clears);
     }
 
+    // Fork (1.5.3): "... errors.log", and SPT 5.0's "... errors_000.log" (a real install, 2026-12-27),
+    // the last part when there are more. Not the "maperrors" and "aiErrors" beside it.
+    [GeneratedRegex(@"(?:^|[ _])errors(?:_\d+)?\.log$")]
+    private static partial Regex ErrorsLog();
+
     private static string? NewestGameErrors(string folder)
     {
         try
         {
             return Directory.Exists(folder)
                 && new DirectoryInfo(folder).EnumerateDirectories("log_*").OrderByDescending(d => d.LastWriteTimeUtc).FirstOrDefault() is { } newest
-                ? newest.EnumerateFiles("*errors.log").FirstOrDefault()?.FullName
+                ? newest.EnumerateFiles("*errors*.log").Where(f => ErrorsLog().IsMatch(f.Name)).OrderByDescending(f => f.Name, StringComparer.Ordinal).FirstOrDefault()?.FullName
                 : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

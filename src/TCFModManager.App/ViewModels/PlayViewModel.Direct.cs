@@ -60,7 +60,7 @@ public partial class PlayViewModel
     [ObservableProperty]
     private string? _directLaunchUnavailable;
 
-    // A later 4.1 than the ones read: allowed, and said.
+    // A later 4.1 or 5.0 than the ones read: allowed, and said.
     [ObservableProperty]
     private string? _directLaunchUntested;
 
@@ -159,7 +159,7 @@ public partial class PlayViewModel
                 ? Text(Strings.Play_DirectUnavailableFormat, installedVersion)
                 : null;
         DirectLaunchUntested = IsDirectLaunchOn && support == DirectLaunchSupport.NewerUntested
-            ? Text(Strings.Play_DirectUntestedFormat, AppServices.SptEnvironment.InstalledVersion, SptDirectLaunch.TestedUpTo)
+            ? Text(Strings.Play_DirectUntestedFormat, AppServices.SptEnvironment.InstalledVersion, SptDirectLaunch.TestedUpTo(AppServices.SptEnvironment.InstalledVersion))
             : null;
 
         // Fork (1.4.3): this PC's server or another PC's (PlayViewModel.Servers), and Fika's notes.
@@ -364,12 +364,15 @@ public partial class PlayViewModel
         if (p.Stage == DirectLaunchStage.Bundles && p.TotalBytes > 0) PlayProgress = Math.Clamp(100d * p.Bytes / p.TotalBytes, 0, 100);
     }
 
-    private static string DescribeProblem(DirectLaunchResult result) => result.Problem switch
+    private string DescribeProblem(DirectLaunchResult result) => result.Problem switch
     {
         DirectLaunchProblem.NoGameExe => Strings.Play_DirectNoGame,
         DirectLaunchProblem.ServerUnreachable => Text(Strings.Play_DirectServerUnreachableFormat, result.Error?.Message),
-        DirectLaunchProblem.CoreDllMissing => Strings.Play_DirectNoCoreDll,
-        DirectLaunchProblem.VersionMismatch => Text(Strings.Play_DirectVersionMismatchFormat, result.ServerVersion, result.DllVersion),
+        DirectLaunchProblem.CoreDllMissing => Text(Strings.Play_DirectNoCoreDllFormat, result.Detail),
+        DirectLaunchProblem.VersionMismatch when IsRemoteServer =>
+            Text(Strings.Play_DirectVersionMismatchRemoteFormat, result.ServerVersion, result.DllVersion),
+        DirectLaunchProblem.VersionMismatch => Text(Strings.Play_DirectVersionMismatchFormat, result.ServerVersion, result.DllVersion, result.Detail),
+        DirectLaunchProblem.WrongGameFile => Text(Strings.Play_DirectWrongGameFileFormat, result.Detail),
         DirectLaunchProblem.NoSuchProfile => Strings.Play_DirectNoSuchProfile,
         DirectLaunchProblem.WipeRefused => Strings.Play_DirectWipeRefused,
         DirectLaunchProblem.ProfileInvalid => SptProfileFixes.Read(SptProfileFixes.ConfigPath(AppServices.SptEnvironment.InstallPath)) == SptProfileFixState.NotFound
@@ -389,7 +392,7 @@ public partial class PlayViewModel
     private async Task<bool> EnsureServerAsync(SptLauncherApi api, string? installPath, CancellationToken ct)
     {
         if (api.IsRemote) return await ReachRemoteAsync(api, ct);
-        if (await PingAsync(api, ct)) return true;
+        if (await PingAsync(api, ct)) return IsThisInstallsServer(installPath);
 
         if (!SptLaunchService.Describe(installPath, SptLaunchTarget.Server).IsRunning)
         {
@@ -410,7 +413,7 @@ public partial class PlayViewModel
             PlayStatus = Text(Strings.Play_DirectWaitingForServerFormat, (int)(DateTime.UtcNow - since).TotalSeconds);
             await Task.Delay(1000, ct);
 
-            if (await PingAsync(api, ct)) return true;
+            if (await PingAsync(api, ct)) return IsThisInstallsServer(installPath);
 
             // The first seconds are given regardless: the new process may not be listed yet.
             if (DateTime.UtcNow - since > TimeSpan.FromSeconds(15)
@@ -426,6 +429,16 @@ public partial class PlayViewModel
 
         Fail(Text(Strings.Play_DirectServerTimeoutFormat, api.Address));
         ShowServerLog = true;
+        return false;
+    }
+
+    // Fork (1.5.3): with two SPT folders, the server that answers can be the other one's. A profile made
+    // or deleted would be on that one, and the game would start against it.
+    private bool IsThisInstallsServer(string? installPath)
+    {
+        if (!SptLaunchService.IsAnotherInstallsServer(installPath)) return true;
+
+        Fail(Strings.Play_DirectOtherServer);
         return false;
     }
 

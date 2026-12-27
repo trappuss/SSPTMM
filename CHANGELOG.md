@@ -1,6 +1,6 @@
 # SSPTMM 1.5.3
 
-For anyone with more than one SPT folder, such as SPT 4.1 and 5.0 side by side: keep them in a list and switch with one click.
+For anyone with more than one SPT folder, such as SPT 4.1 and 5.0 side by side: keep them in a list and switch with one click. **Play** now starts SPT 5.0 too.
 
 ## Updating
 
@@ -8,6 +8,7 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 
 ## New
 
+- **Play starts SPT 5.0** (experimental). Pick a profile and press **PLAY**, as on 4.1: SSPTMM starts the server, applies SPT's game patch, fetches mod bundles and starts the game, with no SPT launcher window. It follows what SPT 5.0's own launcher does. The first start of a new 5.0 install takes a few minutes, as it does from SPT's launcher. **Open the SPT launcher instead** is still under **...**.
 - **Saved installs,** in Options > General. Each SPT folder you choose is added to the list, with its SPT version and how many mods it has.
   - **Switch** changes to that folder. Your mods, configs, profiles and backups there show straight away.
   - Give a folder a name of your own, or add one without switching to it with **Add folder...**.
@@ -19,11 +20,14 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 
 ## Changed
 
-- **Headless settings and the profile last picked on Play belong to their SPT folder.** They used to be shared, so 4.1's were still set after changing to 5.0. The first time you change to a folder it starts with none. A folder you renamed or moved keeps them.
+- **Headless settings, and the profile and server last picked on Play, belong to their SPT folder.** They used to be shared, so 4.1's were still set after changing to 5.0. The first time you change to a folder it starts with none. A folder you renamed or moved keeps them.
 - The SPT folder can't be changed while SSPTMM is installing, removing or switching mods, applying a collection or starting SPT. It says so, and you can switch once that is done.
+- **Play checks that the game files are the ones SPT's patch is made for,** on 4.1 as well. If one is from another game version, it says which and doesn't start the game.
 
 ## Fixed
 
+- **With another SPT folder's server running,** Play, **New profile** and **Delete this profile** used that server instead of this folder's, as both have the same address. SSPTMM now says so and does nothing until it is stopped.
+- **Diagnose logs** didn't read the game's own errors on SPT 5.0, whose log has a new name.
 - **Undoing an applied collection after changing SPT folder** could switch off mods in the wrong folder. It is now offered only in the folder the collection was applied to.
 - **Undo for switching mods on or off** could still be there after changing SPT folder, for mods of the other one.
 - **Mods still in Downloads after changing SPT folder** go into the folder they were started for, as before, but what they need was looked up for the other folder's SPT version.

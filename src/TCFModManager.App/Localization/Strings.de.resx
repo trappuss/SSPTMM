@@ -8504,13 +8504,13 @@ Wenn du sie entfernst - oder ausschaltest -, kann ein Profil zurückbleiben, das
     <value>Spielen auf der Seite Spielen startet den Server und das Spiel selbst - ohne Fenster des SPT-Launchers.</value>
   </data>
   <data name="Options_DirectLaunchDescription" xml:space="preserve">
-    <value>Spielen macht, was der SPT-Launcher tut, wenn du dort auf Start klickst: Es startet den Server, falls er nicht läuft, und wartet auf ihn, prüft, ob Server und spt-core.dll dieselbe SPT-Version haben, räumt dieselben Dateien auf, wendet SPTs Spiel-Patch an, holt fehlende Mod-Bundles und startet das Spiel mit dem gewählten Profil. Profile lassen sich über das Menü ... der Spielen-Karte anlegen, wipen und löschen. Die eigenen Einstellungen des SPT-Launchers (Dateien, die er in Ruhe lässt, Cache beim Start leeren) werden befolgt. Die Logs der letzten Spielsitzung bleiben für die Log-Diagnose erhalten.</value>
+    <value>Spielen macht, was der SPT-Launcher tut, wenn du dort auf Start klickst: Es startet den Server, falls er nicht läuft, und wartet auf ihn, prüft, ob Server und SPTs Client-Dateien dieselbe SPT-Version haben, räumt dieselben Dateien auf, wendet SPTs Spiel-Patch an, holt fehlende Mod-Bundles und startet das Spiel mit dem gewählten Profil. Profile lassen sich über das Menü ... der Spielen-Karte anlegen, wipen und löschen. Die eigenen Einstellungen des SPT-Launchers (Dateien, die er in Ruhe lässt, Cache beim Start leeren) werden befolgt. Die Logs der letzten Spielsitzung bleiben für die Log-Diagnose erhalten.</value>
   </data>
   <data name="Options_DirectLaunchWarningTitle" xml:space="preserve">
     <value>Nicht vom SPT-Team</value>
   </data>
   <data name="Options_DirectLaunchWarning" xml:space="preserve">
-    <value>Das bildet nach, was der Launcher von SPT 4.1 tut, gelesen aus seinem Quellcode - es stammt nicht vom SPT-Team und wird von ihm nicht unterstützt. Ein künftiges SPT-Update kann ändern, wie das Spiel gestartet werden muss; SSPTMM öffnet dann für Versionen, die es nicht kennt, wieder den SPT-Launcher. Wenn das Spiel nicht startet oder sich seltsam verhält, schalte das aus, nimm den SPT-Launcher und sag dazu, dass es aus SSPTMM gestartet wurde, wenn du um Hilfe bittest. Damit alles im Hintergrund läuft, schalte oben auch das Starten des Servers ohne Fenster ein.</value>
+    <value>Das bildet nach, was die Launcher von SPT 4.1 und 5.0 tun, gelesen aus ihrem Quellcode - es stammt nicht vom SPT-Team und wird von ihm nicht unterstützt. Ein künftiges SPT-Update kann ändern, wie das Spiel gestartet werden muss; SSPTMM öffnet dann für Versionen, die es nicht kennt, wieder den SPT-Launcher. Wenn das Spiel nicht startet oder sich seltsam verhält, schalte das aus, nimm den SPT-Launcher und sag dazu, dass es aus SSPTMM gestartet wurde, wenn du um Hilfe bittest. Damit alles im Hintergrund läuft, schalte oben auch das Starten des Servers ohne Fenster ein.</value>
   </data>
   <data name="Options_DirectLaunchSupportedFormat" xml:space="preserve">
     <value>Diese Installation ist SPT {0}: Spielen startet das Spiel von hier.</value>
@@ -8519,7 +8519,7 @@ Wenn du sie entfernst - oder ausschaltest -, kann ein Profil zurückbleiben, das
     <value>Diese Installation ist SPT {0}, neuer als die {1}, gegen die das geprüft wurde. Spielen startet das Spiel trotzdem von hier, aber wenn es fehlschlägt, nimm den SPT-Launcher.</value>
   </data>
   <data name="Options_DirectLaunchUnsupportedFormat" xml:space="preserve">
-    <value>Diese Installation ist SPT {0}: Nur SPT 4.1.3 und neuer innerhalb von 4.1 lässt sich von hier starten, daher öffnet Spielen den SPT-Launcher.</value>
+    <value>Diese Installation ist SPT {0}: Nur SPT 4.1.3 und neuer innerhalb von 4.1 sowie SPT 5.0 lassen sich von hier starten, daher öffnet Spielen den SPT-Launcher.</value>
   </data>
   <data name="Options_DirectLaunchNoInstall" xml:space="preserve">
     <value>Leg zuerst deinen SPT-Ordner fest.</value>
@@ -8570,7 +8570,7 @@ Wenn du sie entfernst - oder ausschaltest -, kann ein Profil zurückbleiben, das
     <value>Beim nächsten Spielen fängt {0} mit einem neuen Charakter von vorn an - der Fortschritt wird gewipet. Vorher wird eine Kopie deiner Profile angelegt.</value>
   </data>
   <data name="Play_DirectUnavailableFormat" xml:space="preserve">
-    <value>Diese Installation ist SPT {0}. SSPTMM startet das Spiel nur ab SPT 4.1.3 innerhalb von 4.1 selbst, nimm hier also den SPT-Launcher.</value>
+    <value>Diese Installation ist SPT {0}. SSPTMM startet das Spiel nur ab SPT 4.1.3 innerhalb von 4.1 und bei SPT 5.0 selbst, nimm hier also den SPT-Launcher.</value>
   </data>
   <data name="Play_DirectUntestedFormat" xml:space="preserve">
     <value>SPT {0} ist neuer als die {1}, gegen die das geprüft wurde. Wenn das Spiel nicht startet, nimm den SPT-Launcher (unter ...).</value>
@@ -8588,7 +8588,7 @@ Wenn du sie entfernst - oder ausschaltest -, kann ein Profil zurückbleiben, das
     <value>Der Server unter {0} hat nicht innerhalb von 3 Minuten geantwortet. Sein Log unten sagt vielleicht, warum.</value>
   </data>
   <data name="Play_DirectStageChecking" xml:space="preserve">
-    <value>Prüfe, ob Server und spt-core.dll dieselbe SPT-Version haben...</value>
+    <value>Prüfe, ob Server und SPTs Client-Dateien dieselbe SPT-Version haben...</value>
   </data>
   <data name="Play_DirectStageCleaning" xml:space="preserve">
     <value>Spielordner wird aufgeräumt...</value>
@@ -8626,11 +8626,17 @@ Wenn du sie entfernst - oder ausschaltest -, kann ein Profil zurückbleiben, das
   <data name="Play_DirectServerUnreachableFormat" xml:space="preserve">
     <value>Der Server hat nicht geantwortet: {0}</value>
   </data>
-  <data name="Play_DirectNoCoreDll" xml:space="preserve">
-    <value>BepInEx\plugins\spt\spt-core.dll fehlt - SPTs Client-Dateien sind nicht vollständig. Installier SPT neu.</value>
+  <data name="Play_DirectNoCoreDllFormat" xml:space="preserve">
+    <value>{0} fehlt - SPTs Client-Dateien sind nicht vollständig. Installier SPT neu.</value>
   </data>
   <data name="Play_DirectVersionMismatchFormat" xml:space="preserve">
-    <value>Der Server ist SPT {0}, aber spt-core.dll ist {1}, daher würde das Spiel damit nicht funktionieren. Installier SPT neu, damit beide übereinstimmen. (Der SPT-Launcher startet das Spiel trotzdem.)</value>
+    <value>Der Server ist SPT {0}, aber {2} ist {1}, daher würde das Spiel damit nicht funktionieren. Installier SPT neu, damit beide übereinstimmen. (Der SPT-Launcher startet das Spiel trotzdem.)</value>
+  </data>
+  <data name="Play_DirectVersionMismatchRemoteFormat" xml:space="preserve">
+    <value>Der gewählte Server ist SPT {0}, dieser SPT-Ordner aber {1}, daher würde das Spiel damit nicht funktionieren. Wähl einen anderen Server oder wechsle zu einem SPT-Ordner mit der Version des Servers.</value>
+  </data>
+  <data name="Play_DirectOtherServer" xml:space="preserve">
+    <value>Der Server eines anderen SPT-Ordners läuft und antwortet anstelle von dem dieses Ordners. Stopp ihn und versuch es noch einmal. Es wurde nichts gemacht.</value>
   </data>
   <data name="Play_DirectNoSuchProfile" xml:space="preserve">
     <value>Der Server hat dieses Profil nicht mehr. Wähl ein anderes.</value>
@@ -8640,6 +8646,9 @@ Wenn du sie entfernst - oder ausschaltest -, kann ein Profil zurückbleiben, das
   </data>
   <data name="Play_DirectPatchFailedFormat" xml:space="preserve">
     <value>SPTs Spiel-Patch konnte nicht angewendet werden ({0}): {1}. Es wurde nichts gestartet; der SPT-Launcher hätte dasselbe Problem - meist hilft eine Neuinstallation von SPT.</value>
+  </data>
+  <data name="Play_DirectWrongGameFileFormat" xml:space="preserve">
+    <value>{0} stammt nicht aus der Spielversion, für die dieses SPT gemacht ist. SPTs Spiel-Patch kann daher nicht angewendet werden, und es wurde nichts gestartet. Meist hilft eine Neuinstallation von SPT.</value>
   </data>
   <data name="Play_DirectBundlesFailedFormat" xml:space="preserve">
     <value>{0} Mod-Bundle(s) ließen sich nicht vom Server herunterladen, zum Beispiel {1}. Es wurde nichts gestartet.</value>
@@ -8738,7 +8747,7 @@ Wenn du sie entfernst - oder ausschaltest -, kann ein Profil zurückbleiben, das
     <value>Über den Button ... daneben kannst du das Profil beim nächsten Start wipen, ein neues Profil anlegen, eines löschen oder den Cache des Spiels leeren. Vor einem Wipe oder Löschen wird eine Kopie deiner Profile angelegt.</value>
   </data>
   <data name="Help_Play_Direct_Note" xml:space="preserve">
-    <value>Es funktioniert mit SPT 4.1.3 bis 4.1.6 und stammt nicht vom SPT-Team, das es auch nicht unterstützt. Wenn das Spiel nicht startet oder sich seltsam verhält, schalte es aus und nimm {0}.</value>
+    <value>Es funktioniert mit SPT 4.1.3 und neuer innerhalb von 4.1 sowie mit SPT 5.0 (experimentell) und stammt nicht vom SPT-Team, das es auch nicht unterstützt. Wenn das Spiel nicht startet oder sich seltsam verhält, schalte es aus und nimm {0}.</value>
   </data>
   <data name="Help_Play_Direct_Keywords" xml:space="preserve">
     <value>spielen, Spiel starten, Launcher, Profil, Wipe, neues Profil, Profil löschen, Cache</value>
@@ -10056,7 +10065,7 @@ Mit Nein behält diese Gruppe ihren alten Namen.</value>
     <value>Die Unterstützung für SPT 5.0 ist experimentell</value>
   </data>
   <data name="Play_ExperimentalSptBody" xml:space="preserve">
-    <value>Nutze nur Mods für SPT 5.0 - nichts, was für 4.1 oder älter gemacht ist, läuft damit - und starte das Spiel über den SPT-Launcher. Mehr dazu in der Hilfe unter den ersten Schritten.</value>
+    <value>Nutze nur Mods für SPT 5.0 - nichts, was für 4.1 oder älter gemacht ist, läuft damit. Wenn das Spiel von hier nicht startet, nimm den SPT-Launcher. Mehr dazu in der Hilfe unter den ersten Schritten.</value>
   </data>
   <data name="Help_Start_Spt5_Title" xml:space="preserve">
     <value>SSPTMM mit SPT 5.0 nutzen (experimentell)</value>
@@ -10071,7 +10080,7 @@ Mit Nein behält diese Gruppe ihren alten Namen.</value>
     <value>Abonniere nur Mods für SPT 5.0. Mods für 4.1 oder älter laufen damit nicht, und ein einziger Server-Mod für eine andere Version verhindert, dass SPT überhaupt welche lädt.</value>
   </data>
   <data name="Help_Start_Spt5_Step4" xml:space="preserve">
-    <value>Starte das Spiel unter {0} mit {1}. SSPTMM kann SPT 5.0 noch nicht selbst starten. Der erste Start dauert länger als sonst.</value>
+    <value>Wähl unter {0} ein Profil und klick auf {1}. Der erste Start einer neuen SPT-5.0-Installation dauert ein paar Minuten.</value>
   </data>
   <data name="Help_Start_Spt5_Note" xml:space="preserve">
     <value>Ein 4.1-Profil lässt sich übernehmen, aber sichere es vorher. Laut SPT bleibt die Story darin gesperrt, bis du es zurücksetzt oder Prestige machst.</value>

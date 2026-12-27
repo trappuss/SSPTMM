@@ -34,7 +34,7 @@ coloured tile instead, as above.*
 - **Play** - start the server and the game, read the server log, close the game, and open the tools
   your mods installed (SVM's Greed, give-ui...). Before you launch it warns about conflicts and about
   mods that need something missing or switched off. Pick a profile and press PLAY - server and game
-  start with no SPT launcher window (SPT 4.1.3 and later in 4.1; it can be switched off in Options).
+  start with no SPT launcher window (SPT 4.1.3 and later in 4.1, and SPT 5.0; it can be switched off in Options).
 - **Fika** - join a friend's server from the invite they paste you, compare your mods with the
   host's and get the missing ones, and host with your address, an invite, Fika's settings and a
   firewall check on the Play card.

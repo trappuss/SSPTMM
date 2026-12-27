@@ -2825,11 +2825,14 @@ internal static class Strings
     internal static string Play_DirectCancelled => LocalizationService.Get("Play_DirectCancelled");
     internal static string Play_DirectNoGame => LocalizationService.Get("Play_DirectNoGame");
     internal static string Play_DirectServerUnreachableFormat => LocalizationService.Get("Play_DirectServerUnreachableFormat");
-    internal static string Play_DirectNoCoreDll => LocalizationService.Get("Play_DirectNoCoreDll");
+    internal static string Play_DirectNoCoreDllFormat => LocalizationService.Get("Play_DirectNoCoreDllFormat");
     internal static string Play_DirectVersionMismatchFormat => LocalizationService.Get("Play_DirectVersionMismatchFormat");
+    internal static string Play_DirectVersionMismatchRemoteFormat => LocalizationService.Get("Play_DirectVersionMismatchRemoteFormat");
+    internal static string Play_DirectOtherServer => LocalizationService.Get("Play_DirectOtherServer");
     internal static string Play_DirectNoSuchProfile => LocalizationService.Get("Play_DirectNoSuchProfile");
     internal static string Play_DirectWipeRefused => LocalizationService.Get("Play_DirectWipeRefused");
     internal static string Play_DirectPatchFailedFormat => LocalizationService.Get("Play_DirectPatchFailedFormat");
+    internal static string Play_DirectWrongGameFileFormat => LocalizationService.Get("Play_DirectWrongGameFileFormat");
     internal static string Play_DirectBundlesFailedFormat => LocalizationService.Get("Play_DirectBundlesFailedFormat");
     internal static string Play_DirectStartFailedFormat => LocalizationService.Get("Play_DirectStartFailedFormat");
     internal static string Play_DirectFailed => LocalizationService.Get("Play_DirectFailed");

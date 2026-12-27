@@ -61,7 +61,7 @@ internal static class HelpCatalog
                 Step(() => Strings.Help_Start_Spt5_Step1),
                 Step(() => Strings.Help_Start_Spt5_Step2, () => Strings.Nav_Options),
                 Step(() => Strings.Help_Start_Spt5_Step3),
-                Step(() => Strings.Help_Start_Spt5_Step4, () => Strings.Nav_Play, () => Strings.Play_OpenLauncher))
+                Step(() => Strings.Help_Start_Spt5_Step4, () => Strings.Nav_Play, () => Strings.Play_DirectPlay))
                 .WithNote(() => Strings.Help_Start_Spt5_Note)
                 .WithKeywords(() => Strings.Help_Start_Spt5_Keywords),
 

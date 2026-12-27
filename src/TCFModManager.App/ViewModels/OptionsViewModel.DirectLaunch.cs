@@ -45,7 +45,7 @@ public partial class OptionsViewModel
     public string DirectLaunchSupportText => SptDirectLaunch.Support(SptEnvironment.InstalledVersion) switch
     {
         DirectLaunchSupport.Supported => LocalizationService.Text(Strings.Options_DirectLaunchSupportedFormat, SptEnvironment.InstalledVersion),
-        DirectLaunchSupport.NewerUntested => LocalizationService.Text(Strings.Options_DirectLaunchUntestedFormat, SptEnvironment.InstalledVersion, SptDirectLaunch.TestedUpTo),
+        DirectLaunchSupport.NewerUntested => LocalizationService.Text(Strings.Options_DirectLaunchUntestedFormat, SptEnvironment.InstalledVersion, SptDirectLaunch.TestedUpTo(SptEnvironment.InstalledVersion)),
         _ when string.IsNullOrWhiteSpace(SptEnvironment.InstalledVersion) => Strings.Options_DirectLaunchNoInstall,
         _ => LocalizationService.Text(Strings.Options_DirectLaunchUnsupportedFormat, SptEnvironment.InstalledVersion),
     };

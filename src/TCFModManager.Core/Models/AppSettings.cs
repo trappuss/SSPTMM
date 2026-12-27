@@ -593,6 +593,9 @@ public sealed class SavedInstall
     public string? HeadlessClientFolder { get; set; }
 
     public string? DirectLaunchProfileId { get; set; }
+
+    // The server picked on Play; the list of servers itself is shared.
+    public string? PlayServerAddress { get; set; }
 }
 
 public sealed class ServerMapConsent

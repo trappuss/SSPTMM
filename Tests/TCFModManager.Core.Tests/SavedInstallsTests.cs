@@ -24,6 +24,7 @@ public class SavedInstallsTests
         HeadlessLauncherPath = @"C:\Games\SPT4.1\Headless.exe",
         HeadlessClientFolder = @"C:\Games\Headless",
         DirectLaunchProfileId = "old-profile",
+        PlayServerAddress = "203.0.113.7:6969",
     };
 
     [Fact]
@@ -39,8 +40,11 @@ public class SavedInstallsTests
         Assert.Null(settings.HeadlessClientFolder);
         Assert.Null(settings.DirectLaunchProfileId);
 
+        Assert.Null(settings.PlayServerAddress);
+
         settings.DirectLaunchProfileId = "new-profile";
         SavedInstalls.Use(settings, Old, Both, None);
+        Assert.Equal("203.0.113.7:6969", settings.PlayServerAddress);
         Assert.False(settings.PlaysHere);
         Assert.True(settings.RunsHeadlessClient);
         Assert.Equal(@"C:\Games\SPT4.1\Headless.exe", settings.HeadlessLauncherPath);

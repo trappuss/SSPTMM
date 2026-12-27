@@ -176,6 +176,21 @@ public static partial class SptLaunchService // Fork: partial - see SptLaunchSer
     }
 
     //
+    // Fork (1.5.3): whether the SPT server running is another folder's and not this one's. They share
+    // SPT's port, so it is the one that answers here - with its own profiles. False with no SPT.Server
+    // running at all: a server in a container or WSL can still be what answers.
+    //
+    public static bool IsAnotherInstallsServer(string? installPath)
+    {
+        var info = Describe(installPath, SptLaunchTarget.Server);
+        if (info.IsRunning || info.ProcessName is not { Length: > 0 } name) return false;
+
+        var running = Process.GetProcessesByName(name);
+        foreach (var process in running) process.Dispose();
+        return running.Length > 0;
+    }
+
+    //
     // hidden: start the SERVER with no console window (the other targets are windows people use,
     // and ignore it). Its log is still written to user/logs, which the Play page shows.
     //

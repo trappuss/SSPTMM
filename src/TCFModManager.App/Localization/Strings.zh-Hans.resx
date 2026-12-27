@@ -8087,13 +8087,13 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>“开始游戏”页面上的“开始游戏”会自行启动服务端和游戏，不打开 SPT 启动器窗口。</value>
   </data>
   <data name="Options_DirectLaunchDescription" xml:space="preserve">
-    <value>“开始游戏”的作用与在 SPT 启动器中点击“开始”相同：如果服务端未运行，就启动它并等待其就绪；检查服务端和 spt-core.dll 是否为同一 SPT 版本；清理相同的文件；应用 SPT 的游戏补丁；获取缺失的模组资源包；然后以你选择的存档启动游戏。可以在“开始游戏”卡片的 ... 菜单中新建、重置和删除存档。SPT 启动器自身的设置（不处理的文件、启动时清除缓存）也会被遵循。上一次游戏会话的日志会保留，供诊断日志使用。</value>
+    <value>“开始游戏”的作用与在 SPT 启动器中点击“开始”相同：如果服务端未运行，就启动它并等待其就绪；检查服务端和 SPT 的客户端文件是否为同一 SPT 版本；清理相同的文件；应用 SPT 的游戏补丁；获取缺失的模组资源包；然后以你选择的存档启动游戏。可以在“开始游戏”卡片的 ... 菜单中新建、重置和删除存档。SPT 启动器自身的设置（不处理的文件、启动时清除缓存）也会被遵循。上一次游戏会话的日志会保留，供诊断日志使用。</value>
   </data>
   <data name="Options_DirectLaunchWarningTitle" xml:space="preserve">
     <value>非 SPT 团队出品</value>
   </data>
   <data name="Options_DirectLaunchWarning" xml:space="preserve">
-    <value>此功能依据 SPT 4.1 启动器的源代码仿照其行为，并非由 SPT 团队制作或提供支持。将来的 SPT 更新可能会改变游戏的启动方式；届时对于无法识别的版本，SSPTMM 会改回打开 SPT 启动器。如果游戏无法启动或行为异常，请关闭此项并使用 SPT 启动器，求助时也请说明游戏是从 SSPTMM 启动的。如果希望一切都在后台运行，还需开启上方的“不显示窗口启动服务端”。</value>
+    <value>此功能依据 SPT 4.1 和 5.0 启动器的源代码仿照其行为，并非由 SPT 团队制作或提供支持。将来的 SPT 更新可能会改变游戏的启动方式；届时对于无法识别的版本，SSPTMM 会改回打开 SPT 启动器。如果游戏无法启动或行为异常，请关闭此项并使用 SPT 启动器，求助时也请说明游戏是从 SSPTMM 启动的。如果希望一切都在后台运行，还需开启上方的“不显示窗口启动服务端”。</value>
   </data>
   <data name="Options_DirectLaunchSupportedFormat" xml:space="preserve">
     <value>此安装为 SPT {0}：“开始游戏”将从这里启动游戏。</value>
@@ -8102,7 +8102,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>此安装为 SPT {0}，比经过检查的 {1} 更新。“开始游戏”仍会从这里启动游戏，但如果失败，请使用 SPT 启动器。</value>
   </data>
   <data name="Options_DirectLaunchUnsupportedFormat" xml:space="preserve">
-    <value>此安装为 SPT {0}：只有 4.1 中 SPT 4.1.3 及以后的版本可以从这里启动，因此“开始游戏”会打开 SPT 启动器。</value>
+    <value>此安装为 SPT {0}：只有 4.1 中 SPT 4.1.3 及以后的版本以及 SPT 5.0 可以从这里启动，因此“开始游戏”会打开 SPT 启动器。</value>
   </data>
   <data name="Options_DirectLaunchNoInstall" xml:space="preserve">
     <value>请先设置你的 SPT 文件夹。</value>
@@ -8153,7 +8153,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>下次“开始游戏”时，{0} 将以新角色从头开始，其进度会被重置。在此之前会先保留一份你的存档副本。</value>
   </data>
   <data name="Play_DirectUnavailableFormat" xml:space="preserve">
-    <value>此安装为 SPT {0}。SSPTMM 只能在 4.1 中 SPT 4.1.3 及以后的版本上自行启动游戏，因此这里请使用 SPT 启动器。</value>
+    <value>此安装为 SPT {0}。SSPTMM 只能在 4.1 中 SPT 4.1.3 及以后的版本以及 SPT 5.0 上自行启动游戏，因此这里请使用 SPT 启动器。</value>
   </data>
   <data name="Play_DirectUntestedFormat" xml:space="preserve">
     <value>SPT {0} 比经过检查的 {1} 更新。如果游戏无法启动，请使用 SPT 启动器（位于 ... 中）。</value>
@@ -8171,7 +8171,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>位于 {0} 的服务端在 3 分钟内没有响应。下方的日志可能说明了原因。</value>
   </data>
   <data name="Play_DirectStageChecking" xml:space="preserve">
-    <value>正在检查服务端和 spt-core.dll 是否为同一 SPT 版本...</value>
+    <value>正在检查服务端和 SPT 的客户端文件是否为同一 SPT 版本...</value>
   </data>
   <data name="Play_DirectStageCleaning" xml:space="preserve">
     <value>正在清理游戏文件夹...</value>
@@ -8209,11 +8209,17 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   <data name="Play_DirectServerUnreachableFormat" xml:space="preserve">
     <value>服务端没有响应：{0}</value>
   </data>
-  <data name="Play_DirectNoCoreDll" xml:space="preserve">
-    <value>缺少 BepInEx\plugins\spt\spt-core.dll，SPT 的客户端文件不完整。请重新安装 SPT。</value>
+  <data name="Play_DirectNoCoreDllFormat" xml:space="preserve">
+    <value>缺少 {0}，SPT 的客户端文件不完整。请重新安装 SPT。</value>
   </data>
   <data name="Play_DirectVersionMismatchFormat" xml:space="preserve">
-    <value>服务端为 SPT {0}，但 spt-core.dll 为 {1}，游戏无法正常运行。请重新安装 SPT 使两者一致。（SPT 启动器仍会照常启动游戏。）</value>
+    <value>服务端为 SPT {0}，但 {2} 为 {1}，游戏无法正常运行。请重新安装 SPT 使两者一致。（SPT 启动器仍会照常启动游戏。）</value>
+  </data>
+  <data name="Play_DirectVersionMismatchRemoteFormat" xml:space="preserve">
+    <value>所选服务端为 SPT {0}，而此 SPT 文件夹为 {1}，游戏无法与其正常配合。请选择其他服务端，或切换到与服务端版本相同的 SPT 文件夹。</value>
+  </data>
+  <data name="Play_DirectOtherServer" xml:space="preserve">
+    <value>另一个 SPT 文件夹的服务端正在运行，并代替此文件夹的服务端作出响应。请先停止它，然后重试。未执行任何操作。</value>
   </data>
   <data name="Play_DirectNoSuchProfile" xml:space="preserve">
     <value>服务端已不再有此存档。请选择其他存档。</value>
@@ -8223,6 +8229,9 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
   </data>
   <data name="Play_DirectPatchFailedFormat" xml:space="preserve">
     <value>无法应用 SPT 的游戏补丁（{0}）：{1}。未启动任何内容；SPT 启动器也会遇到同样的问题，通常重新安装 SPT 即可解决。</value>
+  </data>
+  <data name="Play_DirectWrongGameFileFormat" xml:space="preserve">
+    <value>{0} 不属于此 SPT 所对应的游戏版本，因此无法应用 SPT 的游戏补丁，未启动任何内容。通常重新安装 SPT 即可解决。</value>
   </data>
   <data name="Play_DirectBundlesFailedFormat" xml:space="preserve">
     <value>有 {0} 个模组资源包无法从服务端下载，例如 {1}。未启动任何内容。</value>
@@ -8321,7 +8330,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>旁边的 ... 按钮可以在下次启动时重置存档、新建存档、删除存档或清除游戏缓存。重置或删除之前会先保留一份你的存档副本。</value>
   </data>
   <data name="Help_Play_Direct_Note" xml:space="preserve">
-    <value>它适用于 SPT 4.1.3 至 4.1.6，并非由 SPT 团队制作或提供支持。如果游戏无法启动或行为异常，请关闭此功能并使用“{0}”。</value>
+    <value>它适用于 4.1 中 SPT 4.1.3 及以后的版本以及 SPT 5.0（实验性），并非由 SPT 团队制作或提供支持。如果游戏无法启动或行为异常，请关闭此功能并使用“{0}”。</value>
   </data>
   <data name="Help_Play_Direct_Keywords" xml:space="preserve">
     <value>play, start game, launcher, profile, wipe, new profile, delete profile, cache, 开始游戏, 启动游戏, 启动器, 存档, 重置, 清档, 新建存档, 删除存档, 缓存</value>
@@ -9627,7 +9636,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>SPT 5.0 支持仍为实验性</value>
   </data>
   <data name="Play_ExperimentalSptBody" xml:space="preserve">
-    <value>请只使用为 SPT 5.0 制作的模组（为 4.1 或更早版本制作的都无法使用），并从 SPT 启动器启动游戏。更多说明见帮助中的入门部分。</value>
+    <value>请只使用为 SPT 5.0 制作的模组（为 4.1 或更早版本制作的都无法使用）。如果无法从这里启动游戏，请使用 SPT 启动器。更多说明见帮助中的入门部分。</value>
   </data>
   <data name="Help_Start_Spt5_Title" xml:space="preserve">
     <value>在 SPT 5.0 上使用 SSPTMM（实验性）</value>
@@ -9642,7 +9651,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>只订阅为 SPT 5.0 制作的模组。为 4.1 或更早版本制作的模组无法使用，而且只要有一个为其他版本制作的服务端模组，SPT 就不会加载任何服务端模组。</value>
   </data>
   <data name="Help_Start_Spt5_Step4" xml:space="preserve">
-    <value>在“{0}”页面使用“{1}”启动游戏。SSPTMM 目前还不能自行启动 SPT 5.0。首次启动会比平时久。</value>
+    <value>在“{0}”页面选择一个存档，然后点击“{1}”。新安装的 SPT 5.0 首次启动需要几分钟。</value>
   </data>
   <data name="Help_Start_Spt5_Note" xml:space="preserve">
     <value>可以复制 4.1 的存档，但请先备份。SPT 表示，在清档或转生之前，其剧情会保持锁定。</value>
