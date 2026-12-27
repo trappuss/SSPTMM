@@ -392,7 +392,7 @@ public partial class PlayViewModel
     private async Task<bool> EnsureServerAsync(SptLauncherApi api, string? installPath, CancellationToken ct)
     {
         if (api.IsRemote) return await ReachRemoteAsync(api, ct);
-        if (await PingAsync(api, ct)) return IsThisInstallsServer(installPath);
+        if (await PingAsync(api, ct)) return IsThisInstallsServer(api, installPath);
 
         if (!SptLaunchService.Describe(installPath, SptLaunchTarget.Server).IsRunning)
         {
@@ -413,7 +413,7 @@ public partial class PlayViewModel
             PlayStatus = Text(Strings.Play_DirectWaitingForServerFormat, (int)(DateTime.UtcNow - since).TotalSeconds);
             await Task.Delay(1000, ct);
 
-            if (await PingAsync(api, ct)) return IsThisInstallsServer(installPath);
+            if (await PingAsync(api, ct)) return IsThisInstallsServer(api, installPath);
 
             // The first seconds are given regardless: the new process may not be listed yet.
             if (DateTime.UtcNow - since > TimeSpan.FromSeconds(15)
@@ -434,9 +434,9 @@ public partial class PlayViewModel
 
     // Fork (1.5.3): with two SPT folders, the server that answers can be the other one's. A profile made
     // or deleted would be on that one, and the game would start against it.
-    private bool IsThisInstallsServer(string? installPath)
+    private bool IsThisInstallsServer(SptLauncherApi api, string? installPath)
     {
-        if (!SptLaunchService.IsAnotherInstallsServer(installPath)) return true;
+        if (!SptLaunchService.IsAnotherInstallsServer(installPath, api.Address)) return true;
 
         Fail(Strings.Play_DirectOtherServer);
         return false;

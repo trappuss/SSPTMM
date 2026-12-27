@@ -25,7 +25,7 @@ normally, closing it from SSPTMM, or stopping the server yourself doesn't show t
 |---|---|---|
 | Server | `<server>\user\logs\spt\spt<date>.log` | Only the server's **last run** in its newest log - what a run before a fix said is no longer true. |
 | BepInEx | `BepInEx\LogOutput.log` | The last game session (BepInEx rewrites it each start). |
-| Game errors | `Logs\log_<date>_<version>\... errors.log` | The newest game session. |
+| Game errors | `Logs\log_<date>_<version>\... errors.log` (SPT 5.0: `... errors_000.log`) | The newest game session. |
 
 The SPT launcher deletes the game's `Logs` folder each time it starts the game, so only the last
 session's game logs exist. The page says so when it sees that.

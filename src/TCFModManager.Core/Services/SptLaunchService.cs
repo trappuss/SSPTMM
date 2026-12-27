@@ -176,19 +176,34 @@ public static partial class SptLaunchService // Fork: partial - see SptLaunchSer
     }
 
     //
-    // Fork (1.5.3): whether the SPT server running is another folder's and not this one's. They share
-    // SPT's port, so it is the one that answers here - with its own profiles. False with no SPT.Server
-    // running at all: a server in a container or WSL can still be what answers.
+    // Fork (1.5.3): whether what answers at this folder's server address is another SPT folder's server.
+    // They share SPT's port, and both can be open at once, the second one stuck without it - so it is the
+    // program that has the port that counts, not which are running. False for one that is no SPT.Server
+    // (WSL, a container), and for one whose folder can't be told.
     //
-    public static bool IsAnotherInstallsServer(string? installPath)
+    public static bool IsAnotherInstallsServer(string? installPath, string address)
     {
-        var info = Describe(installPath, SptLaunchTarget.Server);
-        if (info.IsRunning || info.ProcessName is not { Length: > 0 } name) return false;
+        if (Describe(installPath, SptLaunchTarget.Server).ExePath is not { } own
+            || ListeningProcess.At(address) is not { } id) return false;
 
-        var running = Process.GetProcessesByName(name);
-        foreach (var process in running) process.Dispose();
-        return running.Length > 0;
+        try
+        {
+            using var process = Process.GetProcessById(id);
+            var path = ListeningProcess.PathOf(id);
+            var another = IsAnotherServer(process.ProcessName, path, own);
+            if (another) AppLog.Info("Launch", $"{address} is answered by {path}, not by {own}");
+            return another;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
+        {
+            AppLog.Debug("Launch", $"couldn't tell what answers at {address}: {ex.Message}");
+            return false;
+        }
     }
+
+    internal static bool IsAnotherServer(string processName, string? path, string own) =>
+        ServerProcessNames.Contains(processName, StringComparer.OrdinalIgnoreCase)
+        && path is not null && !ListeningProcess.IsSameFile(path, own);
 
     //
     // hidden: start the SERVER with no console window (the other targets are windows people use,

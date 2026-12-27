@@ -662,6 +662,10 @@ public partial class PlayViewModel : LocalizedViewModel
             Message = "";
         }
 
+        // Fork (1.5.3): the same server on another PC can be picked in both folders; the profile picked
+        // there and the mods compared with it are each folder's own.
+        if (IsRemoteServer) ForgetProfiles();
+
         Refresh();
     }
 }

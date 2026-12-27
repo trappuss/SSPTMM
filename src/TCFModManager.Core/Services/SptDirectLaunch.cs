@@ -281,6 +281,9 @@ public sealed class SptDirectLaunch(string gameRoot, string serverRoot, SptLaunc
                 return new DirectLaunchResult { Problem = DirectLaunchProblem.ProfileInvalid };
             }
 
+            // Fork (1.5.3): before the wipe and the clean-up, as nothing will start.
+            if (Directory.Exists(PatchFolder) && CheckPatchSources(PatchFolder, replaceStale: false) is { } wrongFile) return wrongFile;
+
             progress?.Report(new DirectLaunchProgress(DirectLaunchStage.CleaningUp));
             await Task.Run(() => CleanUp(options), ct).ConfigureAwait(false);
 
@@ -469,13 +472,15 @@ public sealed class SptDirectLaunch(string gameRoot, string serverRoot, SptLaunc
 
     // ---- 4. patches ----------------------------------------------------------------------------
 
+    private string PatchFolder => Path.Combine(ServerRoot, "SPT_Data", "Launcher", "Patches");
+
     private async Task<DirectLaunchResult?> PatchAsync(CancellationToken ct)
     {
-        var patches = Path.Combine(ServerRoot, "SPT_Data", "Launcher", "Patches");
+        var patches = PatchFolder;
         if (!Directory.Exists(patches))
             return new DirectLaunchResult { Problem = DirectLaunchProblem.PatchFailed, Detail = patches };
 
-        if (CheckPatchSources(patches) is { } wrongFile) return wrongFile;
+        if (CheckPatchSources(patches, replaceStale: true) is { } wrongFile) return wrongFile;
 
         // Everything back to the game's own files first, as the launcher does on every start.
         foreach (var backup in Directory.EnumerateFiles(GameRoot, "*.spt-bak", new EnumerationOptions
@@ -536,7 +541,7 @@ public sealed class SptDirectLaunch(string gameRoot, string serverRoot, SptLaunc
     // replaced by the updated file beside it, or putting it back would undo the update. All patches
     // are looked at before any file is changed.
     //
-    private DirectLaunchResult? CheckPatchSources(string patches)
+    private DirectLaunchResult? CheckPatchSources(string patches, bool replaceStale)
     {
         var stale = new List<(string Target, string Backup)>();
         foreach (var patch in Directory.EnumerateDirectories(patches))
@@ -557,10 +562,15 @@ public sealed class SptDirectLaunch(string gameRoot, string serverRoot, SptLaunc
                     continue;
                 }
 
+                // Gone rather than of another version: said when the patch is applied.
+                if (!File.Exists(target) && !File.Exists(backup)) continue;
+
                 AppLog.Warn("DirectLaunch", $"{relative} is {Size(target)} bytes, its backup {Size(backup)}, and the patch is for {expected}");
                 return new DirectLaunchResult { Problem = DirectLaunchProblem.WrongGameFile, Detail = relative };
             }
         }
+
+        if (!replaceStale) return null;
 
         foreach (var (target, backup) in stale)
         {

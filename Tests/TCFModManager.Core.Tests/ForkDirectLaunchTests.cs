@@ -482,12 +482,12 @@ public class ForkDirectLaunchTests : IDisposable
     }
 
     // Two patches, for files of 8 bytes.
-    private SptDirectLaunch Sized(List<ProcessStartInfo> started)
+    private SptDirectLaunch Sized(List<ProcessStartInfo> started, FakeServer? server = null)
     {
         foreach (var name in new[] { "a.dll", "b.dll" })
             Write(Path.Combine(_server, "SPT_Data", "Launcher", "Patches", "SPT-core", name + ".delta"), "delta");
 
-        return new SptDirectLaunch(_game, _server, new SptLauncherApi("127.0.0.1:6969", new FakeServer { Version = VersionOfCore() }))
+        return new SptDirectLaunch(_game, _server, new SptLauncherApi("127.0.0.1:6969", server ?? new FakeServer { Version = VersionOfCore() }))
         {
             StartProcess = started.Add,
             PatchSourceSize = _ => 8,
@@ -519,17 +519,34 @@ public class ForkDirectLaunchTests : IDisposable
     [Fact]
     public async Task A_file_of_another_game_version_stops_the_start_with_no_game_file_changed()
     {
-        var (_, _, started, _) = Setup();
+        var (server, _, started, _) = Setup();
         Write(Game("a.dll"), "new game");
         Write(Game("a.dll.spt-bak"), "older");
         Write(Game("b.dll"), "another version");
+        Write(Game("BattlEye/x.dll"), "be");
 
-        var result = await Sized(started).RunAsync(Trap, new DirectLaunchOptions(), null, default);
+        var result = await Sized(started, server).RunAsync(Trap, new DirectLaunchOptions { Wipe = true }, null, default);
 
         Assert.Equal((DirectLaunchProblem.WrongGameFile, "b.dll"), (result.Problem, result.Detail));
         Assert.Equal("new game", File.ReadAllText(Game("a.dll")));
         Assert.Equal("older", File.ReadAllText(Game("a.dll.spt-bak")));
         Assert.False(File.Exists(Game("b.dll.spt-bak")));
+        Assert.Empty(started);
+
+        // Nor is the profile wiped, or anything cleaned up, for a start that can't be.
+        Assert.DoesNotContain(server.Calls, c => c.Path == SptLauncherApi.WipePath);
+        Assert.True(Directory.Exists(Game("BattlEye")));
+    }
+
+    [Fact]
+    public async Task A_game_file_that_is_gone_is_not_called_another_versions()
+    {
+        var (_, _, started, _) = Setup();
+        Write(Game("a.dll"), "new game");
+
+        var result = await Sized(started).RunAsync(Trap, new DirectLaunchOptions(), null, default);
+
+        Assert.Equal((DirectLaunchProblem.PatchFailed, "b.dll"), (result.Problem, result.Detail));
         Assert.Empty(started);
     }
 
