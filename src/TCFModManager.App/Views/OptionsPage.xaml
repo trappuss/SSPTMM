@@ -561,7 +561,7 @@
                                                 Style="{StaticResource SettingHint}"
                                                 Foreground="{DynamicResource SystemFillColorCautionBrush}"
                                                 Text="{Binding BepInExConsoleError}"
-                                                Visibility="{Binding BepInExConsoleError, Converter={StaticResource NullToVisibility}}" />
+                                                Visibility="{Binding BepInExConsoleError, Converter={StaticResource NullToCollapsed}}" />
                                         </StackPanel>
                                     </ui:CardControl.Header>
                                     <ui:ToggleSwitch Style="{StaticResource RowSwitch}" IsChecked="{Binding HideBepInExConsole}" />
