@@ -47,6 +47,10 @@ From 1.5.0.
 4. On **Play**, pick a profile and press **PLAY** (from 1.5.3; before that, use **Open launcher**). The
    first start of a new SPT 5.0 install takes a few minutes: it prepares its files for the game.
 
+To update 5.0.0 to 5.0.1, close the game, the server and SSPTMM, and copy the new SPT files over the same
+folder. Your mods, profiles and SSPTMM's records of them stay, and SSPTMM reads the new version when it
+starts. SPT resets `BepInEx.cfg`, so check **Hide the BepInEx console** afterwards.
+
 There is no Server Map mod for SPT 5.0.
 
 Please report what doesn't work in the comments on SSPTMM's sp-mod.com page.

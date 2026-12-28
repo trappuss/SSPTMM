@@ -280,7 +280,8 @@ public class ForkDirectLaunchTests : IDisposable
     [InlineData("4.1.7", DirectLaunchSupport.Supported)]
     [InlineData("4.1.8", DirectLaunchSupport.NewerUntested)]
     [InlineData("5.0.0", DirectLaunchSupport.Supported)]
-    [InlineData("5.0.1", DirectLaunchSupport.NewerUntested)]
+    [InlineData("5.0.1", DirectLaunchSupport.Supported)]
+    [InlineData("5.0.2", DirectLaunchSupport.NewerUntested)]
     [InlineData("5.1.0", DirectLaunchSupport.Unsupported)]
     [InlineData("6.0.0", DirectLaunchSupport.Unsupported)]
     [InlineData("4.1.2", DirectLaunchSupport.Unsupported)]   // no bundle step yet
@@ -450,6 +451,12 @@ public class ForkDirectLaunchTests : IDisposable
         Directory.CreateDirectory(Game("BepInEx/plugins/sptushonka"));
         File.Move(Game("BepInEx/plugins/spt/spt-core.dll"), Game("BepInEx/plugins/sptushonka/SPTushonka.Core.dll"));
 
+        // Without SPT's loader the game would close with no reason given.
+        var noLoader = await launch.RunAsync(Trap, new DirectLaunchOptions(), null, default);
+        Assert.Equal((DirectLaunchProblem.CoreDllMissing, "version.dll"), (noLoader.Problem, noLoader.Detail));
+        Assert.Empty(started);
+
+        Write(Game("version.dll"), "loader");
         Assert.True((await launch.RunAsync(Trap, new DirectLaunchOptions(), null, default)).Started);
         Assert.Single(started);
     }

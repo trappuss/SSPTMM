@@ -2,7 +2,7 @@ namespace TCFModManager.Core.Services;
 
 //
 // Fork (1.5.3): the text window BepInEx opens beside the game - [Logging.Console] Enabled in
-// BepInEx\config\BepInEx.cfg. SPT 5.0 ships with it on, 4.1 with it off. BepInEx reads it when the
+// BepInEx\config\BepInEx.cfg. SPT 5.0.0 ships with it on, 4.1 and 5.0.1 with it off. BepInEx reads it when the
 // game starts, and writes its log file either way.
 //
 public static class BepInExConsole

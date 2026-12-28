@@ -6768,7 +6768,7 @@ Install the file as it is anyway?</value>
     <value>The text window that opens beside the game. From the next start of the game.</value>
   </data>
   <data name="Options_ConsoleDescription" xml:space="preserve">
-    <value>SPT 5.0 shows it unless this is on. It is a setting of this SPT folder's BepInEx, kept in BepInEx\config\BepInEx.cfg. The log is still written, so Diagnose logs works as before. BepInEx can still show the window for a while when it prepares its files, on the first start or after a game update.</value>
+    <value>SPT 5.0.0 shows it unless this is on; from 5.0.1 it is hidden to begin with. It is a setting of this SPT folder's BepInEx, kept in BepInEx\config\BepInEx.cfg. The log is still written, so Diagnose logs works as before. BepInEx can still show the window for a while when it prepares its files, on the first start or after a game update.</value>
   </data>
   <data name="Options_ConsoleErrorFormat" xml:space="preserve">
     <value>The BepInEx console setting couldn't be changed: {0}</value>

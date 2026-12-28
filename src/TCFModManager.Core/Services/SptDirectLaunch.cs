@@ -135,19 +135,20 @@ public sealed record DirectLaunchOptions
 //     it was rather than half written.
 //   - The server's address comes from its http.json, where the launcher assumes 127.0.0.1:6969.
 //
-// Fork (1.5.3): SPT 5.0 too, from its launcher's 5.0.0 sources. The steps, the routes and the game's
+// Fork (1.5.3): SPT 5.0 too, from its launcher's 5.0.0 and 5.0.1 sources. The steps, the routes and the game's
 // arguments are the same. What differs:
 //   - The core plugin is BepInEx\plugins\sptushonka\SPTushonka.Core.dll.
 //   - The launcher routes' answers are read zlib-wrapped or plain (SptLauncherApi.Decompress does).
 //   - A game file whose size is not the one a patch was made from is not patched: a backup from
 //     before a game update is replaced by the updated file, and any other mismatch stops the start.
 //     Done here on 4.1 as well, and before any game file is changed.
+//   - SPT's loader, version.dll, has to be there (5.0.1): without it the game closes with no reason given.
 //
 public sealed class SptDirectLaunch(string gameRoot, string serverRoot, SptLauncherApi api)
 {
     // The newest release of each line whose launcher was read.
     private const string TestedUpTo41 = "4.1.7";
-    private const string TestedUpTo50 = "5.0.0";
+    private const string TestedUpTo50 = "5.0.1";
 
     private const string GameExe = "EscapeFromTarkov.exe";
 
@@ -169,6 +170,9 @@ public sealed class SptDirectLaunch(string gameRoot, string serverRoot, SptLaunc
 
     // Fork (1.5.3): SPT 5.0's.
     private static readonly string CoreDll5 = Path.Combine("BepInEx", "plugins", "sptushonka", "SPTushonka.Core.dll");
+
+    // Fork (1.5.3): SPT 5.0's loader. Antivirus programs are known to remove it.
+    private const string Loader5 = "version.dll";
 
     private const int BundleDownloads = 8;
     private const int BundleAttempts = 3;
@@ -334,6 +338,9 @@ public sealed class SptDirectLaunch(string gameRoot, string serverRoot, SptLaunc
         string[] candidates = serverIs5 ? [CoreDll5, CoreDll] : [CoreDll, CoreDll5];
         var core = candidates.FirstOrDefault(c => File.Exists(Path.Combine(GameRoot, c)));
         if (core is null) return new DirectLaunchResult { Problem = DirectLaunchProblem.CoreDllMissing, Detail = candidates[0] };
+
+        if (core == CoreDll5 && !File.Exists(Path.Combine(GameRoot, Loader5)))
+            return new DirectLaunchResult { Problem = DirectLaunchProblem.CoreDllMissing, Detail = Loader5 };
 
         var dllPath = Path.Combine(GameRoot, core);
         var dllName = Path.GetFileName(core);

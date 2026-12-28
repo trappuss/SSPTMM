@@ -68,7 +68,7 @@ The **...** button beside Play has the rest:
 
 Copies kept before a wipe or delete are in Options > **SPT profile backups**.
 
-It works with SPT 4.1.3 to 4.1.7 and, from SSPTMM 1.5.3, SPT 5.0.0 (experimental). A newer 4.1 or
+It works with SPT 4.1.3 to 4.1.7 and, from SSPTMM 1.5.3, SPT 5.0.0 and 5.0.1 (experimental). A newer 4.1 or
 5.0 is tried, with a warning on the card. Any other version, 4.0 included, keeps the **Open launcher**
 button.
 

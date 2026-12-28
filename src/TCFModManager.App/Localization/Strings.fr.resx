@@ -7193,7 +7193,7 @@ Installer quand même le fichier tel quel ?</value>
     <value>La fenêtre de texte qui s'ouvre à côté du jeu. À partir du prochain lancement du jeu.</value>
   </data>
   <data name="Options_ConsoleDescription" xml:space="preserve">
-    <value>SPT 5.0 l'affiche tant que ceci est désactivé. C'est un réglage du BepInEx de ce dossier SPT, conservé dans BepInEx\config\BepInEx.cfg. Le journal est toujours écrit, Diagnostic des journaux fonctionne donc comme avant. BepInEx peut encore afficher la fenêtre un moment quand il prépare ses fichiers, au premier lancement ou après une mise à jour du jeu.</value>
+    <value>SPT 5.0.0 l'affiche tant que ceci est désactivé ; à partir de 5.0.1, elle est masquée dès le départ. C'est un réglage du BepInEx de ce dossier SPT, conservé dans BepInEx\config\BepInEx.cfg. Le journal est toujours écrit, Diagnostic des journaux fonctionne donc comme avant. BepInEx peut encore afficher la fenêtre un moment quand il prépare ses fichiers, au premier lancement ou après une mise à jour du jeu.</value>
   </data>
   <data name="Options_ConsoleErrorFormat" xml:space="preserve">
     <value>Le réglage de la console BepInEx n'a pas pu être modifié : {0}</value>

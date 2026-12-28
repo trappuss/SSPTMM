@@ -7193,7 +7193,7 @@ Die Datei trotzdem so installieren?</value>
     <value>Das Textfenster, das sich neben dem Spiel öffnet. Ab dem nächsten Spielstart.</value>
   </data>
   <data name="Options_ConsoleDescription" xml:space="preserve">
-    <value>SPT 5.0 zeigt es an, solange das hier aus ist. Es ist eine Einstellung von BepInEx in diesem SPT-Ordner und steht in BepInEx\config\BepInEx.cfg. Das Log wird weiterhin geschrieben, die Log-Diagnose funktioniert also wie bisher. BepInEx kann das Fenster trotzdem eine Weile zeigen, wenn es seine Dateien vorbereitet - beim ersten Start oder nach einem Spiel-Update.</value>
+    <value>SPT 5.0.0 zeigt es an, solange das hier aus ist; ab 5.0.1 ist es von Anfang an ausgeblendet. Es ist eine Einstellung von BepInEx in diesem SPT-Ordner und steht in BepInEx\config\BepInEx.cfg. Das Log wird weiterhin geschrieben, die Log-Diagnose funktioniert also wie bisher. BepInEx kann das Fenster trotzdem eine Weile zeigen, wenn es seine Dateien vorbereitet - beim ersten Start oder nach einem Spiel-Update.</value>
   </data>
   <data name="Options_ConsoleErrorFormat" xml:space="preserve">
     <value>Die Einstellung der BepInEx-Konsole konnte nicht geändert werden: {0}</value>

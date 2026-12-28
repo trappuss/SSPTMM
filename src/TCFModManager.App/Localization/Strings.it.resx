@@ -7193,7 +7193,7 @@ Installare comunque il file così com'è?</value>
     <value>La finestra di testo che si apre accanto al gioco. Dal prossimo avvio del gioco.</value>
   </data>
   <data name="Options_ConsoleDescription" xml:space="preserve">
-    <value>SPT 5.0 la mostra finché questa opzione è disattivata. È un'impostazione del BepInEx di questa cartella SPT, conservata in BepInEx\config\BepInEx.cfg. Il log viene comunque scritto, quindi Diagnostica log funziona come prima. BepInEx può ancora mostrare la finestra per un po' mentre prepara i suoi file, al primo avvio o dopo un aggiornamento del gioco.</value>
+    <value>SPT 5.0.0 la mostra finché questa opzione è disattivata; dalla 5.0.1 è nascosta fin dall'inizio. È un'impostazione del BepInEx di questa cartella SPT, conservata in BepInEx\config\BepInEx.cfg. Il log viene comunque scritto, quindi Diagnostica log funziona come prima. BepInEx può ancora mostrare la finestra per un po' mentre prepara i suoi file, al primo avvio o dopo un aggiornamento del gioco.</value>
   </data>
   <data name="Options_ConsoleErrorFormat" xml:space="preserve">
     <value>Impossibile modificare l'impostazione della console di BepInEx: {0}</value>
