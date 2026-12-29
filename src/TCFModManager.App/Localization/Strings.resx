@@ -3901,7 +3901,7 @@ You can turn it back on at any time.</value>
     <comment>When the update was published. Replace d MMMM yyyy with the date pattern your language uses - d is the day, MMMM the month's name, yyyy the year.</comment>
   </data>
   <data name="AppUpdate_RateLimited" xml:space="preserve">
-    <value>sp-mod.com is rate limiting right now. Try again in a minute.</value>
+    <value>sp-mod.com is rate limiting right now. Try again later.</value>
   </data>
   <data name="AppUpdate_UnreachableFormat" xml:space="preserve">
     <value>Couldn't reach sp-mod.com: {0}</value>
@@ -7124,7 +7124,7 @@ Install the file as it is anyway?</value>
     <value>Not checked - couldn't reach The Forge.</value>
   </data>
   <data name="Options_UpdateCheckRateLimited" xml:space="preserve">
-    <value>Not checked - The Forge asked for a pause. Try again in a minute.</value>
+    <value>Not checked - The Forge asked for a pause. Try again later.</value>
   </data>
   <data name="Options_UpdateCheckFailed" xml:space="preserve">
     <value>The check failed. The log in Data\logs has the details.</value>

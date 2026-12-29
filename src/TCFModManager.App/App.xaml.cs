@@ -318,6 +318,7 @@ public partial class App : Application
         UpdateToasts.RemoveMessages();
         UpdateToasts.UnregisterIfOff(new SettingsService().Load().UpdateNotifications.Enabled); // Fork (1.2.0)
         DependencyBadgeLoader.Flush();
+        AppServices.SpModApi.SaveLimits();
         AppLog.Info("App", "Shutting down");
         AppLog.Flush();
         base.OnExit(e);

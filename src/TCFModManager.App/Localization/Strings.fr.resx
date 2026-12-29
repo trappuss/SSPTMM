@@ -250,7 +250,7 @@ Il a été écrit dans :
     <value>Publié le {0:d MMMM yyyy}</value>
   </data>
   <data name="AppUpdate_RateLimited" xml:space="preserve">
-    <value>sp-mod.com limite les requêtes en ce moment. Réessayez dans une minute.</value>
+    <value>sp-mod.com limite les requêtes en ce moment. Réessayez plus tard.</value>
   </data>
   <data name="AppUpdate_Restarting" xml:space="preserve">
     <value>Fermeture et redémarrage pour terminer la mise à jour...</value>
@@ -4227,7 +4227,7 @@ Cela arrive légitimement si le serveur a été reconstruit ou si vous l'atteign
     <value>Pas de vérification - impossible de joindre The Forge.</value>
   </data>
   <data name="Options_UpdateCheckRateLimited" xml:space="preserve">
-    <value>Pas de vérification - The Forge a demandé une pause. Réessayez dans une minute.</value>
+    <value>Pas de vérification - The Forge a demandé une pause. Réessayez plus tard.</value>
   </data>
   <data name="Options_UpdateCheckFailed" xml:space="preserve">
     <value>La vérification a échoué. Le journal dans Data\logs donne les détails.</value>

@@ -3139,7 +3139,7 @@
     <value>发布于 {0:yyyy'年'M'月'd'日'}</value>
   </data>
   <data name="AppUpdate_RateLimited" xml:space="preserve">
-    <value>sp-mod.com 当前正在限制请求频率。请一分钟后重试。</value>
+    <value>sp-mod.com 当前正在限制请求频率。请稍后重试。</value>
   </data>
   <data name="AppUpdate_UnreachableFormat" xml:space="preserve">
     <value>无法连接 sp-mod.com：{0}</value>
@@ -5485,7 +5485,7 @@ GitHub 上的文件未经 sp-mod.com 检查，请只安装你信任的作者的�
     <value>未检查：无法连接到 The Forge。</value>
   </data>
   <data name="Options_UpdateCheckRateLimited" xml:space="preserve">
-    <value>未检查：The Forge 要求暂停。请一分钟后重试。</value>
+    <value>未检查：The Forge 要求暂停。请稍后重试。</value>
   </data>
   <data name="Options_UpdateCheckFailed" xml:space="preserve">
     <value>检查失败。详情见 Data\logs 中的日志。</value>

@@ -14,15 +14,40 @@ public sealed class SpModApiClient : IDisposable
     private readonly HttpClient _http;
     private readonly bool _ownsHttpClient;
 
-    // Fork (1.5.3): until when sp-mod.com asked for no requests, after a long limit. Nothing is sent
-    // before then: it would be refused, and could make the limit longer.
-    private readonly Lock _limitLock = new();
-    private DateTimeOffset _limitedUntil;
+    // Fork (1.5.3): sp-mod.com's published limits, and any pause it set. Nothing is sent during one:
+    // it would be refused, and could make the pause longer.
+    private readonly SpModApiLimits _limits;
+
+    // Fork (1.5.3): answers kept for as long as sp-mod.com's Cache-Control says to reuse them, so
+    // Refresh or going back to a page doesn't ask for the same thing twice.
+    private readonly Lock _keptLock = new();
+    private readonly Dictionary<string, (DateTimeOffset At, DateTimeOffset Until, string Body)> _kept = [];
+    private const int KeptCharacters = 16_000_000; // HUNCH: the whole catalog with room to spare
+
+    // Refusals (403) in a row, for a ban worded as an ordinary error.
+    private int _refusals;
+
+    private static readonly AsyncLocal<bool> InBackground = new();
+
+    // Fork (1.5.3): everything asked inside this scope is something the user is not waiting for.
+    // It goes at a slower pace, and stops for the day before the user's own requests have to.
+    public static IDisposable Background()
+    {
+        var before = InBackground.Value;
+        InBackground.Value = true;
+        return new Scope(() => InBackground.Value = before);
+    }
+
+    private sealed class Scope(Action end) : IDisposable
+    {
+        public void Dispose() => end();
+    }
 
     public SpModApiClient(HttpClient? httpClient = null, SpModApiOptions? options = null)
     {
         options ??= new SpModApiOptions();
         _ownsHttpClient = httpClient is null;
+        _limits = new SpModApiLimits(options.LimitsFile);
         // Compressed: the catalog is some forty pages of JSON, about a quarter the size gzipped.
         _http = httpClient ?? new HttpClient(new SocketsHttpHandler
         {
@@ -162,15 +187,23 @@ public sealed class SpModApiClient : IDisposable
     {
         var url = BuildUrl(path, query);
 
-        TimeSpan left;
-        lock (_limitLock) left = _limitedUntil - DateTimeOffset.UtcNow;
-        if (left > TimeSpan.Zero)
-            throw new SpModApiRateLimitedException(null, "sp-mod.com asked for no requests for a while.", left);
+        if (Kept(url) is { } kept) return kept;
+
+        await TakeTurnAsync(ct).ConfigureAwait(false);
 
         using var response = await _http.GetAsync(url, ct).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
 
-        if (response.IsSuccessStatusCode) return body;
+        // What Cloudflare answers from its own copy doesn't count towards the day.
+        if (!response.Headers.TryGetValues("cf-cache-status", out var cache) || !cache.Contains("HIT", StringComparer.OrdinalIgnoreCase))
+            _limits.CountReachedServer(DateTimeOffset.UtcNow);
+
+        if (response.IsSuccessStatusCode)
+        {
+            Interlocked.Exchange(ref _refusals, 0);
+            Keep(url, body, response.Headers.CacheControl);
+            return body;
+        }
 
         string? code = null;
         string message = $"sp-mod.com request to {url} failed with status {(int)response.StatusCode}.";
@@ -193,21 +226,87 @@ public sealed class SpModApiClient : IDisposable
             TimeSpan? retryAfter = response.Headers.RetryAfter?.Delta
                 ?? (response.Headers.RetryAfter?.Date is { } date ? date - DateTimeOffset.UtcNow : null);
 
-            // A date that has passed is no time to wait.
+            // A date that has passed is no time to wait; no time at all is the hour sp-mod.com names.
             if (retryAfter < TimeSpan.FromSeconds(1)) retryAfter = TimeSpan.FromSeconds(1);
+            throw Limited(code, message, retryAfter ?? SpModApiLimits.Pause);
+        }
 
-            var limited = new SpModApiRateLimitedException(code, message, retryAfter);
-            if (limited.IsLong)
-            {
-                lock (_limitLock) _limitedUntil = DateTimeOffset.UtcNow + retryAfter!.Value;
-                AppLog.Warn("SpModApi", $"sp-mod.com asked for no requests for {retryAfter.Value.TotalMinutes:F0} min; sending none until then");
-            }
-
-            throw limited;
+        // Over the day's limit sp-mod.com bans the address with a 403. One without the API's own
+        // error code, or a third in a row, is taken for that; a single one with a code is about
+        // what was asked for.
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+        {
+            if (Interlocked.Increment(ref _refusals) >= 3 || code is null)
+                throw Limited(code, message, SpModApiLimits.Pause);
+        }
+        else
+        {
+            Interlocked.Exchange(ref _refusals, 0);
         }
 
         throw new SpModApiException(response.StatusCode, code, message);
     }
+
+    private SpModApiRateLimitedException Limited(string? code, string message, TimeSpan wait)
+    {
+        var limited = new SpModApiRateLimitedException(code, message, wait);
+        if (limited.IsLong)
+        {
+            var now = DateTimeOffset.UtcNow;
+            _limits.PauseFor(wait, now);
+            AppLog.Warn("SpModApi", $"sp-mod.com refused a request ({_limits.Today(now)} reached it in 24 h); sending none for {wait.TotalMinutes:F0} min");
+        }
+
+        return limited;
+    }
+
+    private async Task TakeTurnAsync(CancellationToken ct)
+    {
+        var background = InBackground.Value;
+        while (true)
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (_limits.PauseLeft(now) is { } left && left > TimeSpan.Zero)
+                throw new SpModApiRateLimitedException(null, "sp-mod.com asked for no requests for a while.", left);
+
+            if (background && _limits.BackgroundSpent(now))
+                throw new SpModApiRateLimitedException(null, "Enough was asked of sp-mod.com today; the rest is left for what you open.", SpModApiLimits.Pause);
+
+            var wait = _limits.TakeTurn(background, now);
+            if (wait == TimeSpan.Zero) return;
+            await Task.Delay(wait, ct).ConfigureAwait(false);
+        }
+    }
+
+    private string? Kept(string url)
+    {
+        var now = DateTimeOffset.UtcNow;
+        lock (_keptLock)
+            return _kept.TryGetValue(url, out var kept) && kept.Until > now && kept.At <= now ? kept.Body : null;
+    }
+
+    private void Keep(string url, string body, CacheControlHeaderValue? control)
+    {
+        if (control is not { NoStore: false, NoCache: false, MaxAge: { } age } || age <= TimeSpan.Zero) return;
+
+        var now = DateTimeOffset.UtcNow;
+        lock (_keptLock)
+        {
+            foreach (var old in _kept.Where(k => k.Value.Until <= now).Select(k => k.Key).ToList()) _kept.Remove(old);
+            _kept[url] = (now, now + age, body);
+
+            var size = _kept.Values.Sum(k => (long)k.Body.Length);
+            foreach (var (key, value) in _kept.OrderBy(k => k.Value.At).ToList())
+            {
+                if (size <= KeptCharacters) break;
+                _kept.Remove(key);
+                size -= value.Body.Length;
+            }
+        }
+    }
+
+    // Writes the request count that is still in memory. Called when the app closes.
+    public void SaveLimits() => _limits.Flush();
 
     private static string BuildUrl(string path, IEnumerable<KeyValuePair<string, string?>>? query)
     {

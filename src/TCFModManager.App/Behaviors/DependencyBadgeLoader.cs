@@ -23,9 +23,8 @@ public static class DependencyBadgeLoader
     private static readonly SemaphoreSlim Gate = new(4, 4);
 
     //
-    // And spaces them out: one every half second at most, 20 in ten seconds - half of what
-    // sp-mod.com allows (40 per 10s, 200 per minute), leaving the rest for everything else the app
-    // asks it. Browse's infinite list draws cards as fast as it is scrolled, and one lookup per card
+    // And spaces them out: one every half second at most, and never more in a minute or a day than
+    // SpModApiLimits leaves for the background. Browse's infinite list draws cards as fast as it is scrolled, and one lookup per card
     // at full speed would soon be refused - and a refused API takes item pages and Subscribe's
     // lookup down with it. Only the UI thread touches this.
     //
@@ -104,6 +103,7 @@ public static class DependencyBadgeLoader
 
     private static async Task LoadAsync(UIElement element, Mod mod)
     {
+        using var background = SpModApiClient.Background();
         await Gate.WaitAsync();
         try
         {

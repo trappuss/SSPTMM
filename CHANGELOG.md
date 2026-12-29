@@ -22,12 +22,16 @@ From 1.3.0 or later: Help > About > **Install update**. From an older version: c
 ## Changed
 
 - **Headless settings, and the profile and server last picked on Play, belong to their SPT folder.** They used to be shared, so 4.1's were still set after changing to 5.0. The first time you change to a folder it starts with none. A folder you renamed or moved keeps them.
+- **SSPTMM keeps to sp-mod.com's new limits:** 100 requests a minute and 2500 a day for each connection. Going over the first means an hour's pause, and over the second a ban.
+  - It stays below both. What it looks up by itself, such as the dependency badges, waits its turn and stops for the day well before the limit, so there is room for what you open.
+  - The list of mods is read again after two hours instead of 20 minutes, and an answer is reused for as long as sp-mod.com says to. sp-mod.com's own answers can be up to two hours old, so a brand-new mod or update can take that long to show.
+  - A pause is remembered when you restart SSPTMM.
 - The SPT folder can't be changed while SSPTMM is installing, removing or switching mods, applying a collection or starting SPT. It says so, and you can switch once that is done.
 - **Play checks that the game files are the ones SPT's patch is made for,** on 4.1 as well. If one is from another game version, it says which and doesn't start the game.
 
 ## Fixed
 
-- **Stuck at "0 mods loaded".** When sp-mod.com pauses requests from your connection, which can last half an hour, SSPTMM waited it out behind the loading box, with nothing else usable. It now says how long the pause is, sends sp-mod.com nothing until it is over, and the rest of the app works meanwhile.
+- **Stuck at "0 mods loaded".** When sp-mod.com pauses requests from your connection, which can last half an hour, SSPTMM waited it out behind the loading box, with nothing else usable. It now says how long the pause is, sends sp-mod.com nothing until it is over, and the rest of the app works meanwhile. SSPTMM could also cause such a pause itself, by looking up older versions of many mods too fast. It no longer does.
 - **With another SPT folder's server running,** Play, **New profile** and **Delete this profile** used that server instead of this folder's, as both have the same address. SSPTMM now says so and does nothing until it is stopped.
 - **Diagnose logs** didn't read the game's own errors on SPT 5.0, whose log has a new name.
 - **Undoing an applied collection after changing SPT folder** could switch off mods in the wrong folder. It is now offered only in the folder the collection was applied to.

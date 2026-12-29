@@ -250,7 +250,7 @@
     <value>Pubblicato il {0:d MMMM yyyy}</value>
   </data>
   <data name="AppUpdate_RateLimited" xml:space="preserve">
-    <value>sp-mod.com sta limitando le richieste in questo momento. Riprova tra un minuto.</value>
+    <value>sp-mod.com sta limitando le richieste in questo momento. Riprova più tardi.</value>
   </data>
   <data name="AppUpdate_Restarting" xml:space="preserve">
     <value>Chiusura e riavvio per completare l'aggiornamento...</value>
@@ -4227,7 +4227,7 @@ Succede legittimamente se il server è stato ricostruito o se lo raggiungi attra
     <value>Non controllato - impossibile raggiungere The Forge.</value>
   </data>
   <data name="Options_UpdateCheckRateLimited" xml:space="preserve">
-    <value>Non controllato - The Forge ha chiesto una pausa. Riprova tra un minuto.</value>
+    <value>Non controllato - The Forge ha chiesto una pausa. Riprova più tardi.</value>
   </data>
   <data name="Options_UpdateCheckFailed" xml:space="preserve">
     <value>Il controllo non è riuscito. Il log in Data\logs ha i dettagli.</value>

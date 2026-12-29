@@ -180,6 +180,7 @@ public partial class AddonCacheViewModel : LocalizedViewModel
 
     private async Task RefreshInBackgroundAsync()
     {
+        using var background = Core.SpModApi.SpModApiClient.Background();
         try
         {
             var fresh = await Task.Run(() => _cacheService.FetchAllAsync(null, CancellationToken.None)).ConfigureAwait(false);

@@ -10,7 +10,13 @@ namespace TCFModManager.App;
 // 
 internal static class AppServices
 {
-    public static SpModApiClient SpModApi { get; } = new();
+    public static SpModApiClient SpModApi { get; } = new(options: new SpModApiOptions
+    {
+        // A mirror has limits of its own.
+        LimitsFile = SpModApiOptions.CatalogSite == SpModApiOptions.OfficialSite
+            ? System.IO.Path.Combine(Core.Services.AppPaths.DataDirectory, "sp_mod_api_limits.json")
+            : null,
+    });
 
     // The authors followed from the Workshop pages. Before Browse and the Workshop's front page,
     // which listen to it as they are built.

@@ -250,7 +250,7 @@ Das wurde hier hingeschrieben:
     <value>Veröffentlicht am {0:d. MMMM yyyy}</value>
   </data>
   <data name="AppUpdate_RateLimited" xml:space="preserve">
-    <value>sp-mod.com drosselt gerade die Anfragen. Versuch es in einer Minute erneut.</value>
+    <value>sp-mod.com drosselt gerade die Anfragen. Versuch es später erneut.</value>
   </data>
   <data name="AppUpdate_Restarting" xml:space="preserve">
     <value>Wird geschlossen und neu gestartet, um das Update abzuschließen...</value>
@@ -4227,7 +4227,7 @@ Das passiert ganz harmlos, wenn der Server neu aufgesetzt wurde oder du ihn übe
     <value>Nicht geprüft - The Forge war nicht erreichbar.</value>
   </data>
   <data name="Options_UpdateCheckRateLimited" xml:space="preserve">
-    <value>Nicht geprüft - The Forge hat um eine Pause gebeten. Versuch es in einer Minute noch einmal.</value>
+    <value>Nicht geprüft - The Forge hat um eine Pause gebeten. Versuch es später noch einmal.</value>
   </data>
   <data name="Options_UpdateCheckFailed" xml:space="preserve">
     <value>Die Prüfung ist fehlgeschlagen. Details stehen im Log unter Data\logs.</value>

@@ -29,7 +29,9 @@ public partial class ModCacheViewModel : LocalizedViewModel
     public DateTimeOffset? FetchedAt { get; private set; }
 
     // How old a saved catalog can be and still be used without fetching it again at start.
-    public static readonly TimeSpan FreshFor = TimeSpan.FromMinutes(20);
+    // Fork (1.5.3): two hours, was twenty minutes. sp-mod.com asks for no less, and Cloudflare may
+    // hand out the same copy for that long anyway.
+    public static readonly TimeSpan FreshFor = TimeSpan.FromHours(2);
 
     public bool IsLoaded => _loadTask?.IsCompletedSuccessfully == true;
 
@@ -186,7 +188,7 @@ public partial class ModCacheViewModel : LocalizedViewModel
     //
     // Fork (1.4.9): the version for this install's SPT, for the mods whose ten newest do not reach
     // back that far (OlderSptVersions). The answers already known go in at once, on the list as it
-    // is handed over; the mods not asked about yet are asked in the background, a few a second, and
+    // is handed over; the mods not asked about yet are asked in the background, at its slower pace, and
     // the pages are told once when that added anything.
     //
     private List<Mod> WithOlderSptVersions(List<Mod> mods)
@@ -211,6 +213,7 @@ public partial class ModCacheViewModel : LocalizedViewModel
 
     private async Task AskOlderAsync(List<Mod> toAsk, string spt)
     {
+        using var background = SpModApiClient.Background();
         var answers = _olderAnswers!;
         var asked = 0;
         var found = 0;
@@ -258,8 +261,6 @@ public partial class ModCacheViewModel : LocalizedViewModel
 
                 asked++;
                 if (version is not null) found++;
-
-                await Task.Delay(250);
             }
         }
         catch (Exception ex) when (ex is SpModApiException or HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
@@ -330,6 +331,7 @@ public partial class ModCacheViewModel : LocalizedViewModel
 
     private async Task RefreshInBackgroundAsync()
     {
+        using var background = SpModApiClient.Background();
         try
         {
             var fresh = await Task.Run(() => _cacheService.FetchAllAsync(null, CancellationToken.None)).ConfigureAwait(false);

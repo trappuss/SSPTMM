@@ -151,9 +151,10 @@ Install from file, **Add from GitHub** (see [Subscribing and downloads](Subscrib
 ready, need an update first, or have nothing yet), Rescan and more.
 
 From 1.4.8, a scan of this page (opening it, an install finishing) also asks sp-mod.com what
-changed for your installed mods and addons when that was last done more than 20 minutes ago, so
-new releases show without a restart. From 1.4.9, **Rescan** and F5 always ask, unless the last
-check was less than a minute ago. The line under the page's title says when the versions shown
+changed for your installed mods and addons when that was last done more than two hours ago (20
+minutes before 1.5.3), so new releases show without a restart. From 1.4.9, **Rescan** and F5 ask
+again sooner, but sp-mod.com's answers can be up to two hours old themselves, so a brand-new
+release can take that long to show. The line under the page's title says when the versions shown
 were last read from sp-mod.com.
 
 Two mods that each need an exact version of the other can only update together. From 1.4.9 their

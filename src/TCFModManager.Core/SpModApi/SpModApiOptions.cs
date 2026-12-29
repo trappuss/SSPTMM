@@ -12,6 +12,9 @@ public sealed class SpModApiOptions
     public static string CatalogSite { get; set; } = OfficialSite;
 
     public string BaseUrl { get; init; } = CatalogSite;
+    // Fork (1.5.3): where SpModApiLimits keeps its count between starts; null keeps it in memory only.
+    public string? LimitsFile { get; init; }
+
     public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(30);
 
     // Sent as the User-Agent header. Built from the running assembly's version rather than typed

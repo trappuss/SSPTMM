@@ -250,7 +250,7 @@
     <value>Опубликовано {0:d MMMM yyyy}</value>
   </data>
   <data name="AppUpdate_RateLimited" xml:space="preserve">
-    <value>sp-mod.com сейчас ограничивает частоту запросов. Попробуйте через минуту.</value>
+    <value>sp-mod.com сейчас ограничивает частоту запросов. Попробуйте позже.</value>
   </data>
   <data name="AppUpdate_Restarting" xml:space="preserve">
     <value>Закрытие и перезапуск для завершения обновления...</value>
@@ -4464,7 +4464,7 @@
     <value>Не проверено - не удалось связаться с The Forge.</value>
   </data>
   <data name="Options_UpdateCheckRateLimited" xml:space="preserve">
-    <value>Не проверено - The Forge попросил сделать паузу. Попробуйте через минуту.</value>
+    <value>Не проверено - The Forge попросил сделать паузу. Попробуйте позже.</value>
   </data>
   <data name="Options_UpdateCheckFailed" xml:space="preserve">
     <value>Проверка не удалась. Подробности - в журнале в Data\logs.</value>
